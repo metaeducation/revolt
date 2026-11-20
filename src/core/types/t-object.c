@@ -1607,7 +1607,7 @@ DECLARE_NATIVE(RETURN_OF)
 //
 //  "Get a loose representation of a function's implementation"
 //
-//      return: [block! failure!]
+//      return: [block! failure?]
 //      frame [frame!]
 //  ]
 //
@@ -1640,7 +1640,7 @@ DECLARE_NATIVE(BODY_OF)  // !!! should this be SOURCE-OF ?
 //      return: [
 //          object! "if method (declared with <.> in spec)"
 //          <null>  "if method but uncoupled"
-//          failure!  "if non-method"
+//          failure?  "if non-method"
 //      ]
 //      frame [frame!]
 //  ]

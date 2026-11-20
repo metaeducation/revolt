@@ -1229,7 +1229,7 @@ DECLARE_NATIVE(TYPECHECKER)
 //
 //  "Same typechecking as function arguments"
 //
-//      return: [logic! failure!]  ; returns error vs. panic [1]
+//      return: [logic! failure?]  ; returns error vs. panic [1]
 //      test [block! datatype! splice! parameter! frame!]
 //      ^value [any-value?]
 //      :meta "Don't pre-decay argument (match ^META argument mode)"

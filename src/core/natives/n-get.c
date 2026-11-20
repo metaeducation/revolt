@@ -689,9 +689,9 @@ Result(bool) Recalculate_Group_Arg_Vanishes(Level* level_, const Param* param)
 //  "Gets a variable (for dual band states, see TWEAK)"
 //
 //      return: [
-//          any-value?             "will be decayed if not ^META input"
+//          any-value?  "will be decayed if not ^META input"
 //          ~($block! any-value?)~ "Give :STEPS as well as the result value"
-//          failure!               "Passthru even it skips the assign"
+//          failure?  "Passthru even it skips the assign"
 //      ]
 //      target "Word or tuple or path, or calculated sequence steps (from GET)"
 //          [

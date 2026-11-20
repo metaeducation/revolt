@@ -303,7 +303,7 @@ DECLARE_NATIVE(EITHER)
 //
 //  /did: pure native:intrinsic [
 //
-//  "Test for NOT void, 'light' null, or failure! (IF DID is prefix THEN)"
+//  "Test for NOT void, 'light' null, or failure (IF DID is prefix THEN)"
 //
 //      return: [logic!]
 //      ^value '[any-value?]
@@ -331,7 +331,7 @@ DECLARE_NATIVE(DID_1)
 //
 //  /didn't: pure native:intrinsic [
 //
-//  "Test for void, 'light' null, or failure! (IF DIDN'T is prefix ELSE)"
+//  "Test for void, 'light' null, or failure (IF DIDN'T is prefix ELSE)"
 //
 //      return: [logic!]
 //      ^value '[any-value?]
@@ -438,7 +438,7 @@ DECLARE_NATIVE(ELSE)
 //  "If LEFT is a FAILURE!, return it, else EVAL BRANCH but return LEFT"
 //
 //      return: [any-value?]
-//      ^left [failure! any-value?]
+//      ^left [failure? any-value?]
 //      @branch [any-branch?]
 //  ]
 //

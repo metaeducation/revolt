@@ -191,7 +191,7 @@ DECLARE_NATIVE(UNQUOTE)
 //
 //  "Constructs quasiform of VALUE (if legal for type, otherwise failure)"
 //
-//      return: [quasiform! failure!]
+//      return: [quasiform! failure?]
 //      value [fundamental? quasiform!]
 //      :pass "If input is already a quasiform, then pass it trhough"
 //  ]
@@ -267,7 +267,7 @@ DECLARE_NATIVE(LIFT)
 //
 //      return: [
 //          quoted! quasiform! "lifted forms"
-//          void! <null> failure! hot-potato? "passed through"
+//          void! <null> failure? hot-potato? "passed through"
 //      ]
 //      ^value '[any-value?]
 //  ]
@@ -581,7 +581,7 @@ DECLARE_NATIVE(UNRUN)
 //  "Give back an ERROR! for FAILURE! input"
 //
 //      return: [error!]
-//      ^error [failure!]
+//      ^error [failure?]
 //  ]
 //
 DECLARE_NATIVE(DISARM)

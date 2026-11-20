@@ -2486,7 +2486,7 @@ DECLARE_NATIVE(SUBPARSE)
 //      return: [
 //          any-value?  "synthesized rule product (only works for ACCEPT)"
 //          trash!      "non-ACCEPT 'success' result for PARSE3"
-//          failure!    "parse failure"
+//          failure?    "parse failure"
 //          any-series? "if :MATCH used, original input if successful"
 //          <null>      "if :MATCH used and unsuccessful"
 //      ]

@@ -606,8 +606,8 @@ Result(None) Set_Block_From_Instructions_On_Stack_To_Out(Level* const L)
 //  "Sets a variable to specified value (for dual band states, see TWEAK)"
 //
 //      return: [
-//          any-value?   "Same value as input (not decayed)"
-//          failure!     "Passed thru from input if not a meta-assign"
+//          any-value?  "Same value as input (not decayed)"
+//          failure?  "Passed thru from input if not a meta-assign"
 //      ]
 //      target "Word or tuple, or calculated sequence steps (from GET)"
 //          [
@@ -619,7 +619,7 @@ Result(None) Set_Block_From_Instructions_On_Stack_To_Out(Level* const L)
 //              $block! "Series of calculated GET:STEPS or SET:STEPS"
 //          ]
 //      ^value "Will be decayed if TARGET not BLOCK! or metavariables"
-//          [any-value? pack! failure!]
+//          [any-value? pack! failure?]
 //      :groups "Allow GROUP! Evaluations"
 //      :steps "Return evaluation steps for reproducible access"
 //      :dual "Set value as lifted, or unlifted if special 'bedrock' state"

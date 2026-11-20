@@ -242,7 +242,7 @@ export console!: make object! [
                 fence! ['datatype!]
                 frame! ['action!]
                 word! ['logic!]
-            ] else ['unknown]  ; failure! and void! handled above
+            ] else ['unknown]  ; failure and void! handled above
 
             v: lift ^v  ; turn antiform into quasiform
             print unspaced [
@@ -300,12 +300,6 @@ export console!: make object! [
     print-warning: proc [s <.>] [print [warning reduce s]]
 
     print-error: proc [e [error!] <.>] [
-        comment [  ; MOLD is more informative, but messy
-            v: unanti ^v
-            print unspaced [
-                result _ "\" mold quasi v "\" _ _ ";" _ "antiform (failure!)"
-            ]
-        ]
         print ["** Failure:" form e]
         if try e.id [
             print ["** Id:" mold e.id]

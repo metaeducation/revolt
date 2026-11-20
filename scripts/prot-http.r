@@ -186,7 +186,7 @@ parse-write-dialect: proc [
 ]
 
 check-response: func [
-    return: [trash! failure!]
+    return: [trash! failure?]
     port [port!]
 ][
     let state: port.state

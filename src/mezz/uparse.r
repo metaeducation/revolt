@@ -2973,7 +2973,7 @@ comment [/combinatorize: func [
             any-value? "Synthesized value from last match rule"
             [none? quoted! block!] "Any pending values"
         )~
-        failure! "error if no match"
+        failure? "error if no match"
     ]
     input "Input data"
         [any-series? url! any-sequence?]

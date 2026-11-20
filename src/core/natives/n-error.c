@@ -32,7 +32,7 @@
 //  "Suppress PANIC escalation from PANIC!s and 'hot potatoes', return NULL"
 //
 //      return: [<null> any-value?]
-//      ^value '[<veto> any-value? failure! hot-potato?]
+//      ^value '[<veto> any-value? failure? hot-potato?]
 //  ]
 //
 DECLARE_NATIVE(TRY)
@@ -295,7 +295,7 @@ DECLARE_NATIVE(EXCEPT)
 //  "If passed FAILURE! antiform, tunnel it to RETURN in scope, else passthru"
 //
 //      return: [any-value?]
-//      ^value [any-value? failure!]
+//      ^value [any-value? failure?]
 //      {return*}
 //  ]
 //
@@ -329,7 +329,7 @@ DECLARE_NATIVE(TRAP)
     );
 
     if (not Is_Action(OUT))
-        panic ("TRAP can't find RETURN in scope to tunnel FAILURE! to");
+        panic ("TRAP can't find RETURN in scope to tunnel failure to");
 
     Element* lifted_error = Lift_Cell(v);
 
@@ -340,10 +340,10 @@ DECLARE_NATIVE(TRAP)
 //
 //  /require: native [
 //
-//  "If passed a FAILURE! antiform, panic on it, otherwise passthru"
+//  "If passed a failure antiform, panic on it, otherwise passthru"
 //
 //      return: [any-value?]
-//      ^value [any-value? failure! hot-potato?]
+//      ^value [any-value? failure? hot-potato?]
 //  ]
 //
 DECLARE_NATIVE(REQUIRE)

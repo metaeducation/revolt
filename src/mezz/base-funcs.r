@@ -581,9 +581,9 @@ vacant?: redescribe [
 
 
 /fail: func [
-    "Make unstable FAILURE! antiform state (RESCUE, EXCEPT, TRY can intercept)"
+    "Make unstable failure antiform state (RESCUE, EXCEPT, TRY can intercept)"
 
-    return: [failure!]
+    return: [failure?]
     reason [
         <hole> "non-specific failure"
         error! "already constructed error"

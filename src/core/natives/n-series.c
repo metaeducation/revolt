@@ -508,9 +508,9 @@ DECLARE_NATIVE(SORT)
 //  "Returns the series forward or backward from the current position"
 //
 //      return: [
-//          none? "when input is NONE and skipping by 0"
-//          any-series? "when input is a series and skipping by a valid offset"
-//          failure! "skip would be out of bounds (and :UNBOUNDED not used)"
+//          none?  "when input is NONE and skipping by 0"
+//          any-series?  "skip by a valid offset"
+//          failure?  "skip would be out of bounds (and :UNBOUNDED not used)"
 //          port!  ; port meaning is different [1]
 //      ]
 //      series [none? any-series? port!]

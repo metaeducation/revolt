@@ -45,7 +45,7 @@ Rebol [
             [<null> blob!] "rest"
             integer! "line"
         )~
-        failure! "Missing `Rebol [...]` at start of data"
+        failure?  "Missing `Rebol [...]` at start of data"
     ]
     data [blob!]
     :file [file! tag! url!]

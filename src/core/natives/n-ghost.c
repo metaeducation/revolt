@@ -49,10 +49,10 @@ DECLARE_NATIVE(GHOST)
 //
 //  /any-void?: native:intrinsic [
 //
-//  "Is VALUE a VOID! (antiform comma) or HEAVY VOID (empty pack!)"
+//  "Is VALUE a VOID! (antiform blank!) or HEAVY VOID (empty pack!)"
 //
-//      return: [logic! failure!]
-//      ^value '[any-value? failure!]
+//      return: [logic! failure?]
+//      ^value '[any-value? failure?]
 //  ]
 //
 DECLARE_NATIVE(ANY_VOID_Q)

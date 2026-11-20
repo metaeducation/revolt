@@ -459,7 +459,7 @@ DECLARE_NATIVE(CRASH)
 //
 //  "Version of FAIL of definitional error that only takes ERROR!"
 //
-//      return: [failure!]
+//      return: [failure?]
 //      reason [error!]
 //  ]
 //

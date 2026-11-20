@@ -729,7 +729,7 @@ Result(None) Decorate_Element(const Element* decoration, Element* element)
 //
 //  "Based on the parameter type, this gives you e.g. @(foo) or :foo or 'foo"
 //
-//      return: [element? failure!]
+//      return: [element? failure?]
 //      decoration [  ; TBD: create DECORATION? type constraint
 //          <opt> "give back value as-is"
 //          ~[@ ^ $ ~]~ "sigils on SPACE character act as proxy for sigilizing"
@@ -767,7 +767,7 @@ DECLARE_NATIVE(DECORATE)
 //
 //  "Based on the parameter type, this gives you e.g. @(foo) or :foo or 'foo"
 //
-//      return: [element? failure!]
+//      return: [element? failure?]
 //      decoration [  ; TBD: create DECORATION? type constraint
 //          <opt> "give back value as-is"
 //          ~[@ ^ $ ~]~ "sigils on SPACE character act as proxy for sigilizing"

@@ -83,7 +83,7 @@ Result(Element*) Transcode_One(
 //          ~([text! blob!] element?)~  "(remainder element) if :NEXT"
 //          <null>                      "if :NEXT but no more elements"
 //          element?                    "if :ONE used"
-//          failure!                    "scanner error if encountered"
+//          failure?                    "scanner error if encountered"
 //      ]
 //      source "If BINARY!, must be UTF-8 encoded"
 //          [any-utf8? blob!]

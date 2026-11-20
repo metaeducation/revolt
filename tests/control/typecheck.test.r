@@ -13,11 +13,11 @@
 ; FAILURE! will be decayed by default, can't pass test
 ;
 ~zero-divide~ !! (typecheck [integer!] 1 / 0)
-~zero-divide~ !! (typecheck [failure!] 1 / 0)
+~zero-divide~ !! (typecheck [failure?] 1 / 0)
 
 ; With ^META FAILURE! can be used with the test
 ;
-(typecheck:meta [failure!] 1 / 0)
+(typecheck:meta [failure?] 1 / 0)
 
 ; But a ^META typecheck where FAILURE! doesn't pass, passes it through
 ; (this is strictly more powerful than a :RELAX refinement would be, as TRY

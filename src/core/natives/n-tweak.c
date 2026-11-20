@@ -882,7 +882,7 @@ Option(Error*) Tweak_Var_With_Dual_Scratch_To_Spare_Use_Toplevel(
 //      return: [
 //          quasiform! quoted!
 //          frame! word! ^word! ^tuple! space? parameter!
-//          failure!  "Passthru even if it skips the assign"
+//          failure?  "Passthru even if it skips the assign"
 //      ]
 //      target "Word or tuple, or calculated sequence steps (from GET)"
 //          [
@@ -940,7 +940,7 @@ DECLARE_NATIVE(TWEAK)
   // very useful that you can write (e: rescue [x: expression]) and in the case
   // of an error, have the assignment skipped and the error trapped.
   //
-  // Note that (set $ '^x fail "hi") will assign the failure! to X, but will
+  // Note that (set $ '^x fail "hi") will assign the failure to X, but will
   // still pass through the failure as the overall expression result.
 
     if (ARG(DUAL))

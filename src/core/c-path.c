@@ -103,7 +103,7 @@ Result(Element*) Init_Any_Sequence_At_Listlike(
 //
 //  "Perform a path picking operation; same code as `(location).(picker)`"
 //
-//      return: [any-stable? failure!]
+//      return: [any-stable? failure?]
 //      ^location [
 //          plain? "Ordinary value to pick from"  ; can't pick sigil'd/quoted
 //          action! "Give back PARAMETER! for the given picker"
@@ -244,13 +244,13 @@ DECLARE_NATIVE(TWEAK_P_UNCHECKED)
 //
 //  "Poke a tuple as in `(location).(picker): value`, returns value"
 //
-//      return: [any-value? failure!]
+//      return: [any-value? failure?]
 //      location "(modified)"
 //          [fundamental?]  ; can't poke a quoted/quasi
 //      picker "Index offset, symbol, or other value to use as index"
 //          [any-stable?]
 //      ^value "FAILURE! will be piped through without doing the poke"
-//          [any-value? failure!]
+//          [any-value? failure?]
 //      {store}
 //  ]
 //

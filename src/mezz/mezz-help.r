@@ -169,10 +169,12 @@ help-value: proc [
 
     case [  ; !!! should come from %types.r
         void? ^value ['void!]
+
+        failure? ^value ['failure-pack-improve-result]
+
         pack? ^value ['pack!]
         trash? ^value ['trash!]
         action? ^value ['action!]
-        failure? ^value ['failure!]
 
         logic? ^value ['logic!]
         splice? ^value ['splice!]

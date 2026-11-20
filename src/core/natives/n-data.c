@@ -1631,8 +1631,8 @@ DECLARE_NATIVE(DECAYABLE_Q)
 //
 //  "Make antiforms into their quasiforms, quote all other values"
 //
-//      return: [element? failure!]
-//      ^value "PACK!s decayed, and FAILURE! is passed through"
+//      return: [element? failure?]
+//      ^value "PACK!s decayed, and failure is passed through"
 //         '[any-value?]
 //  ]
 //

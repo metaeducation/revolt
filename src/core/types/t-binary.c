@@ -1243,7 +1243,7 @@ DECLARE_NATIVE(DECODE_INTEGER)
 //
 //      return: [
 //          blob!  "Same number of bytes as original"
-//          failure!  "error on overflow"
+//          failure?  "error on overflow"
 //      ]
 //      blob [blob!]
 //      delta "Can be positive or negative"

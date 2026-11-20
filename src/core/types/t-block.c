@@ -1309,7 +1309,7 @@ IMPLEMENT_GENERIC(SHUFFLE, Any_List)
 //
 //  "Get the file (or URL) that a value was loaded from, if possible"
 //
-//      return: [file! tag! url! failure!]
+//      return: [file! tag! url! failure?]
 //      value "Typically only ANY-LIST? know their file"
 //          [element?]
 //  ]
@@ -1337,7 +1337,7 @@ IMPLEMENT_GENERIC(FILE_OF, Any_Element)  // generic fallthrough returns error
 //
 //  "Get the line number that a value was loaded from, if possible"
 //
-//      return: [integer! failure!]
+//      return: [integer! failure?]
 //      value "Typically only ANY-LIST? know their file"
 //          [element?]
 //  ]
