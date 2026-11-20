@@ -144,10 +144,6 @@ INLINE Result(Value*) Coerce_To_Antiform(Exact(Value*) v){  // [1]
         Tweak_Cell_Lift_Byte(v, TYPE_VOID);
         break;
 
-      case HEART_ERROR_SIGNIFYING_FAILURE:
-        Tweak_Cell_Lift_Byte(v, TYPE_FAILURE);
-        break;
-
       default:
         return_fail (Error_Non_Isotopic_Type_Raw(elem));
     }
@@ -227,9 +223,6 @@ INLINE Result(Stable*) Decay_Or_Elide_Core(
         goto finished;
 
     if (not Is_Pack(v)) {
-        if (Is_Failure(v))
-            return_fail (Cell_Error(v));
-
         if (not want_value)
             goto finished_no_value;
 
@@ -246,6 +239,8 @@ INLINE Result(Stable*) Decay_Or_Elide_Core(
 
         goto finished;
     }
+
+    bool outermost = true;
 
   handle_pack: {  // iterate until result is not a pack
 
@@ -264,6 +259,11 @@ INLINE Result(Stable*) Decay_Or_Elide_Core(
 
     if (want_value and first == tail)
         return_fail ("Empty PACK! cannot decay to single value");
+
+    if (outermost and (first + 1 == tail) and Is_Error(first))
+        return_fail (Cell_Error(first));
+
+    outermost = false;
 
     for (const Dual* at = first; at != tail; ++at) {
         if (not Any_Lifted(at)) {

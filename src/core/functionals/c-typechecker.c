@@ -161,9 +161,6 @@ DECLARE_NATIVE(UNSTABLE_TYPECHECKER_ARCHETYPE)
         Details_At(details, IDX_TYPECHECKER_TYPESET_BYTE)
     );
 
-    if (typeset_byte == Byte_From_Type(TYPE_FAILURE))
-        return LOGIC_OUT(Is_Failure(v));
-
     if (typeset_byte == Byte_From_Type(TYPE_PACK))
         return LOGIC_OUT(Is_Pack(v));
 

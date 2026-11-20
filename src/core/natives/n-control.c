@@ -322,8 +322,6 @@ DECLARE_NATIVE(DID_1)
     if (Is_Light_Null(v) or Is_Void(v) or Is_Failure(v))
         return LOGIC_OUT(false);
 
-    possibly(Is_Pack(v) and Is_Lifted_Failure(List_Item_At(v)));  // [1]
-
     return LOGIC_OUT(true);
 }
 

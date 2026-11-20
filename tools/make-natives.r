@@ -155,6 +155,7 @@ leaders: [
     none?
     veto?
     hot-potato?
+    failure?
     bedrock?
 
     tweak*  ; REAL tweak* (overwrites bootstrap) uses NULL?, SPACE?

@@ -880,12 +880,8 @@ INLINE void Tweak_Cell_Lift_Byte(Cell* cell, Option(TypeEnum) t) {
             assert(Heart_Of(v) == HEART_WORD);
             break;
 
-          case TYPE_PACK:
+          case TYPE_PACK:  // validate legal unlifted elements?
             assert(Heart_Of(v) == HEART_GROUP);
-            break;
-
-          case TYPE_FAILURE:
-            assert(Heart_Of(v) == HEART_ERROR);
             break;
 
           case TYPE_ACTION:

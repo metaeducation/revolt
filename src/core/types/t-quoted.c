@@ -509,6 +509,25 @@ DECLARE_NATIVE(HOT_POTATO_Q)
 
 
 //
+//  /failure?: pure native:intrinsic [
+//
+//  "Tells you if argument is an undecayable PACK!, with one unlifted ERROR!"
+//
+//      return: [logic!]
+//      ^value '[<veto> any-value?]
+//  ]
+//
+DECLARE_NATIVE(FAILURE_Q)
+{
+    INCLUDE_PARAMS_OF_FAILURE_Q;
+
+    Value* v = ARG(VALUE);
+
+    return LOGIC_OUT(Is_Failure(v));
+}
+
+
+//
 //  /alias: native [
 //
 //  "Make a dual state for proxying SET and GET to another variable"

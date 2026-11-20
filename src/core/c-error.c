@@ -78,10 +78,10 @@ Error* Derive_Error_From_Pointer_Core(const void* p) {
             const Value* v = cast(Value*, p);  // panic() takes Value* [1]
 
             Error* error;
-            if (
-                Type_Of_Raw(v) == TYPE_ERROR
-                or Type_Of_Raw(v) == TYPE_FAILURE
-            ){
+            if (Is_Failure(v)) {
+                error = Error_Of_Failure(v);
+            }
+            else if (Type_Of_Raw(v) == TYPE_ERROR) {
                 error = Cell_Error(v);
             }
             else {

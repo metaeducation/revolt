@@ -140,6 +140,39 @@ INLINE bool Is_Undecayed_Drain(const Value* v) {  // ~(_)~ PACK!
 }
 
 
+//=//// "FAILURE" : ERROR! ////////////////////////////////////////////////-//
+//
+// Failures were once represented as the antiform of an object subclass known
+// as ERROR!.  But eventually, antiforms of object types became datatypes...
+// meaning the antiform of ERROR! itself would be a datatype (the type of
+// things derived from ERROR!).  Facing this complication, the idea of using
+// a single-element pack with an *unlifted* object in it to represent errors
+// became the standard of what FAILURE? was, as a type constraint but not
+// as a fundamental antiform type...just piggybacking on the undecayability
+// of a pack with an unlifted value in it.
+//
+
+INLINE bool Is_Failure_Core(
+    const Value* v,
+    Type lift
+){
+    if (not Cell_Has_Lift_Sigil_Heart(v, lift, SIGIL_0, HEART_GROUP))
+        return false;
+
+    const Element* tail;
+    const Element* item = List_At(&tail, v);
+    if (item == tail or item + 1 != tail)
+        return false;
+    return Is_Error(item);
+}
+
+#define Is_Failure(v) \
+    Is_Failure_Core(Known_Value(v), TYPE_PACK)
+
+#define Is_Lifted_Failure(v) \
+    Is_Failure_Core(Known_Dual(v), TYPE_QUASIFORM)
+
+
 //=//// "HOT-POTATO" : WORD! ///////////////////////////////////////-//
 //
 // WORD! duals are specifically prohibited from being stored in variables
@@ -184,7 +217,7 @@ INLINE bool Is_Undecayed_Drain(const Value* v) {  // ~(_)~ PACK!
 //
 
 INLINE bool Is_Hot_Potato_With_Id_Core(
-    Value* v,
+    const Value* v,
     Option(SymId) id,
     Type lift
 ){

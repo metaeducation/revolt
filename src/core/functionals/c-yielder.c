@@ -201,7 +201,7 @@ Bounce Yielder_Dispatcher(Level* const L)
   // the value in OUT.
 
     if (Is_Null(plug)) {  // no plug, must be YIELD of a RAISED...
-        assert(Is_Lifted_Failure(yielded_lifted));
+        assert(Is_Lifted_Failure(As_Dual(yielded_lifted)));
 
         if (Is_Cell_A_Done_Hot_Potato(yielded_lifted)) {
             // don't elevate to a panic, just consider it finished
@@ -212,7 +212,7 @@ Bounce Yielder_Dispatcher(Level* const L)
         goto body_finished_or_threw;
     }
 
-    assert(not Is_Lifted_Failure(yielded_lifted));
+    assert(not Is_Lifted_Failure(As_Dual(yielded_lifted)));
     assert(Is_Handle(plug));
 
     Copy_Cell(OUT, yielded_lifted);  // keep yielded_lifted around for resume

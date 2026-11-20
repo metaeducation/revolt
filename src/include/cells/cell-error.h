@@ -77,12 +77,30 @@ INLINE void Force_Location_Of_Error(Error* error, Level* L) {
 INLINE Value* Failify_Cell_And_Force_Location(Exact(Value*) v) {
     assert(Is_Possibly_Unstable_Value_Error(v));
     Force_Location_Of_Error(Cell_Error(v), TOP_LEVEL);  // ideally a noop
-    Tweak_Cell_Lift_Byte(v, TYPE_FAILURE);
-    return v;  // ERROR! => FAILURE!
+    Source* a = Alloc_Singular(STUB_MASK_MANAGED_SOURCE);
+    Copy_Cell(Stub_Cell(a), As_Element(v));
+    Init_Pack(v, a);
+    return v;  // unstable pack antiform, with unlifted ERROR! in it
 }
 
 INLINE Element* Disarm_Failure(Exact(Value*) v) {  // FAILURE! => ERROR!
-    assert(Is_Failure(v));
-    Tweak_Cell_Lift_Byte(v, TYPE_ERROR);
-    return As_Element(v);
+    assert(Is_Pack(v));
+
+    const Element* tail;
+    const Element* first = List_At(&tail, v);
+    assert(tail == first + 1);  // length 1 pack, unlifted object, is FAILURE
+    assert(Is_Error(first));
+
+    return Copied_Cell(v, first);
+}
+
+INLINE Error* Error_Of_Failure(const Value* v) {
+    assert(Is_Pack(v));
+
+    const Element* tail;
+    const Element* first = List_At(&tail, v);
+    assert(tail == first + 1);  // length 1 pack, unlifted object, is FAILURE
+    assert(Is_Error(first));
+
+    return Cell_Error(first);
 }
