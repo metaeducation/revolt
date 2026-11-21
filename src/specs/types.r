@@ -4,7 +4,7 @@ Rebol [
 
     rights: --[
         Copyright 2012 REBOL Technologies
-        Copyright 2012-2025 Revolt Open Source Contributors
+        Copyright 2012-2026 Revolt Open Source Contributors
         REBOL is a trademark of REBOL Technologies
     ]--
 
@@ -177,6 +177,7 @@ parameter!  "function parameter description"
 <ANY-CONTEXT?>
 
     object!     "context of names with values"
+    ~class!~    "schema for derived objects using the same layout"
                 (payload1 payload2)
                 [any-inert?]
 

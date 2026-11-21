@@ -242,6 +242,7 @@ export console!: make object! [
                 fence! ['datatype!]
                 frame! ['action!]
                 word! ['logic!]
+                object! ['class!]
             ] else ['unknown]  ; failure and void! handled above
 
             v: lift ^v  ; turn antiform into quasiform

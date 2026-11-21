@@ -91,6 +91,10 @@ INLINE Result(Value*) Coerce_Quasiform_To_Antiform(Exact(Value*) v){  // [1]
         Tweak_Cell_Lift_Byte(v, TYPE_ACTION);
         break; }
 
+      case HEART_OBJECT_SIGNIFYING_CLASS: {
+        Tweak_Cell_Lift_Byte(v, TYPE_CLASS);
+        break; }
+
       case HEART_BLOCK_SIGNIFYING_SPLICE: {
         Tweak_Cell_Binding(elem, UNBOUND);  // [1]
         Tweak_Cell_Lift_Byte(v, TYPE_SPLICE);

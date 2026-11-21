@@ -877,31 +877,35 @@ INLINE void Tweak_Cell_Lift_Byte(Cell* cell, Option(TypeEnum) t) {
         else switch (Type_Of_Raw(v)) {  // still working on these...
           case TYPE_LOGIC_NULL:
           case TYPE_LOGIC_OKAY:
-            assert(Heart_Of(v) == HEART_WORD);
+            assert(Heart_Of(v) == HEART_WORD_SIGNIFYING_LOGIC);
             break;
 
           case TYPE_PACK:  // validate legal unlifted elements?
-            assert(Heart_Of(v) == HEART_GROUP);
+            assert(Heart_Of(v) == HEART_GROUP_SIGNIFYING_PACK);
             break;
 
           case TYPE_ACTION:
-            assert(Heart_Of(v) == HEART_FRAME);
+            assert(Heart_Of(v) == HEART_FRAME_SIGNIFYING_ACTION);
             break;
 
           case TYPE_TRASH:
-            assert(Heart_Of(v) == HEART_TAG);
+            assert(Heart_Of(v) == HEART_TAG_SIGNIFYING_TRASH);
             break;
 
           case TYPE_VOID:
-            assert(Heart_Of(v) == HEART_BLANK);
+            assert(Heart_Of(v) == HEART_BLANK_SIGNIFYING_VOID);
             break;
 
           case TYPE_SPLICE:
-            assert(Heart_Of(v) == HEART_BLOCK);
+            assert(Heart_Of(v) == HEART_BLOCK_SIGNIFYING_SPLICE);
             break;
 
           case TYPE_DATATYPE:
-            assert(Heart_Of(v) == HEART_FENCE);
+            assert(Heart_Of(v) == HEART_FENCE_SIGNIFYING_DATATYPE);
+            break;
+
+          case TYPE_CLASS:
+            assert(Heart_Of(v) == HEART_OBJECT_SIGNIFYING_CLASS);
             break;
 
           case TYPE_BEDROCK_HOLE:
