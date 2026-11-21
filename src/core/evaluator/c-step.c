@@ -1948,7 +1948,7 @@ Bounce Stepper_Executor(Level* L)
     Copy_Cell(OUT, CURRENT);
 
     require (  // may be illegal [1]
-      Coerce_To_Antiform(OUT)
+      Coerce_Quasiform_To_Antiform(OUT)
     );
 
     if (Get_Level_Flag(L, VANISHABLE_VOIDS_ONLY) and Is_Void(OUT))

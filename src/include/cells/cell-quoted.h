@@ -357,7 +357,7 @@ MUTABLE_IF_C(Element*, INLINE) Ensure_Element(CONST_IF_C(Value*) cell) {
 //   operations in the ^META domain to easily use functions like ALL and ANY
 //   on the lifted values.  (See the FOR-BOTH example.)
 
-INLINE Result(Value*) Coerce_To_Antiform(Exact(Value*) atom);
+INLINE Result(Value*) Coerce_Quasiform_To_Antiform(Exact(Value*) atom);
 INLINE Result(Element*) Coerce_To_Quasiform(Exact(Element*) v);
 
 #define Is_Quasiform(v) \
@@ -422,7 +422,7 @@ INLINE Dual* Lift_Cell(Value* v) {
 INLINE Result(Value*) Unlift_Cell_No_Decay_Core(Value* v) {
     if (Type_Of_Raw(v) == TYPE_QUASIFORM) {
         trap (
-          Coerce_To_Antiform(v)
+          Coerce_Quasiform_To_Antiform(v)
         );
         return v;
     }

@@ -1706,7 +1706,7 @@ DECLARE_NATIVE(DEGRADE)
     Copy_Cell(OUT, elem);
 
     require (
-      Coerce_To_Antiform(OUT)
+      Coerce_Quasiform_To_Antiform(OUT)
     );
     return BOUNCE_OUT;
 }

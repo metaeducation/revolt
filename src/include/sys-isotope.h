@@ -44,7 +44,7 @@
 //    To avoid risks of this being something that *could* happen, we disallow
 //    coercion of API values to antiforms--as a general rule.
 //
-INLINE Result(Value*) Coerce_To_Antiform(Exact(Value*) v){  // [1]
+INLINE Result(Value*) Coerce_Quasiform_To_Antiform(Exact(Value*) v){  // [1]
     Element* elem = As_Element(v);  // efficient unwrapped extraction [1]
 
     assert(not Is_Api_Value(elem));  // API uses nullptr, not nulled cells [2]
