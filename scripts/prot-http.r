@@ -185,6 +185,77 @@ parse-write-dialect: proc [
     ]
 ]
 
+; Takes in e.g.
+;
+;    -[^M
+;    Date: Sun, 22 Nov 2026 02:10:20 GMT^M
+;    Content-Type: text/html; charset=utf-8^M
+;    ...^M
+;    ^M
+;    ...
+;    ...]-
+;
+; Gives back:
+;
+;    [Date: "Sun, 22 Nov 2026 02:10:20 GMT"
+;    Content-Type: "text/html; charset=utf-8" ...]
+;
+; Because the original code that did this made SET-WORD! in a block, it could
+; not handle the full set of legal HTTP/1.1 or HTTP/2 characters ("TCHAR"):
+;
+;     field-name     = token
+;     token          = 1*tchar
+;     tchar          = "!" / "#" / "$" / "%" / "&" / "'" / "*"
+;                      / "+" / "-" / "." / "^" / "_" / "`" / "|" / "~"
+;                      / DIGIT / ALPHA
+;
+; This is not an attempt to fix that, merely to rewrite the code from C.
+;
+scan-net-header: func [
+    "Scan an Internet-style header (HTTP, SMTP)"
+
+    return: [block!]
+    header "Fields with duplicate words will be merged into a block"
+        [blob!]
+][
+    let word-char: charset [#0 - #9 #a - #z #A - #Z #"-" #"_"]
+
+    let result: make block! 10
+
+    parse header [
+        opt some [CR LF]
+        opt some [
+            let key: across some word-char
+            ":" some space
+            let value: between <here> [CR LF]
+            (
+                key: setify to word! as text! key
+                value: as text! value
+
+                let pos: find result key
+                pos: next cond pos
+                if not pos [
+                    pos: insert tail of result key
+                ] else [
+                    if block? pos.1 [
+                        pos: tail of pos.1
+                    ] else [
+                        assert [text? pos.1]
+                        insert pos reduce [take pos]
+                        pos: pos.1
+                    ]
+                ]
+                insert pos value
+            )
+            opt accept [CR LF]
+        ]
+    ] except [
+        print "PARSE FAILURE IN SCAN-NET-HEADER"
+    ]
+
+    return result
+]
+
 check-response: func [
     return: [trash! failure?]
     port [port!]

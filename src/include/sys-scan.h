@@ -152,7 +152,7 @@ enum LexClassMasksEnum {  // using an enum helps catch incorrect uses [2]
 //
 typedef enum {
     LEX_DELIMIT_SPACE,              // 20 space
-    LEX_DELIMIT_END,                // 00 null terminator, end of input
+    LEX_DELIMIT_NUL,                // 00 null terminator, end of input
     LEX_DELIMIT_LINEFEED,           // 0A line-feed
     LEX_DELIMIT_RETURN,             // 0D return
 
@@ -307,7 +307,7 @@ INLINE bool Ascii_Char_Needs_Percent_Encoding(Byte b) {
       case LEX_CLASS_DELIMIT:
         switch (Get_Lex_Delimit(b)) {
           case LEX_DELIMIT_SPACE:  // includes control characters
-          case LEX_DELIMIT_END:  // 00 null terminator
+          case LEX_DELIMIT_NUL:  // 00 null terminator
           case LEX_DELIMIT_LINEFEED:
           case LEX_DELIMIT_RETURN:  // e.g. ^M
           case LEX_DELIMIT_LEFT_BRACE:
@@ -383,7 +383,7 @@ typedef struct {
 extern const EscapeInfo g_escape_info[MAX_ESC + 1];
 
 
-#define ANY_CR_LF_END(c) ((c) == '\0' or (c) == CR or (c) == LF)
+#define Any_CR_LF_NUL(c) ((c) == '\0' or (c) == CR or (c) == LF)
 
 
 //

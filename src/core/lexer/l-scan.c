@@ -143,7 +143,7 @@ INLINE Sigil Sigil_From_Token(Token t) {
 }
 
 // Make a merged Byte from class and value parts.  Using this macro and casting
-// avoids warnings you'd get from things like `LEX_DELIMIT|LEX_DELIMIT_END`
+// avoids warnings you'd get from things like `LEX_DELIMIT|LEX_DELIMIT_NUL`
 // such as MSVC C5287: "operands are different enum types".
 //
 #define Lexmap_Byte(lexclass,lexvalue) \
@@ -169,7 +169,7 @@ INLINE Sigil Sigil_From_Token(Token t) {
 //
 const Byte g_lex_map[256] =
 {
-    /* 00 EOF */    Lexmap_Byte(LEX_DELIMIT, LEX_DELIMIT_END),
+    /* 00 EOF */    Lexmap_Byte(LEX_DELIMIT, LEX_DELIMIT_NUL),
     /* 01     */    LEX_DEFAULT,
     /* 02     */    LEX_DEFAULT,
     /* 03     */    LEX_DEFAULT,
@@ -442,7 +442,7 @@ static void Update_Error_Near_For_Line(
 
     Size size = 0;
     const Byte* bp = cp;
-    while (not ANY_CR_LF_END(*cp)) {  // find end of line to capture in message
+    while (not Any_CR_LF_NUL(*cp)) {  // find end of line to capture in message
         ++cp;
         ++size;
     }
@@ -1120,7 +1120,7 @@ static LexFlags Prescan_Fingerprint(ScanState* S)
                 //
                 S->end = cp + 1;
 
-                // Note: We'd liked to have excluded LEX_DELIMIT_END, but
+                // Note: We'd liked to have excluded LEX_DELIMIT_NUL, but
                 // would require a Get_Lex_Delimit() call to know to do so.
                 // Locate_Token_May_Push_Mold() does a `switch` on that,
                 // so it can subtract this addition back out itself.
@@ -1544,7 +1544,7 @@ static Result(Token) Locate_Token_May_Push_Mold(Molder* mo, Level* L)
             }
             // try to recover at next new line...
             cp = S->begin + 1;
-            while (not ANY_CR_LF_END(*cp))
+            while (not Any_CR_LF_NUL(*cp))
                 ++cp;
             S->end = cp;
 
@@ -1594,7 +1594,7 @@ static Result(Token) Locate_Token_May_Push_Mold(Molder* mo, Level* L)
             }
             return_fail (Error_Unknown_Error_Raw()); }
 
-          case LEX_DELIMIT_END:
+          case LEX_DELIMIT_NUL:
             //
             // We've reached the end of this string token's content.  By
             // putting nullptr in S->begin, that cues the acquisition loop
@@ -1626,7 +1626,7 @@ static Result(Token) Locate_Token_May_Push_Mold(Molder* mo, Level* L)
 
       case LEX_CLASS_SPECIAL:
         if (Get_Lex_Special(*cp) == LEX_SPECIAL_SEMICOLON) {  // begin comment
-            while (not ANY_CR_LF_END(*cp))
+            while (not Any_CR_LF_NUL(*cp))
                 ++cp;
             if (*cp == '\0')
                 return TOKEN_END;  // load ";" is [] w/no tail newline
@@ -1818,7 +1818,7 @@ static Result(Token) Locate_Token_May_Push_Mold(Molder* mo, Level* L)
                 }
                 // try to recover at next new line...
                 cp = S->begin + 1;
-                while (not ANY_CR_LF_END(*cp))
+                while (not Any_CR_LF_NUL(*cp))
                     ++cp;
                 S->end = cp;
 
