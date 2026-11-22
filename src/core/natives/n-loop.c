@@ -2039,7 +2039,7 @@ DECLARE_NATIVE(REMOVE_EACH)
 //          [
 //              <opt>
 //              quoted!
-//              any-series? any-sequence? any-context?
+//              any-series? any-sequence? any-context? map!
 //              action!
 //          ]
 //      body [<const> block! frame!]  ; [A]
@@ -2139,6 +2139,7 @@ DECLARE_NATIVE(MAP)
                 or Is_Path(data)  // has been unquoted
                 or Any_Context(data)
                 or Any_Sequence(data)
+                or Is_Map(data)
             )
         ){
             panic (
