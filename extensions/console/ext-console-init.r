@@ -390,15 +390,15 @@ export console!: make object! [
         return inside system.contexts.user b  ; two operations for now [2]
     ]
 
-    shortcuts: make object! compose:deep [
-        d: [dump]
-        h: [help]
-        q: [quit 0]
-        dt: [delta-time]
-        dp: [delta-profile]
+    shortcuts: to map! [
+        d [dump]
+        h [help]
+        q [quit 0]
+        dt [delta-time]
+        dp [delta-profile]
 
-        list-shortcuts: [print [system.console.shortcuts]]
-        changes: [
+        list-shortcuts [print [system.console.shortcuts]]
+        changes [
             let gitroot: <https://github.com/metaeducation/ren-c/blob/master/>
             browse join gitroot [
                 %CHANGES.md "#"
@@ -418,7 +418,7 @@ export console!: make object! [
         block [block!] "Command(s) expanded to"
         <.>
     ][
-        set (extend shortcuts name) block
+        poke shortcuts name block
     ]
 ]
 
