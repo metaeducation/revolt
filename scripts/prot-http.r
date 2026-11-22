@@ -75,8 +75,8 @@ make-http-request: func [
         [word! text!]
     target "In case of TEXT! no escaping is performed...careful!"
         [file! text!]
-    headers "Request headers (set-word? text! pairs)"
-        [block!]
+    headers "Request headers (text! => [text! | block!])"
+        [map!]
     content "Content-Length is created automatically"
         [<opt> text! blob!]
     {result}
@@ -88,10 +88,12 @@ make-http-request: func [
     result: unspaced [
         uppercase form method _
             either file? target [next mold target] [target]
-            _ "HTTP/" (find headers 'Host: then ["1.1"] else ["1.0"]) CR LF
+            _ "HTTP/" (try headers."host" then ["1.1"] else ["1.0"]) CR LF
     ]
-    for-each [word string] headers [
-        append result unspaced [mold word _ string CR LF]
+    for-each [key value] headers [
+        assert [text? key]
+        assert [text? value]
+        append result unspaced [key ":" _ value CR LF]
     ]
     if content [
         content: as blob! content
@@ -116,18 +118,18 @@ do-request: func [
 ][
     let spec: port.spec
     let info: port.state.info
-    spec.headers: compose [
-        Accept: "*/*"
-        Accept-Charset: "utf-8"
-        Host: (if not find [80 443] spec.port-id [
+    spec.headers: make map! compose [
+        "Accept" "*/*"
+        "Accept-Charset" "utf-8"
+        "Host" (if not find [80 443] spec.port-id [
             unspaced [@spec.host ":" spec.port-id]  ; spec.host can be TUPLE!
         ] else [
             form spec.host
         ])
-        User-Agent: "REBOL"
+        "User-Agent" "REBOL"
         (spread map-each [key val] spec.headers [
             assert [not antiform? val]
-            spread [setify key val]
+            spread [key val]
         ])
     ]
 
@@ -195,7 +197,8 @@ parse-write-dialect: proc [
 ;    ...
 ;    ...]-
 ;
-; Gives back:
+; And builds a MAP! of TEXT! => [TEXT! | BLOCK!].  It used to build a BLOCK!
+; that was used to construct objects:
 ;
 ;    [Date: "Sun, 22 Nov 2026 02:10:20 GMT"
 ;    Content-Type: "text/html; charset=utf-8" ...]
@@ -209,18 +212,16 @@ parse-write-dialect: proc [
 ;                      / "+" / "-" / "." / "^" / "_" / "`" / "|" / "~"
 ;                      / DIGIT / ALPHA
 ;
-; This is not an attempt to fix that, merely to rewrite the code from C.
-;
 scan-net-header: func [
     "Scan an Internet-style header (HTTP, SMTP)"
 
-    return: [block!]
+    return: [map!]
     header "Fields with duplicate words will be merged into a block"
-        [blob!]
+        [blob! text!]
 ][
     let word-char: charset [#0 - #9 #a - #z #A - #Z #"-" #"_"]
 
-    let result: make block! 10
+    let result: make map! []
 
     parse header [
         opt some [CR LF]
@@ -229,23 +230,18 @@ scan-net-header: func [
             ":" some space
             let value: between <here> [CR LF]
             (
-                key: setify to word! as text! key
+                key: as text! key
                 value: as text! value
+                let prior: try result.(key)
 
-                let pos: find result key
-                pos: next cond pos
-                if not pos [
-                    pos: insert tail of result key
-                ] else [
-                    if block? pos.1 [
-                        pos: tail of pos.1
-                    ] else [
-                        assert [text? pos.1]
-                        insert pos reduce [take pos]
-                        pos: pos.1
+                case [
+                    not prior [result.(key): value]
+                    block? prior [append prior value]
+                    <else> [  ; convert single text! value to block
+                        assert [text? prior]
+                        result.(key): reduce [prior value]
                     ]
                 ]
-                insert pos value
             )
             opt accept [CR LF]
         ]
@@ -297,15 +293,21 @@ check-response: func [
         assert [blob? d1]
         d1: scan-net-header d1
 
-        info.headers: headers: construct:with (pin d1) http-response-headers
+        ; Previously this enforced if missing, but MAP! can't hold null.
+        ;
+        ;     Content-Length: null
+        ;     Transfer-Encoding: null
+        ;     Last-Modified: null
+        ;
+        info.headers: headers: d1
         info.name: to file! any [spec.path %/]
-        if headers.content-length [
+        if try headers."content-length" [
             info.size: (
-                headers.content-length: to-integer headers.content-length
+                headers."content-length": to-integer headers."content-length"
             )
         ]
-        if headers.last-modified [
-            info.date: try idate-to-date headers.last-modified
+        if try headers."last-modified" [
+            info.date: try idate-to-date headers."last-modified"
         ]
         remove:part conn.data d2
         state.mode: <reading-data>
@@ -368,9 +370,9 @@ check-response: func [
         ; intends to reject the request."
         ;
         'continue [
-            info.headers: null
-            info.response-line: null
-            info.response-parsed: null
+            info.headers: ~
+            info.response-line: ~
+            info.response-parsed: ~
             port.data: null
             state.mode: <reading-headers>
             read conn
@@ -408,9 +410,9 @@ check-response: func [
                         info.response-parsed = 'see-other
                         spec.method: 'get
                     ]]
-                    in headers 'Location
+                    try headers."location"
                 ] also [
-                    trap do-redirect port headers.location headers
+                    trap do-redirect port headers."location" headers
                 ] else [
                     return fail make error! [
                         type: 'access
@@ -462,11 +464,6 @@ check-response: func [
 crlfbin: #{0D0A}
 crlf2bin: #{0D0A0D0A}
 crlf2: as text! crlf2bin
-http-response-headers: context [
-    Content-Length: null
-    Transfer-Encoding: null
-    Last-Modified: null
-]
 
 do-redirect: proc [
     port [port!]
@@ -543,7 +540,7 @@ read-body: proc [
     assert [not port.data]
 
     case [
-        headers.transfer-encoding = "chunked" [
+        (try headers."transfer-encoding") = "chunked" [
             ;
             ; The conn.data from our connection (e.g. TLS or TCP) is the input.
             ; The output from this port is the "de-chunked" BLOB!.  This
@@ -616,15 +613,17 @@ read-body: proc [
                     |
                 copy trailer to crlf2bin to <end>
             ][
-                trailer: scan-net-header as blob! trailer
-                extend headers trailer
+                trailer: scan-net-header trailer
+                for-each [key value] trailer [  ; extend-like operation?
+                    headers.(key): value
+                ]
                 clear conn.data
             ]
 
             state.mode: <ready>
         ]
 
-        integer? headers.content-length [
+        integer? try headers."content-length" [
             ;
             ; If the header gave a content length, then that should be how
             ; much we read.
@@ -634,13 +633,13 @@ read-body: proc [
             ; Note that TAKE:PART removes *at most* that amount.
             ;
             assert [not port.data]
-            port.data: make blob! headers.content-length
-            append port.data take:part conn.data headers.content-length
+            port.data: make blob! headers."content-length"
+            append port.data take:part conn.data headers."content-length"
 
-            while [headers.content-length > length of port.data] [
+            while [headers."content-length" > length of port.data] [
                 read conn
                 append port.data take:part conn.data (
-                    headers.content-length - length of port.data
+                    headers."content-length" - length of port.data
                 )
             ]
             state.mode: <ready>
@@ -665,7 +664,7 @@ sys.util/make-scheme [
     spec: make system.standard.port-spec-net [
         path: %/
         method: 'get
-        headers: []
+        headers: make map! []
         content: null
         timeout: 15
         debug: null
@@ -807,8 +806,8 @@ sys.util/make-scheme [
                 ]
                 <reading-data> [
                     any [
-                        integer? state.info.headers.content-length
-                        state.info.headers.transfer-encoding = "chunked"
+                        integer? (try state.info.headers."content-length")
+                        (try state.info.headers."transfer-encoding") = "chunked"
                     ] then [
                         panic make-http-error "Server closed connection"
                     ]
@@ -862,7 +861,7 @@ make-curl-command: lambda [spec [object!] "comes from port.spec"] [
         if spec.headers [
             spread collect [
                 for-each [k v] spec.headers [
-                    keep "-H" keep unspaced ["'" k ":" _ v "'"]
+                    keep "-H" keep unspaced [mold k ":" _ mold v]
                 ]
             ]
         ]
@@ -885,7 +884,7 @@ sys.util/make-scheme [
     spec: make system.standard.port-spec-net [
         path: %/
         method: 'GET  ; curl heeds case ('get will fail)
-        headers: []
+        headers: make map! []
         content: null
         timeout: 15
         debug: null
