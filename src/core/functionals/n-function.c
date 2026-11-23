@@ -382,7 +382,7 @@ Bounce Make_Interpreted_Action(
 
   initial_entry: { ///////////////////////////////////////////////////////////
 
-    if (not Is_Datatype(ARG(SPEC)))
+    if (not Is_Kind(ARG(SPEC)))
         goto process_spec_and_block_or_fence_body;
 
     if (Datatype_Type(ARG(SPEC)) != TYPE_BLOCK)
@@ -497,7 +497,7 @@ Bounce Make_Interpreted_Action(
 //  "Generates an ACTION! with RETURN capability"
 //
 //      return: [action!]
-//      spec [block! datatype!]
+//      spec [block! kind!]
 //      @(body) [<const> block! fence!]
 //  ]
 //
@@ -527,7 +527,7 @@ DECLARE_NATIVE(FUNCTION)
 //  "Variation of FUNCTION that will always return TRASH"
 //
 //      return: [action!]
-//      spec [block! datatype!]
+//      spec [block! kind!]
 //      @(body) [<const> block! fence!]
 //  ]
 //

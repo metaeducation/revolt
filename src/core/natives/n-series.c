@@ -580,7 +580,7 @@ DECLARE_NATIVE(AT)
 //      ]
 //      series [any-series?]
 //      ^pattern "What to find, if an action call as a predicate on each item"
-//          [element? splice! action! datatype!]
+//          [element? splice! action! kind!]
 //      :part "Limits the search to a given length or position"
 //          [any-number? any-series? pair!]
 //      :case "Characters are case-sensitive"

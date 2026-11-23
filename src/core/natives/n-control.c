@@ -1072,7 +1072,7 @@ DECLARE_NATIVE(SWITCH)
     );
 
     if (ARG(TYPE)) {
-        if (not Is_Datatype(subout) and not Is_Frame(subout))
+        if (not Is_Kind(subout) and not Is_Frame(subout))
             panic ("switch:type conditions must be DATATYPE! or FRAME!");
 
         if (not Typecheck_Use_Toplevel(  // *sublevel*'s SPARE!

@@ -378,7 +378,7 @@ DECLARE_NATIVE(ANTIFORM_Q)
       Stable* datatype = Decay_If_Unstable(v)
     );
 
-    if (not Is_Datatype(datatype))
+    if (not Is_Kind(datatype))
         panic ("ANTIFORM?:TYPE only accepts DATATYPE!");
 
     Option(Type) type = Datatype_Type(datatype);

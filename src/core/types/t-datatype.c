@@ -89,7 +89,7 @@ void Startup_Datatypes(void)
 
         Freeze_Source_Deep(a);
         Init_Fence(datatype, a);
-        Tweak_Cell_Lift_Byte(datatype, TYPE_DATATYPE);
+        Tweak_Cell_Lift_Byte(datatype, TYPE_KIND);
         Protect_Cell(datatype);
         Set_Cell_Flag(datatype, FINAL);
 

@@ -594,7 +594,7 @@ IMPLEMENT_GENERIC(OLDGENERIC, Any_List)
             if (id == SYM_SELECT)
                 panic ("Cannot SELECT with antiforms on lists");
 
-            if (Is_Possibly_Unstable_Value_Datatype(pattern)) {
+            if (Is_Possibly_Unstable_Value_Kind(pattern)) {
                 require (  // out = in is okay
                   Init_Typechecker(SPARE, As_Stable(pattern))
                 );
@@ -1569,7 +1569,7 @@ DECLARE_NATIVE(GROUPIFY)
 //
 //      return: [any-list?]
 //      example "Example's binding (or lack of) will be used"
-//          [datatype! any-list?]
+//          [kind! any-list?]
 //      content [<opt> element? splice!]
 //  ]
 //
@@ -1584,7 +1584,7 @@ DECLARE_NATIVE(ENVELOP)
 
     Element* copy;
 
-    if (Is_Datatype(example)) {
+    if (Is_Kind(example)) {
         if (not Any_List_Type(Datatype_Type(example)))
             panic ("If ENVELOP example is datatype, must be a list type");
 

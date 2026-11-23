@@ -66,7 +66,7 @@ DECLARE_NATIVE(TYPECHECKER_ARCHETYPE)
     if (LEVEL->executor != &Intrinsic_Executor) {
         bool check_datatype = ARG(TYPE);
         if (check_datatype) {
-            if (not Is_Datatype(v))
+            if (not Is_Kind(v))
                 return_fail (
                     "Datatype check on non-datatype (use TRY for NULL)"
                 );
@@ -773,7 +773,7 @@ static bool Typecheck_Unoptimized_Use_Toplevel(
             goto test_succeeded;
         goto test_failed;
 
-      case TYPE_DATATYPE: {
+      case TYPE_KIND: {
         if (Possibly_Unstable_Value_Has_Datatype(SPARE, stable_test))
             goto test_succeeded;
         goto test_failed; }
@@ -946,7 +946,7 @@ bool Typecheck_Use_Toplevel(
         match_all = true;
     }
     else switch (type) {
-      case TYPE_DATATYPE: {
+      case TYPE_KIND: {
         Option(Type) t_test = Datatype_Type(As_Stable(tests));
         Option(Type) t = Type_Of_Possibly_Unstable(v);
         if (t_test)
@@ -1139,7 +1139,7 @@ Result(Value*) Init_Typechecker(
 ){
     possibly(raw_cast(Value*, out) == datatype_or_block);
 
-    if (Is_Datatype(datatype_or_block)) {
+    if (Is_Kind(datatype_or_block)) {
         Option(Type) t = Datatype_Type(datatype_or_block);
         if (not t)
             panic ("TYPECHECKER does not support extension types yet");
@@ -1194,7 +1194,7 @@ Result(Value*) Init_Typechecker(
 //  "Make a function for checking types (generated function gives LOGIC!)"
 //
 //      return: [action!]
-//      types [datatype! block!]
+//      types [kind! block!]
 //  ]
 //
 DECLARE_NATIVE(TYPECHECKER)
@@ -1227,7 +1227,7 @@ DECLARE_NATIVE(TYPECHECKER)
 //  "Same typechecking as function arguments"
 //
 //      return: [logic! failure?]  ; returns error vs. panic [1]
-//      test [block! datatype! splice! parameter! frame!]
+//      test [block! kind! splice! parameter! frame!]
 //      ^value [any-value?]
 //      :meta "Don't pre-decay argument (match ^META argument mode)"
 //  ]
@@ -1270,7 +1270,7 @@ DECLARE_NATIVE(TYPECHECK)
 //
 //      return: [<null> any-stable?]
 //      test [
-//          datatype! "simple datatype check"
+//          kind! "simple datatype check"
 //          block! "same dialect as type specs for functions"
 //          splice! "items to test against literally"
 //          parameter! "as used in function specs"
@@ -1308,7 +1308,7 @@ DECLARE_NATIVE(MATCH)
 //  "Make a specialization of the MATCH function for a fixed type argument"
 //
 //      return: [action!]
-//      test [block! datatype! parameter! frame!]
+//      test [block! kind! parameter! frame!]
 //  ]
 //
 DECLARE_NATIVE(MATCHER)

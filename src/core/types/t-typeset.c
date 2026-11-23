@@ -402,7 +402,7 @@ Result(None) Set_Spec_Of_Parameter_In_Top(
 
   handle_datatype: {
 
-    if (Is_Possibly_Unstable_Value_Datatype(OUT)) {
+    if (Is_Possibly_Unstable_Value_Kind(OUT)) {
         if (not Is_Word(item)) {
             assert(Any_Sequence(item));
             goto cant_optimize;

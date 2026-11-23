@@ -33,7 +33,7 @@
 //
 //      return: [element?]
 //      type "The datatype or parent context to construct from"
-//          [datatype! any-context?]
+//          [kind! any-context?]
 //      def "Definition or size of the new value (binding may be modified)"
 //          [element?]  ; !!! ACTION! decays to FRAME!, should it?
 //  ]
@@ -46,7 +46,7 @@ DECLARE_NATIVE(MAKE)
     USED(ARG(DEF));  // delegated to generic
 
     const Stable* datatype;
-    if (Is_Datatype(type)) {
+    if (Is_Kind(type)) {
         datatype = type;
     }
     else {
@@ -158,15 +158,15 @@ DECLARE_NATIVE(COPY)
 //  "Reversibly convert VALUE to TYPE (copied if TYPE is already VALUE's type)"
 //
 //      return: [element?]
-//      type [datatype!]
-//      value [element? datatype!]
+//      type [kind!]
+//      value [element? kind!]
 //  ]
 //
 DECLARE_NATIVE(TO)
 {
     INCLUDE_PARAMS_OF_TO;
 
-    if (Is_Datatype(ARG(VALUE))) {  // do same coercions as WORD!
+    if (Is_Kind(ARG(VALUE))) {  // do same coercions as WORD!
         Stable* datatype = ARG(VALUE);
         Option(Type) type = Datatype_Type(datatype);
         if (not type)
@@ -253,7 +253,7 @@ DECLARE_NATIVE(TO)
 //  "Aliases underlying data of one value to act as another of same class"
 //
 //      return: [plain?]
-//      type [datatype!]
+//      type [kind!]
 //      value [plain?]
 //  ]
 //
@@ -321,7 +321,7 @@ DECLARE_NATIVE(CHECK_TO_OR_AS)
     Copy_Cell(OUT, SUBOUT);
     Drop_Level(SUBLEVEL);
 
-    if (Is_Datatype(v))  // skip reverse for DATATYPE! (review)
+    if (Is_Kind(v))  // skip reverse for DATATYPE! (review)
         return BOUNCE_OUT;
 
     if (Is_Failure(OUT))

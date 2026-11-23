@@ -1820,7 +1820,7 @@ default-combinators: make map! [
         return ^result
     ]
 
-    === DATATYPE! COMBINATORS ===
+    === DATATYPE COMBINATORS ===
 
     ; Traditionally you could only use a datatype with ANY-LIST? types,
     ; but since Revolt uses UTF-8 Everywhere it makes it practical to merge in
@@ -1835,12 +1835,14 @@ default-combinators: make map! [
     ;     >> i
     ;     == 1020
     ;
+    ; !!! Review behavior with spacing of transcoding, "something:" does not
+    ; transcode with [word! ":"] because there's no space.
 
-    datatype! combinator [
+    kind! combinator [
         "Synthesize matched value"
         return: [element?]
         input [any-series?]
-        value [datatype!]
+        value [kind!]
         :negated
         {item error}
     ][
@@ -2217,7 +2219,7 @@ default-combinators: make map! [
 
             text! blob! rune! []  ; inert string/binary data ok to match [2]
 
-            datatype! []  ; Redbol has allowed words to lookup datatypes
+            kind! []  ; Redbol has allowed words to lookup datatypes
 
             bitset! []  ; bitsets also legal to lookup
 

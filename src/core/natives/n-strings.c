@@ -110,10 +110,10 @@ DECLARE_NATIVE(LATIN1_Q)
 //      return: [
 //          <null> "e.g. join text! []"
 //          any-utf8? any-list? any-sequence? blob!
-//          splice! pack!  "if requested by datatype!"
+//          splice! pack!  "if requested by kind!"
 //      ]
 //      base "If no base element and no material in rest to join, gives NULL"
-//          [datatype! any-utf8? any-list? any-sequence? blob!]
+//          [kind! any-utf8? any-list? any-sequence? blob!]
 //      rest "Plain [...] blocks reduced, @[...] block items used as is"
 //          [<opt> block! @block! any-utf8? blob! integer!]
 //      :with [element? splice!]
@@ -132,7 +132,7 @@ DECLARE_NATIVE(JOIN)
 
     Option(const Element*) base;  // const (we derive result_heart each time)
     Heart heart;
-    if (Is_Datatype(ARG(BASE))) {
+    if (Is_Kind(ARG(BASE))) {
         base = nullptr;
         Option(Type) datatype_type = Datatype_Type(ARG(BASE));
         if (datatype_type == TYPE_PACK or datatype_type == TYPE_SPLICE)

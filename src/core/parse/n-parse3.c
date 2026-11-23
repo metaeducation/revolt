@@ -424,7 +424,7 @@ static Result(Option(SymId)) Get_Parse_Value(
 
         if (Is_Logic(out_value) or Is_Splice(out_value))
             Quasify_Antiform(out_value);
-        else if (Is_Datatype(out)) {  // convert to functions for now
+        else if (Is_Kind(out)) {  // convert to functions for now
             DECLARE_VALUE (checker);
             require (
               Init_Typechecker(checker, out)
@@ -1040,7 +1040,7 @@ static Result(REBIXO) To_Thru_Non_Block_Rule(
     if (Is_Quasiform(rule)) {
         if (Is_Quasi_Word_With_Id(rule, SYM_OKAY))
             return P_POS;  // no-op
-        if (not Is_Lifted_Datatype(rule))
+        if (not Is_Lifted_Kind(rule))
             panic ("PARSE3 supports ~, ~okay~, and datatype antiforms");
     }
 
@@ -1082,7 +1082,7 @@ static Result(REBIXO) To_Thru_Non_Block_Rule(
                 panic (Error_Bad_Antiform(temp));
             rule = As_Element(temp);  // fall through to direct match
         }
-        else if (Is_Lifted_Datatype(rule)) {
+        else if (Is_Lifted_Kind(rule)) {
             DECLARE_ELEMENT (rule_value);
             Copy_Cell(rule_value, rule);
             Tweak_Cell_Lift_Byte(rule_value, TYPE_QUASIFORM);
@@ -1823,7 +1823,7 @@ DECLARE_NATIVE(SUBPARSE)
         require (
           Get_Var(lookup, NO_STEPS, rule, P_RULE_BINDING)
         );
-        if (Is_Datatype(lookup)) {
+        if (Is_Kind(lookup)) {
             require (
               Init_Typechecker(SPARE, lookup)
             );

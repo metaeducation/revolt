@@ -328,7 +328,7 @@ void Assert_Cell_Marked_Correctly(const Cell* v)
         Assert_Flex_Term_If_Needed(a);
         assert(Is_Base_Marked(a));
 
-        if (Type_Of_Raw(v) == TYPE_DATATYPE) {
+        if (Type_Of_Raw(v) == TYPE_KIND) {
             const Stable* value = cast(Stable*, v);
             assert(
                 ii_cast(TypeEnum, Datatype_Type(value))

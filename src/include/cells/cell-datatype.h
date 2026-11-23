@@ -33,18 +33,21 @@
 //    r3-alpha>> mold:all reduce [integer! block!]
 //    == "[#[datatype! integer!] #[datatype! block!]]"
 //
-// Revolt's approach is to leverage antiform fences to act as datatypes:
+// Revolt's approach is to leverage antiform fences to act as a value's "kind":
 //
 //    >> integer!
-//    == ~{integer!}~  ; anti
+//    == ~{integer!}~  ; antiform (kind!)
+//
+//    >> kind of first ['''10]
+//    == ~{quoted!}~  ; antiform (kind!)
 //
 //    >> type of first ['''10]
-//    == ~{quoted!}~  ; anti
+//    == ~{quoted!}~  ; antiform (kind!)
 //
 //    >> heart of first ['''10]
-//    == ~{integer!}~   ; anti
+//    == ~{integer!}~   ; antiform (kind!)
 //
-// They cannot be put in blocks, but their metaforms can.  Not being able to
+// They cannot be put in blocks, but their lifted forms can.  Not being able to
 // appear in blocks has advantages, such as disambiguating situations like
 // this historical code:
 //
@@ -73,10 +76,10 @@
 //   start of the enumeration.
 //
 
-// Datatypes cache a byte of their datatype in the array of the FENCE!.
-// This is only available on antiforms, which are canonized from arbitrary
-// FENCE!s created by the user to the ones made in Startup_Datatypes() which
-// have the DATATYPE_BYTE() set.
+// KIND! caches a byte of the Kind in the array of the FENCE!.  This is only
+// available on antiforms, which are canonized from arbitrary FENCE!s created
+// by the user to the ones made in Startup_Datatypes() which have the
+// DATATYPE_BYTE() set.
 //
 // Non-builtin types will give zero (Datatype_Type() returns an Option(Type))
 //
@@ -111,7 +114,7 @@ INLINE RebolValue* Register_Datatype(const char* name)  // return "holder" [1]
     Option(Patch*) patch = Sea_Patch(g_datatypes_context, symbol, true);
     if (patch) {
         Stable* datatype = cast(Stable*, Stub_Cell(unwrap patch));
-        assert(Is_Datatype(datatype));
+        assert(Is_Kind(datatype));
         Copy_Cell(result, datatype);
         return rebUnmanage(result);  // forward registrations [2]
     }
@@ -122,7 +125,7 @@ INLINE RebolValue* Register_Datatype(const char* name)  // return "holder" [1]
 
     Init(Slot) slot = Append_Context(g_datatypes_context, symbol);
     Stable* datatype = Init_Fence(slot, a);
-    Tweak_Cell_Lift_Byte(datatype, TYPE_DATATYPE);
+    Tweak_Cell_Lift_Byte(datatype, TYPE_KIND);
 
     Copy_Cell(result, datatype);
     return rebUnmanage(result);
@@ -130,7 +133,7 @@ INLINE RebolValue* Register_Datatype(const char* name)  // return "holder" [1]
 
 INLINE void Unregister_Datatype(RebolValue* datatype_holder)
 {
-    assert(Is_Datatype(As_Stable(datatype_holder)));
+    assert(Is_Kind(As_Stable(datatype_holder)));
     rebRelease(datatype_holder);
 }
 
@@ -164,7 +167,7 @@ INLINE SymId Symbol_Id_From_Heart(Heart heart) {
 
 
 INLINE Option(SymId) Datatype_Id(const Stable* v) {
-    assert(Is_Datatype(v));
+    assert(Is_Kind(v));
     if (Series_Len_At(v) != 1)
         panic ("Type blocks only allowed one element for now");
     const Element* item = List_At(nullptr, v);
@@ -178,7 +181,7 @@ INLINE Option(SymId) Datatype_Id(const Stable* v) {
 //    DATATYPE_BYTE() set.  So you can only ask this of antiforms.
 //
 INLINE Option(Type) Datatype_Type(const Stable* v) {
-    assert(Is_Datatype(v));  // only works on antiform [1]
+    assert(Is_Kind(v));  // only works on antiform [1]
     return Type_From_Byte(DATATYPE_BYTE(Cell_Array(v)));
 }
 
@@ -205,7 +208,7 @@ INLINE Heart Datatype_Builtin_Heart(const Stable* v) {
 }
 
 INLINE const ExtraHeart* Datatype_Extra_Heart(const Stable* v) {
-    assert(Is_Datatype(v));
+    assert(Is_Kind(v));
 
     const Symbol* s = Word_Symbol(List_Item_At(v));
     Option(Patch*) patch = Sea_Patch(g_datatypes_context, s, true);
@@ -268,7 +271,7 @@ INLINE Stable* Init_Extended_Datatype_Untracked(
 ){
     assert(Is_Stub_Patch(ext_heart));
     const Stable* datatype = cast(Stable*, Stub_Cell(ext_heart));
-    assert(Is_Datatype(datatype));
+    assert(Is_Kind(datatype));
     return Copied_Cell(out, datatype);
 }
 

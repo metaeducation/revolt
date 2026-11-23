@@ -234,7 +234,7 @@ main-startup: nonfinal function [  ; overwrites self when finished
         "Hooked RETURN function which finalizes any gathered EMIT lines"
 
         state "Describes the RESULT that the next call to HOST-CONSOLE gets"
-            [integer! tag! group! datatype!]
+            [integer! tag! group! kind!]
         {
             return-to-c (return*/)  ; capture HOST-CONSOLE's RETURN
         }

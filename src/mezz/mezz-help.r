@@ -31,7 +31,7 @@ Rebol [
         any-list?/ [
             spaced ["list of length:" length of v]
         ]
-        datatype! [
+        kind! [
             mold v
         ]
         frame! [
@@ -252,7 +252,7 @@ help-value: proc [
     To see all words of a specific datatype:
 
         help object!
-        help datatype!]--
+        help kind!]--
 
     @topic "WORD! to explain, or other HELP target (if no args, general help)"
         [<hole> element?]
@@ -344,7 +344,7 @@ help-value: proc [
             ]
         ]
 
-        datatype! [
+        kind! [
             if instances: summarize-obj:pattern make-libuser value [
                 print ["Found these" (uppercase form topic) "words:"]
                 for-each 'line instances [

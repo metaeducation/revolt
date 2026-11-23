@@ -188,6 +188,7 @@ comment [  ; need unmentioned words in user context [1]
     tail
     char! any-word! any-path! lit-word! lit-path! issue! issue?
     void
+    datatype! datatype?
 ]
 
 for-each [alias] [
@@ -212,6 +213,8 @@ for-each [alias] [
     tail3:                      ; use TAIL OF instead
     void3:                      ; use () instead
 
+    datatype3!:                 ; now it's kind!
+    datatype3?:                 ; ...
     issue3!:                    ; now it's rune!
     issue3?:                    ; ...
     refinement3?:               ; Former refinements of /FOO now :FOO
@@ -272,6 +275,15 @@ rune?: issue3?/
 
 tied-integer?: money?/
 quoted?: lit-word?/
+
+
+=== "DATATYPE! => KIND!" ===
+
+; "TYPE OF" is now a question that returns a KIND! for fundamental types
+; like BLOCK! or PATH!, but a CLASS! for objects that have schemas.
+
+kind!: datatype3!
+kind?: datatype3?/
 
 
 === "TRY TO UNIFY SPACE AND BLANK TESTING" ===
@@ -439,7 +451,7 @@ unpath: lambda3 [path [refinement3!]] [
 any-stable?: lambda3 [x] [okay]  ; now inclusive of null
 element?: any-stable?/  ; used to exclude null
 
-typechecker: lambda3 [x [datatype! typeset! block!]] [
+typechecker: lambda3 [x [kind! typeset! block!]] [
     if x [if block? x [make typeset! x] else [x]]
 ]
 
@@ -642,7 +654,7 @@ replace: func3 [
 ]
 
 join: func3 [
-    base [blob! any-string! path! datatype!]
+    base [blob! any-string! path! kind!]
     value [void! any-value!]
 ][
     if block? value [
@@ -651,7 +663,7 @@ join: func3 [
         ]
     ]
 
-    if datatype? base [  ; note: bootstrap REDUCE erases VOID! atm
+    if kind? base [  ; note: bootstrap REDUCE erases VOID! atm
         if base = blob! [
             assert [block? value]
             return to blob! value
@@ -660,7 +672,7 @@ join: func3 [
             assert [block? value]
             return to base reduce value
         ]
-        panic ["JOIN DATATYPE! [BLOB! TUPLE! PATH! BLOCK!] in bootstrap"]
+        panic ["JOIN KIND! [BLOB! TUPLE! PATH! BLOCK!] in bootstrap"]
     ]
     if void? :value [
         return copy base

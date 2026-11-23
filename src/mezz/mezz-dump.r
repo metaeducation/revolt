@@ -194,7 +194,7 @@ dumps: infix func [
     return: [block!]
     obj [object! port! module!]
     :pattern "Include only fields that match a string or datatype"
-        [text! datatype!]
+        [text! kind!]
 ][
     let form-pad: lambda [
         "Form a value with fixed size (space padding follows)"
@@ -227,7 +227,7 @@ dumps: infix func [
             switch:type pattern [  ; filter out any non-matching items
                 null?/ []
 
-                datatype! [
+                kind! [
                     if type != pattern [continue]
                 ]
 

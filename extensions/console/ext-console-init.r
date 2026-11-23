@@ -239,7 +239,7 @@ export console!: make object! [
         if antiform? ^v [
             let name: switch type of unanti ^v [
                 block! ['splice!]
-                fence! ['datatype!]
+                fence! ['kind!]
                 frame! ['action!]
                 word! ['logic!]
                 object! ['class!]
@@ -600,7 +600,7 @@ bind construct [
         "Hooked RETURN function which finalizes any gathered EMIT lines"
 
         state "Describes the RESULT that the next call to HOST-CONSOLE gets"
-            [integer! tag! group! datatype! ^group! handle!]
+            [integer! tag! group! kind! ^group! handle!]
         {
             return-to-c (return*/)  ; capture HOST-CONSOLE's RETURN
         }
@@ -634,7 +634,7 @@ bind construct [
                 assert [empty? .instruction]
                 state
             ]
-            datatype! [  ; type assertion, how to enforce this?
+            kind! [  ; type assertion, how to enforce this?
                 emit spaced ["^-- Result should be" to word! state]
                 .instruction
             ]

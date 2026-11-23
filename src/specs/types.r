@@ -249,7 +249,7 @@ blank!        "evaluation separator, no rendering (shows in lists via commas)"
                 [any-series? any-branch? any-sequencable?]
 
     fence!      "list of elements that are used in construction via MAKE"
-    ~datatype!~ "the type of a value expressed as an antiform"
+    ~kind!~     "the fundamental type of a value expressed as an antiform"
                 (payload1)
                 [any-series? any-branch? any-sequencable?]
 

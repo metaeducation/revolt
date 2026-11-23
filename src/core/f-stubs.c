@@ -219,7 +219,7 @@ const Stable* Datatype_From_Type(Type type)
     else
         patch = &g_datatype_patches[Byte_From_Type(type)];
     const Stable* datatype = cast(Stable*, Stub_Cell(patch));
-    assert(Is_Datatype(datatype));
+    assert(Is_Kind(datatype));
     return datatype;
 }
 
@@ -249,7 +249,7 @@ const Stable* Datatype_Of_Possibly_Unstable(const Value* v)
     assert(Is_Stub_Patch(ext_heart));
 
     const Stable* datatype = cast(Stable*, Stub_Cell(ext_heart));
-    assert(Is_Datatype(datatype));
+    assert(Is_Kind(datatype));
     return datatype;
 }
 

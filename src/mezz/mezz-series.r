@@ -102,7 +102,7 @@ Rebol [
     ^pattern [
         element? splice! "Value(s) to match (converted if necessary)"
         action! "LOGIC!-returning constraint function (FIND semantics)"
-        datatype! "Type to match (FIND semantics)"
+        kind! "Type to match (FIND semantics)"
     ]
     ^replacement [
         any-void? "erase pattern"

@@ -1,19 +1,19 @@
 ; datatypes/datatype.r
 
-(not datatype? 1)
+(not kind? 1)
 
-(datatype! = type of frame!)
+(kind! = type of frame!)
 
 (
     for-each 'typename [
-        frame! blob! bitset! block! datatype! date! decimal!
+        frame! blob! bitset! block! kind! date! decimal!
         email! error! file! handle! integer!
         rune! map! module! object! pair! group!
         path! percent! port! text! tag!
         time! tuple! parameter! url! word!
     ][
-        if not datatype? get inside [] typename [
-            panic [typename "is not a datatype!"]
+        if not kind? get inside [] typename [
+            panic [typename "is not a kind!"]
         ]
     ]
     ok

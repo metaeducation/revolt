@@ -900,8 +900,8 @@ INLINE void Tweak_Cell_Lift_Byte(Cell* cell, Option(TypeEnum) t) {
             assert(Heart_Of(v) == HEART_BLOCK_SIGNIFYING_SPLICE);
             break;
 
-          case TYPE_DATATYPE:
-            assert(Heart_Of(v) == HEART_FENCE_SIGNIFYING_DATATYPE);
+          case TYPE_KIND:
+            assert(Heart_Of(v) == HEART_FENCE_SIGNIFYING_KIND);
             break;
 
           case TYPE_CLASS:

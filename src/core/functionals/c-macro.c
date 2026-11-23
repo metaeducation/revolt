@@ -218,7 +218,7 @@ bool Inliner_Details_Querier(
 //  "Makes function that generates code to splice into the execution stream"
 //
 //      return: [action!]
-//      spec [block! datatype!]
+//      spec [block! kind!]
 //      @(body) [<const> block! fence!]
 //  ]
 //

@@ -52,7 +52,7 @@ INLINE bool Is_Stable_Antiform_Heart(Heart heart) {
     return (
         heart == HEART_WORD_SIGNIFYING_LOGIC
         or heart == HEART_BLOCK_SIGNIFYING_SPLICE
-        or heart == HEART_FENCE_SIGNIFYING_DATATYPE
+        or heart == HEART_FENCE_SIGNIFYING_KIND
     );
 }
 

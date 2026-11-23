@@ -17,7 +17,7 @@
         (charset "")
         []
         #"a"
-        datatype!
+        kind!
         1/1/2007
         0.0
         me@mydomain.com

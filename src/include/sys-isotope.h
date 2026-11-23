@@ -105,7 +105,7 @@ INLINE Result(Value*) Coerce_Quasiform_To_Antiform(Exact(Value*) v){  // [1]
         Tweak_Cell_Lift_Byte(v, TYPE_PACK);
         break; }
 
-      case HEART_FENCE_SIGNIFYING_DATATYPE: {
+      case HEART_FENCE_SIGNIFYING_KIND: {
         Option(Patch*) patch;
         if (
             Series_Len_At(elem) != 1
@@ -120,7 +120,7 @@ INLINE Result(Value*) Coerce_Quasiform_To_Antiform(Exact(Value*) v){  // [1]
         }
         v->payload = Stub_Cell(unwrap patch)->payload;
         v->extra = Stub_Cell(unwrap patch)->extra;
-        Tweak_Cell_Lift_Byte(v, TYPE_DATATYPE);
+        Tweak_Cell_Lift_Byte(v, TYPE_KIND);
         break; }
 
       case HEART_WORD_SIGNIFYING_LOGIC: {

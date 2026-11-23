@@ -32,7 +32,7 @@
 //
 //  "Type of a stable value (all quoted values return QUOTED!)"
 //
-//      return: [datatype!]  ; !!! propagate FAILURE! if input is FAILURE! ?
+//      return: [kind!]  ; !!! propagate FAILURE! if input is FAILURE! ?
 //      value [any-stable?]
 //  ]
 //
@@ -60,7 +60,7 @@ DECLARE_NATIVE(TYPE_OF)
 //
 //  "Give back a cell's heart (e.g. HEART OF ~FOO~ or ''FOO is WORD!)"
 //
-//      return: [datatype!]
+//      return: [kind!]
 //      value [any-stable?]
 //  ]
 //
@@ -162,7 +162,7 @@ DECLARE_NATIVE(ANY_SIGILED_Q)  // !!! should %make-types.r produce this?
 
     if (LEVEL->executor != &Intrinsic_Executor) {
         if (ARG(TYPE)) {
-            if (not Is_Datatype(v))
+            if (not Is_Kind(v))
                 return LOGIC_OUT(false);
             return LOGIC_OUT(Any_Sigiled_Type(Datatype_Type(v)));
         }

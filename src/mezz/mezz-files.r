@@ -190,7 +190,7 @@ decode-url: sys.util.decode-url/
         <null> "if the input was aborted (via ESCAPE, Ctrl-D, etc.)"
     ]
     question "Prompt to user, datatype to request, or dialect block"
-        [block! text! datatype!]
+        [block! text! kind!]
     :hide "mask input with * (Rebol2 feature, not yet implemented)"
     ; !!! What about :MULTILINE ?
 ][
@@ -205,15 +205,15 @@ decode-url: sys.util.decode-url/
     let type: text!
     switch:type question [
         text! [prompt: question]  ; `ask "Input:"` doesn't filter type
-        datatype! [type: question]  ; `ask text!` has no prompt (like INPUT)
+        kind! [type: question]  ; `ask text!` has no prompt (like INPUT)
         block! [
             parse question [
                 opt prompt: text!
                 opt [  ; LET is a hack, not a combinator, can't `opt let`
-                    let word: word! (type: ensure datatype! get word)
+                    let word: word! (type: ensure kind! get word)
                 ]
             ] except [
-                panic -[ASK currently only supports ["Prompt:" datatype!]]-
+                panic -[ASK currently only supports ["Prompt:" kind!]]-
             ]
         ]
         ~(unreachable)~
