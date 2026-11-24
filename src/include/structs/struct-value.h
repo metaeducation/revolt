@@ -59,12 +59,12 @@
 // considerations for handling, because they may store bit patterns that
 // indicate a function should be run to fulfill the variable (a "GETTER") or
 // a function should be run to accept a value to store (a "SETTER").
-// These considerations apply when the Slot's LIFT_BYTE() >= MIN_TYPE_BEDROCK
+// These considerations apply when the Slot's LIFT_BYTE() >= MIN_KIND_BEDROCK
 //
 // This means you can't casually use something like Init_Integer() or
 // Copy_Cell() to blindly write bit patterns into a Slot, because it might
 // overlook handling of the special cases.  And you can't use functions like
-// Type_Of() to read a Slot, either.  This means Slots have to go through
+// Kind_Of() to read a Slot, either.  This means Slots have to go through
 // special functions that in the general case, may run arbitrary code in
 // the evaluator.
 //
@@ -82,13 +82,13 @@
 //=//// "Param" SUBCLASS OF "Slot" ////////////////////////////////////////=//
 //
 // The datatype ParamList holds a list of PARAMETER! values with LIFT_BYTE()
-// of TYPE_BEDROCK_HOLE for unspecialized arguments.  Then any Value* (possibly
+// of KIND_BEDROCK_HOLE for unspecialized arguments.  Then any Value* (possibly
 // unstable) for specialized args and locals.
 //
 // The Cells in the list are subtyped as `Param`.  They could have used
 // an existing subclass like `Slot`, however calling it Param helps indicate
 // a cell uses CELL_FLAG_NOTE for CELL_FLAG_PARAM_NOTE_TYPECHECKED (for
-// example), and are constrained to just TYPE_BEDROCK_HOLE.
+// example), and are constrained to just KIND_BEDROCK_HOLE.
 //
 #if DONT_CHECK_CELL_SUBCLASSES
     typedef struct RebolValueStruct Param;

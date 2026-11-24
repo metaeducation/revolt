@@ -88,7 +88,7 @@ IMPLEMENT_GENERIC(MAKE, Is_Pair)
 {
     INCLUDE_PARAMS_OF_MAKE;
 
-    assert(Datatype_Builtin_Heart(ARG(TYPE)) == HEART_PAIR);
+    assert(Kind_Cell_Builtin_Heart(ARG(TYPE)) == HEART_PAIR);
 
     Element* arg = ARG(DEF);
 
@@ -258,7 +258,7 @@ IMPLEMENT_GENERIC(TO, Is_Pair)
     INCLUDE_PARAMS_OF_TO;
 
     Element* v = Element_ARG(VALUE);
-    Heart to = Datatype_Builtin_Heart(ARG(TYPE));
+    Heart to = Kind_Cell_Builtin_Heart(ARG(TYPE));
 
     if (Any_List_Heart(to)) {
         Source* a = Make_Source_Managed(2);

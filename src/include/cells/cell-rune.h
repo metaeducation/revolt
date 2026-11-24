@@ -33,7 +33,7 @@
 // simply a single-length RUNE!, which is translated to a codepoint using the
 // `CODEPOINT OF` operation, or by using FIRST on the rune.
 //
-// TYPE_RUNE has two forms: one with a Strand* allocation, and one that stores
+// KIND_RUNE has two forms: one with a Strand* allocation, and one that stores
 // content data where a Strand* and index would be.  Stringlike_Has_Stub()
 // is what discerns the two categories, and can only be treated as a string
 // when it has that flag.  Hence generically speaking, RUNE! is not considered
@@ -308,14 +308,14 @@ INLINE Result(Element*) Init_Single_Codepoint_Rune_Untracked(
 
 INLINE bool Is_Cell_Space_With_Lift_Sigil(
     const Cell* cell,
-    Type type,
+    Kind kind,
     Option(Sigil) sigil
 ){
     bool is_space = (Readable_Cell(cell)->header.bits & (
         CELL_MASK_HEART_AND_SIGIL_AND_LIFT | CELL_FLAG_RUNE_IS_SPACE
     )) == (
         FLAG_HEART(HEART_RUNE)
-            | FLAG_TYPE(type)
+            | FLAG_TYPE(kind)
             | FLAG_SIGIL(sigil)
             | CELL_FLAG_RUNE_IS_SPACE
     );
@@ -332,7 +332,7 @@ INLINE bool Is_Cell_Space_With_Lift_Sigil(
 }
 
 #define Is_Space(v) /* renders as `_` */ \
-    Is_Cell_Space_With_Lift_Sigil(Known_Stable(v), TYPE_RUNE, SIGIL_0)
+    Is_Cell_Space_With_Lift_Sigil(Known_Stable(v), KIND_RUNE, SIGIL_0)
 
 INLINE bool Is_Newline(Stable* v) {
     return Is_Rune(v) and ('\n' == opt Codepoint_Of_Rune_If_Single_Char(v));

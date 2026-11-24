@@ -502,7 +502,7 @@ Result(None) Set_Block_From_Instructions_On_Stack_To_Out(Level* const L)
         heeded (Set_Cell_Flag(var, SCRATCH_VAR_NOTE_ONLY_ACTION));
     }
 
-    assert(Type_Of_Raw(var) <= MAX_TYPE_NOQUOTE_NOQUASI);
+    assert(Kind_Of_Raw(var) <= MAX_KIND_NOQUOTE_NOQUASI);
 
     if (pack_at_lifted == pack_tail) {  // no more multi-return values
         if (not is_optional) {

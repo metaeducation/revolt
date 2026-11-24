@@ -146,7 +146,7 @@ Value* g_trash_parse3_success;
 
 #define FETCH_TO_BAR_OR_END(L) \
     while (not P_AT_END and not ( \
-        Type_Of_Unchecked(P_RULE) == TYPE_WORD \
+        Kind_Of_Unchecked(P_RULE) == KIND_WORD \
         and Word_Symbol(P_RULE) == CANON(BAR_1) \
     )){ \
         FETCH_NEXT_RULE(L); \
@@ -573,11 +573,11 @@ static Result(REBIXO) Parse_One_Rule(
             return pos;  // just skip ahead
         panic ("PARSE3 only supports ~okay~ quasiforms/antiforms");
     }
-    else switch (opt Type_Of(rule)) {  // same behaviors for all P_INPUT
-      case TYPE_INTEGER:
+    else switch (opt Kind_Of(rule)) {  // same behaviors for all P_INPUT
+      case KIND_INTEGER:
         panic ("Non-rule-count INTEGER! in PARSE must be literal, use QUOTE");
 
-      case TYPE_BLOCK: {
+      case KIND_BLOCK: {
         //
         // Process subrule in its own frame.  It will not change P_POS
         // directly (it will have its own P_POSITION_VALUE).  Hence the return
@@ -640,8 +640,8 @@ static Result(REBIXO) Parse_One_Rule(
 
             rule = As_Element(SPARE);  // fall through to direct match
         }
-        else switch (opt Type_Of(rule)) {
-          case TYPE_FRAME: {  // want to run a type constraint...
+        else switch (opt Kind_Of(rule)) {
+          case KIND_FRAME: {  // want to run a type constraint...
             Copy_Cell(SPARE, item);
             if (Predicate_Check_Spare_Uses_Scratch(
                 level_, rule, Frame_Label(rule)
@@ -650,7 +650,7 @@ static Result(REBIXO) Parse_One_Rule(
             }
             return END_FLAG; }
 
-          case TYPE_PARAMETER: {
+          case KIND_PARAMETER: {
             assert(rule != SPARE);
             if (Typecheck_Use_Toplevel(
                 LEVEL, item, rule, P_RULE_BINDING
@@ -659,8 +659,8 @@ static Result(REBIXO) Parse_One_Rule(
             }
             return END_FLAG; }
 
-          case TYPE_TEXT:
-          case TYPE_RUNE:
+          case KIND_TEXT:
+          case KIND_RUNE:
             break;  // all interpreted literally
 
           default:
@@ -730,8 +730,8 @@ static Result(REBIXO) Parse_One_Rule(
                 return END_FLAG;
             return index + len;
         }
-        else switch (opt Type_Of(rule)) {
-          case TYPE_BITSET: {
+        else switch (opt Kind_Of(rule)) {
+          case KIND_BITSET: {
             //
             // Check current char/byte against character set, advance matches
             //
@@ -1044,13 +1044,13 @@ static Result(REBIXO) To_Thru_Non_Block_Rule(
             panic ("PARSE3 supports ~, ~okay~, and datatype antiforms");
     }
 
-    Option(Type) t = Type_Of(rule);
-    assert(t != TYPE_BLOCK);
+    Option(Kind) k = Kind_Of(rule);
+    assert(k != KIND_BLOCK);
 
-    if (t == TYPE_WORD and Word_Id(rule) == SYM_END)
+    if (k == KIND_WORD and Word_Id(rule) == SYM_END)
         panic ("Use <end> instead of END in PARSE3");
 
-    if (t == TYPE_TAG) {
+    if (k == KIND_TAG) {
         bool strict = true;
         if (0 == CT_Utf8(rule, g_tag_end, strict)) {
             return P_INPUT_LEN;
@@ -1085,7 +1085,7 @@ static Result(REBIXO) To_Thru_Non_Block_Rule(
         else if (Is_Lifted_Kind(rule)) {
             DECLARE_ELEMENT (rule_value);
             Copy_Cell(rule_value, rule);
-            Tweak_Cell_Lift_Byte(rule_value, TYPE_QUASIFORM);
+            Tweak_Cell_Lift_Byte(rule_value, KIND_QUASIFORM);
 
             require (
               Init_Typechecker(temp, rule_value)
@@ -1184,8 +1184,8 @@ static Result(None) Handle_Seek_Rule_Dont_Update_Begin(
 ){
     INCLUDE_PARAMS_OF_SUBPARSE;
 
-    Option(Type) t = Type_Of(rule);
-    if (t == TYPE_WORD or t == TYPE_TUPLE) {
+    Option(Kind) k = Kind_Of(rule);
+    if (k == KIND_WORD or k == KIND_TUPLE) {
         require (
           Get_Var(OUT, NO_STEPS, rule, context)
         );
@@ -1193,17 +1193,17 @@ static Result(None) Handle_Seek_Rule_Dont_Update_Begin(
             panic (Error_Bad_Antiform(OUT));
         rule = Copied_Cell(SPARE, As_Element(OUT));
         Erase_Cell(OUT);
-        t = Type_Of(rule);
+        k = Kind_Of(rule);
     }
 
     REBINT index;
-    if (t == TYPE_INTEGER) {
+    if (k == KIND_INTEGER) {
         index = VAL_INT32(rule);
         if (index < 1)
             panic ("Cannot SEEK a negative integer position");
         --index;  // Rebol is 1-based, C is 0 based...
     }
-    else if (Any_Series_Type(t)) {
+    else if (Any_Series_Kind(k)) {
         if (Cell_Flex(rule) != P_INPUT)
             panic ("Switching PARSE series is not allowed");
         index = Series_Index(rule);
@@ -1920,14 +1920,14 @@ DECLARE_NATIVE(SUBPARSE)
 
         panic ("PARSE3 only supports ~okay~ quasiforms/antiforms");
     }
-    else switch (opt Type_Of(rule)) {
-      case TYPE_INTEGER:  // Specify repeat count
+    else switch (opt Kind_Of(rule)) {
+      case KIND_INTEGER:  // Specify repeat count
         panic (
             "[1 2 rule] now illegal https://forum.rebol.info/t/1578/6"
             " (use REPEAT)"
         );
 
-      case TYPE_TAG: {  // tag combinator in UPARSE, matches in UPARSE2
+      case KIND_TAG: {  // tag combinator in UPARSE, matches in UPARSE2
         bool strict = true;
         if (0 == CT_Utf8(rule, g_tag_here, strict)) {
             goto pre_rule;

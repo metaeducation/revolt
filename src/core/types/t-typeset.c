@@ -64,19 +64,19 @@ void Startup_Type_Predicates(void)
 
         if (
             typeset_byte
-            == Byte_From_Type(TYPE_QUOTED_1_TIME_NONQUASI)
+            == Byte_From_Kind(KIND_QUOTED_1_TIME_NONQUASI)
         ){
             continue;  // lib value is QUOTED?, it's a native
         }
         else if (
             typeset_byte
-            == Byte_From_Type(TYPE_LOGIC_NULL)
+            == Byte_From_Kind(KIND_LOGIC_NULL)
         ){
             continue;  // lib value is LOGIC?, it's a native
         }
-        else if (Is_Logic_Type(Type_From_Byte(typeset_byte)))
+        else if (Is_Logic_Kind(Kind_From_Byte(typeset_byte)))
             continue;  // okay slot not used
-        else if (Is_Quoted_Type(Type_From_Byte(typeset_byte)))
+        else if (Is_Quoted_Kind(Kind_From_Byte(typeset_byte)))
             continue;  // range will be used for other optimizations
 
         Details* details = Make_Typechecker(typeset_byte);
@@ -316,7 +316,7 @@ Result(None) Set_Spec_Of_Parameter_In_Top(
   //    preferable to enforce words for some things?  That's not viable for
   //    type predicate actions, like ANY-ELEMENT?...)
 
-    if (Type_Of_Raw(item) > MAX_TYPE_NOQUOTE_NOQUASI) {  // ~word!~ ''word! ...
+    if (Kind_Of_Raw(item) > MAX_KIND_NOQUOTE_NOQUASI) {  // ~word!~ ''word! ...
         goto cant_optimize;  // no optimization strategy yet
     }
 
@@ -411,19 +411,19 @@ Result(None) Set_Spec_Of_Parameter_In_Top(
         if (optimized == optimized_tail)
             goto cant_optimize;
 
-        Option(Type) datatype_type = Datatype_Type(As_Stable(OUT));
-        if (not datatype_type)
+        Option(Kind) kind_kind = Kind_Cell_Kind(As_Stable(OUT));
+        if (not kind_kind)
             goto cant_optimize;
 
         if (
             not is_returner
-            and (opt datatype_type) > MAX_TYPE_STABLE
+            and (opt kind_kind) > MAX_KIND_STABLE
             and (pclass != PARAMCLASS_META and pclass != PARAMCLASS_SOFT)
         ){
             panic ("Unstable type unusable unless ^META or soft param");
         }
 
-        *optimized = Byte_From_Type(datatype_type);
+        *optimized = Byte_From_Kind(kind_kind);
         ++optimized;
         goto spoken_for;
     }

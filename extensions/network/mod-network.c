@@ -1317,14 +1317,14 @@ DECLARE_NATIVE(WAIT_P)  // See wrapping function WAIT in usermode code
     if (not val) {
         timeout = ALL_BITS; // wait for all windows
     }
-    else switch (opt Type_Of(unwrap val)) {
-      case TYPE_INTEGER:
-      case TYPE_DECIMAL:
-      case TYPE_TIME:
+    else switch (opt Kind_Of(unwrap val)) {
+      case KIND_INTEGER:
+      case KIND_DECIMAL:
+      case KIND_TIME:
         timeout = Milliseconds_From_Value(unwrap val);
         break;
 
-      case TYPE_PORT: {
+      case KIND_PORT: {
         Source* single = Make_Source(1);
         require (
           Sink(Element) cell = Alloc_Tail_Array(single)

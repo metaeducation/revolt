@@ -166,7 +166,7 @@ typedef struct StubStruct Stub;  // forward decl for DEBUG_USE_UNION_PUNS
 //
 // Heart and Sigil are multiplexed into a single byte, called HEARTSIGIL_BYTE.
 //
-// Most of the time code wants to check the Type_Of() of a cell and not it's
+// Most of the time code wants to check the Kind_Of() of a cell and not it's
 // Heart_Of(), as Type treats quoted/quasi/antiform cells differently.  If you
 // only check Heart, then (''''x) equals (x) because both hearts are WORD!.
 //
@@ -224,16 +224,16 @@ typedef Byte HeartsigilByte;  // help document when Byte is Heart + Sigil [1]
 
 //=//// BITS 16-23: TYPE AND QUOTE/QUASI/ANTI/DUAL BYTE ("LIFT") //////////=//
 //
-// A Cell's underlying "HEART" can report it as something like TYPE_WORD, but
-// that is only reported as the result of Type_Of() when LIFT_BYTE() is also
-// TYPE_WORD.  Higher LIFT_BYTE() will give back various TYPE_XXX answers
+// A Cell's underlying "HEART" can report it as something like KIND_WORD, but
+// that is only reported as the result of Kind_Of() when LIFT_BYTE() is also
+// KIND_WORD.  Higher LIFT_BYTE() will give back various TYPE_XXX answers
 // corresponding to the quoted, quasiform, or antiform states.
 //
 // (Note: the name "LIFT_BYTE" is kept because "TYPE_BYTE" could be easily
-// seen as a type enumeration state, like "TYPE_INTEGER" or "TYPE_BLOCK".)
+// seen as a type enumeration state, like "KIND_INTEGER" or "KIND_BLOCK".)
 //
 // Due to how it's designed, the LIFT_BYTE() gives back the answer to what
-// a Cell's Type_Of() is with a single byte read.  But different quoting and
+// a Cell's Kind_Of() is with a single byte read.  But different quoting and
 // quasiform combinations will give distinct answers, so there is no canon
 // value of TYPE_QUOTED.  This means comparing Type values directly doesn't
 // work in a general sense, so the `==` and `!=` operators are disabled for
@@ -251,7 +251,7 @@ typedef Byte HeartsigilByte;  // help document when Byte is Heart + Sigil [1]
 //
 // 2. The reason the third byte is used for the TYPE_BYTE is so that the
 //    second byte can be a zero to signal END while still being able to
-//    check a byte that is multiplexed as either TYPE_BLANK for a canon END
+//    check a byte that is multiplexed as either KIND_BLANK for a canon END
 //    that fits in a Cell or the lift byte of the actual cell.  This speeds
 //    up a check for either an END or a BLANK in the Stepper_Executor().  It
 //    isn't fundamental but it's a nice optimization, all things being equal.
@@ -261,8 +261,8 @@ typedef Byte TypeByte;   // any byte value (but represents a Type/Lift)
 #define LIFT_BYTE(cell) /* don't go through Tweak_Cell_Lift_Byte() [1] */ \
     THIRD_BYTE(&(cell)->header.bits)  // third byte for g_cell_aligned_end [2]
 
-#define Type_Of_Raw(v) \
-    i_cast(Type, LIFT_BYTE(v))
+#define Kind_Of_Raw(v) \
+    i_cast(Kind, LIFT_BYTE(v))
 
 
 
@@ -272,13 +272,13 @@ typedef Byte TypeByte;   // any byte value (but represents a Type/Lift)
 
 
 #define Type_From_Heart(h) \
-    Type_From_Byte(Byte_From_Heart(h))
+    Kind_From_Byte(Byte_From_Heart(h))
 
 #define FLAG_LIFT_BYTE(type) \
     FLAG_THIRD_BYTE(exactly(int, (type)))
 
 #define FLAG_TYPE(type) \
-    FLAG_THIRD_BYTE(ii_cast(Byte, known(Option(TypeEnum), (type))))
+    FLAG_THIRD_BYTE(ii_cast(Byte, known(Option(KindEnum), (type))))
 
 #define CELL_MASK_LIFTED_OR_ANTIFORM_OR_DUAL \
     FLAG_THIRD_BYTE(192)  // 128 + 64, the 2 high bits set
@@ -667,7 +667,7 @@ STATIC_ASSERT(sizeof(PayloadUnion) == sizeof(uintptr_t) * 2);
 //    https://stackoverflow.com/a/76426676
 //
 #if CHECK_CELL_SUBCLASSES
-    struct alignas(ALIGN_SIZE) Cell : public Base  // Type_Of() illegal
+    struct alignas(ALIGN_SIZE) Cell : public Base  // Kind_Of() illegal
 #elif CPLUSPLUS_11
     struct alignas(ALIGN_SIZE) RebolValueStruct : public Base
 #elif C_11

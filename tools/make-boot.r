@@ -835,7 +835,7 @@ e-symids/emit [syms-cscape --[
     /*
      * Builtin DATATYPE!s preallocate Patches in SYS.CONTEXTS.DATATYPES
      */
-    #define NUM_BUILTIN_TYPES \
+    #define NUM_BUILTIN_KINDS \
         (1 + MAX_SYM_BUILTIN_TYPES - MIN_SYM_BUILTIN_TYPES)
 ]--]
 

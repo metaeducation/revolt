@@ -524,7 +524,7 @@ void Startup_Core(void)
   // which is inherited by LIB.  This is also where extension datatypes are
   // put, so that the module Patch can serve as the canon ExtraHeart.
 
-    Startup_Datatypes();
+    Startup_Kind_Cells();
 
     known_nullptr(g_datatypes_module) = Init_Module(  // GC protect
         Alloc_Value(), g_datatypes_context
@@ -612,8 +612,8 @@ void Startup_Core(void)
     );
 
     Source* typespecs = Cell_Array_Known_Mutable(&boot->typespecs);
-    assert(  // exclude TYPE_0 (custom)
-        Array_Len(typespecs) == Byte_From_Type(MAX_TYPE_ANTIFORM)
+    assert(  // exclude KIND_0 (custom)
+        Array_Len(typespecs) == Byte_From_Kind(MAX_KIND_ANTIFORM)
     );
     UNUSED(typespecs);  // not used at this time
 
@@ -976,7 +976,7 @@ void Shutdown_Core(bool clean)
     dont(g_lib_context = nullptr);  // do at end of Shutdown_Lib()
 
     rebReleaseAndNull(&g_datatypes_module);
-    dont(g_datatypes_context = nullptr);  // do at end of Shutdown_Datatypes()
+    dont(g_datatypes_context = nullptr);  // do at end of Shutdown_Kind_Cells()
 
 } sweep_stubs: {
 
@@ -986,11 +986,11 @@ void Shutdown_Core(bool clean)
 
   // The lib module and datatypes module both have premade stubs that are not
   // subject to garbage collection.  This means that after all the managed
-  // Stubs are released, Shutdown_Datatypes() and Shutdown_Lib() have to
+  // Stubs are released, Shutdown_Kind_Cells() and Shutdown_Lib() have to
   // manually free the premade stubs.
 
     Shutdown_Lib();
-    Shutdown_Datatypes();
+    Shutdown_Kind_Cells();
 
 } shutdown_rest: {
 

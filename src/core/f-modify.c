@@ -273,11 +273,11 @@ static void Join_Binary_In_Byte_Buf(
     const Element* val_tail;
     const Element* val = List_At(&val_tail, splice);
     for (; count > 0 and val != val_tail; ++val, --count) {
-        switch (opt Type_Of(val)) {
-          case TYPE_QUASIFORM:
+        switch (opt Kind_Of(val)) {
+          case KIND_QUASIFORM:
             panic (Error_Bad_Value(val));
 
-          case TYPE_INTEGER: {
+          case KIND_INTEGER: {
             require (
               Expand_Flex_Tail_And_Update_Used(buf, 1)
             );
@@ -285,7 +285,7 @@ static void Join_Binary_In_Byte_Buf(
             *Binary_At(buf, tail) = b;
             break; }
 
-          case TYPE_BLOB: {
+          case KIND_BLOB: {
             Size size;
             const Byte* data = Blob_Size_At(&size, val);
             require (
@@ -294,11 +294,11 @@ static void Join_Binary_In_Byte_Buf(
             memcpy(Binary_At(buf, tail), data, size);
             break; }
 
-          case TYPE_RUNE:
-          case TYPE_TEXT:
-          case TYPE_FILE:
-          case TYPE_EMAIL:
-          case TYPE_TAG: {
+          case KIND_RUNE:
+          case KIND_TEXT:
+          case KIND_FILE:
+          case KIND_EMAIL:
+          case KIND_TAG: {
             Size utf8_size;
             Utf8(const*) utf8 = Cell_Utf8_Size_At(&utf8_size, val);
 

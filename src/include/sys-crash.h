@@ -34,7 +34,7 @@
 // The best thing to do is to pass in whatever Cell or Flex subclass
 // (including Array*, VarList*, Phase*...) is a useful "smoking gun":
 //
-//     if (Type_Of(value) == TYPE_QUASIFORM)
+//     if (Kind_Of(value) == KIND_QUASIFORM)
 //         crash (value);  // checked build points out this file and line
 //
 //     if (Array_Len(array) < 2)

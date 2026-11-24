@@ -81,7 +81,7 @@ Error* Derive_Error_From_Pointer_Core(const void* p) {
             if (Is_Failure(v)) {
                 error = Error_Of_Failure(v);
             }
-            else if (Type_Of_Raw(v) == TYPE_ERROR) {
+            else if (Kind_Of_Raw(v) == KIND_ERROR) {
                 error = Cell_Error(v);
             }
             else {
@@ -436,7 +436,7 @@ IMPLEMENT_GENERIC(MAKE, Is_Error)
 {
     INCLUDE_PARAMS_OF_MAKE;
 
-    assert(Datatype_Type(ARG(TYPE)) == TYPE_ERROR);
+    assert(Kind_Cell_Kind(ARG(TYPE)) == KIND_ERROR);
     UNUSED(ARG(TYPE));
 
     Element* arg = ARG(DEF);
@@ -1038,9 +1038,9 @@ Error* Error_No_Catch_For_Throw(Level* level_)
 //
 // <type> type is not allowed here.
 //
-Error* Error_Invalid_Type(Type type)
+Error* Error_Invalid_Type(Kind kind)
 {
-    return Error_Invalid_Type_Raw(Datatype_From_Type(type));
+    return Error_Invalid_Type_Raw(Kind_Cell_From_Kind(kind));
 }
 
 
@@ -1064,9 +1064,9 @@ Error* Error_Out_Of_Range(const Stable* arg)
 //
 //  Error_Math_Args: C
 //
-Error* Error_Math_Args(Type type, const Symbol* verb)
+Error* Error_Math_Args(Kind kind, const Symbol* verb)
 {
-    return Error_Not_Related_Raw(verb, Datatype_From_Type(type));
+    return Error_Not_Related_Raw(verb, Kind_Cell_From_Kind(kind));
 }
 
 //
@@ -1074,19 +1074,19 @@ Error* Error_Math_Args(Type type, const Symbol* verb)
 //
 Error* Error_Cannot_Use(const Symbol* verb, const Stable* first_arg)
 {
-    return Error_Cannot_Use_Raw(verb, Datatype_Of(first_arg));
+    return Error_Cannot_Use_Raw(verb, Kind_Cell_Of(first_arg));
 }
 
 
 //
 //  Error_Unexpected_Type: C
 //
-Error* Error_Unexpected_Type(Type expected, const Stable* actual)
+Error* Error_Unexpected_Type(Kind expected, const Stable* actual)
 {
-    assert(expected <= MAX_TYPE_ANTIFORM);
+    assert(expected <= MAX_KIND_ANTIFORM);
     assert(Is_Kind(actual));
 
-    return Error_Expect_Val_Raw(Datatype_From_Type(expected), actual);
+    return Error_Expect_Val_Raw(Kind_Cell_From_Kind(expected), actual);
 }
 
 
@@ -1126,7 +1126,7 @@ Error* Error_Arg_Type(
 
     return Error_Expect_Arg_Raw(
         label,
-        Datatype_Of_Possibly_Unstable(arg),  // datatype, not argument [1]
+        Kind_Cell_Of_Possibly_Unstable(arg),  // datatype, not argument [1]
         param_symbol,
         spec
     );
@@ -1212,7 +1212,7 @@ Error* Error_Bad_Return_Type(Level* L, Value* v, const Element* param) {
     DECLARE_ELEMENT (spec);
     Init_Block(spec, unwrap array);
     return Error_Bad_Return_Type_Raw(
-        label, Datatype_Of_Possibly_Unstable(v), spec
+        label, Kind_Cell_Of_Possibly_Unstable(v), spec
     );
 }
 
@@ -1222,7 +1222,7 @@ Error* Error_Bad_Return_Type(Level* L, Value* v, const Element* param) {
 //
 Error* Error_Bad_Make(Heart heart, const Element* spec)
 {
-    return Error_Bad_Make_Arg_Raw(Datatype_From_Heart(heart), spec);
+    return Error_Bad_Make_Arg_Raw(Kind_Cell_From_Heart(heart), spec);
 }
 
 

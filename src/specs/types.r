@@ -63,13 +63,13 @@ Rebol [
     ]--
 ]
 
-; In the numerical assignments of types, the first is TYPE_0...which means
+; In the numerical assignments of types, the first is KIND_0...which means
 ; the Cell's payload is for an extension type (added by DLLs after-the-fact).
 ; these Cells surrender their "Extra" slot to hold a pointer to their
 ; actual extension type, and thus only have two remaining platform-pointers
 ; to use.
 
-; 1, 2, and 3 are taken for TYPE_METAFORM, TYPE_PINNED, and TYPE_TIED.  They
+; 1, 2, and 3 are taken for KIND_METAFORM, KIND_PINNED, and KIND_TIED.  They
 ; are put so early to make the test for sigilized types very fast.  (These
 ; are not legal states for the "Heart" of a Cell...so they're not concerned
 ; with questions like "do they indicate bindability.)
@@ -271,15 +271,15 @@ word!       "evaluates a variable or action"
 ; ======= END "FUNDAMENTALS" THAT AREN'T QUOTED, QUASI, OR ANTIFORM ==========
 
 ; Note: We don't use <ANY-FUNDAMENTAL></ANY-FUNDAMENTAL> in this file because
-; fundamentals must include TYPE_0 for all extension types.  So that typerange
+; fundamentals must include KIND_0 for all extension types.  So that typerange
 ; is made explicitly in %make-types.r
 
 ; ============================================================================
 ; ABOVE THESE ARE QUOTED, QUASIFORM, and ANTIFORM "PSEUDOTYPES"
 ; ============================================================================
 
-; TYPE_QUASIFORM, TYPE_QUOTED_X_TIMES_XXX, and all the other antiform types
-; (TYPE_SPLICE, TYPE_TRASH..) enum values never appear in the HEARTSIGIL_BYTE
+; KIND_QUASIFORM, KIND_QUOTED_X_TIMES_XXX, and all the other antiform types
+; (KIND_SPLICE, KIND_TRASH..) enum values never appear in the HEARTSIGIL_BYTE
 ; of a cell.  These are synthesized datatypes in the TYPE_BYTE.
 ;
 ; They're not inert... QUASIFORM? becomes ANTIFORM? when evaluated, and QUOTED?

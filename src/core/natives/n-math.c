@@ -420,7 +420,7 @@ DECLARE_NATIVE(RANDOM_BETWEEN)
     Element* max = Element_ARG(MAX);
     USED(ARG(SECURE));  // passed through via LEVEL
 
-    if (not Have_Same_Type(min, max))
+    if (not Have_Same_Kind(min, max))
         return_fail ("RANDOM-BETWEEN requires MIN and MAX of same type");
 
     return Dispatch_Generic(RANDOM_BETWEEN, min, LEVEL);
@@ -461,7 +461,7 @@ DECLARE_NATIVE(RANDOM_PICK)
     if (Try_Dispatch_Generic(&bounce, RANDOM_PICK, collection, LEVEL))
         return bounce;
 
-    const Stable* datatype = Datatype_Of_Builtin_Fundamental(collection);
+    const Stable* datatype = Kind_Cell_Of_Builtin_Fundamental(collection);
     if (not Handles_Generic(LENGTH_OF, datatype))
         panic (UNHANDLED);
 
@@ -515,7 +515,7 @@ DECLARE_NATIVE(SHUFFLE_OF)
     if (Try_Dispatch_Generic(&bounce, SHUFFLE_OF, elem, LEVEL))
         return bounce;
 
-    const Stable* datatype = Datatype_Of_Fundamental(elem);
+    const Stable* datatype = Kind_Cell_Of_Fundamental(elem);
     if (
         not Handles_Generic(SHUFFLE, datatype)
         or not Handles_Generic(COPY, datatype)
@@ -921,7 +921,7 @@ DECLARE_NATIVE(EQUAL_Q)
     Clear_Cell_Sigil(v1);
     Clear_Cell_Sigil(v2);
 
-    if (not Have_Same_Type(v1, v2)) {  // !!! need generic "coercibility"
+    if (not Have_Same_Kind(v1, v2)) {  // !!! need generic "coercibility"
         if (not relax)
             return LOGIC_OUT(false);
 
@@ -969,7 +969,7 @@ DECLARE_NATIVE(LESSER_Q)
     Clear_Cell_Sigil(v1);
     Clear_Cell_Sigil(v2);
 
-    if (not Have_Same_Type(v1, v2)) {  // !!! need generic "coercibility"
+    if (not Have_Same_Kind(v1, v2)) {  // !!! need generic "coercibility"
         if (Is_Integer(v1) and Is_Decimal(v2))
             Init_Decimal(v1, cast(REBDEC, VAL_INT64(v1)));
         else if (Is_Decimal(v1) and Is_Integer(v2))
@@ -1031,7 +1031,7 @@ DECLARE_NATIVE(SAME_Q)
     Element* v1 = Element_ARG(VALUE1);
     Element* v2 = Element_ARG(VALUE2);
 
-    if (not Have_Same_Type(v1, v2))
+    if (not Have_Same_Kind(v1, v2))
         return LOGIC_OUT(false);  // not "same" value if not same type
 
     if (Is_Bitset(v1))  // same if binaries are same

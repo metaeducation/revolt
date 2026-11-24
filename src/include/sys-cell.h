@@ -387,7 +387,7 @@ INLINE Cell* Force_Erase_Cell_Untracked(Cell* c) {
 //=//// UNREADABLE CELLS //////////////////////////////////////////////////=//
 //
 // Unreadable cells are write-only cells.  They will give errors on attempts
-// to read from them e.g. with Type_Of(), which is similar to erased cells.
+// to read from them e.g. with Kind_Of(), which is similar to erased cells.
 // But with the advantage that they have BASE_FLAG_BASE and BASE_FLAG_CELL
 // set in their header, hence they do not conflate with empty UTF-8 strings.
 //
@@ -704,7 +704,7 @@ INLINE Heart Heart_Of_Unsigiled_Isotopic(const Cell* c) {
 }
 
 INLINE Option(Heart) Heart_Of_Fundamental(const Cell* c) {
-    assert(Type_Of_Raw(c) <= MAX_TYPE_NOQUOTE_NOQUASI);
+    assert(Kind_Of_Raw(c) <= MAX_KIND_NOQUOTE_NOQUASI);
     return Heart_Of(c);
 }
 
@@ -715,7 +715,7 @@ INLINE Heart Heart_Of_Builtin(const Cell* c) {
 }
 
 INLINE Heart Heart_Of_Builtin_Fundamental(const Element* c) {
-    assert(Type_Of_Raw(c) <= MAX_TYPE_NOQUOTE_NOQUASI);
+    assert(Kind_Of_Raw(c) <= MAX_KIND_NOQUOTE_NOQUASI);
     Option(Heart) heart = Heart_Of(c);
     assert(heart);
     return opt heart;  // faster than unwrap, we already checked for 0
@@ -802,34 +802,34 @@ INLINE Heart Heart_Of_Builtin_Fundamental(const Element* c) {
 //    used if you are truly sure it's safe.
 //
 
-INLINE void Tweak_Cell_Lift_Byte(Cell* cell, Option(TypeEnum) t) {
+INLINE void Tweak_Cell_Lift_Byte(Cell* cell, Option(KindEnum) t) {
   #if DEBUG_HOOK_TYPE_BYTE
-    if (ii_cast(TypeEnum, t) == TYPE_0_constexpr) {  // extension type with no Sigil
+    if (ii_cast(KindEnum, t) == KIND_0_constexpr) {  // extension type with no Sigil
         assert(HEARTSIGIL_BYTE(cell) == 0);
     }
-    else if (ii_cast(TypeEnum, t) <= MAX_TYPE_SIGIL) {
+    else if (ii_cast(KindEnum, t) <= MAX_KIND_SIGIL) {
         assert( // Sigil redundantly encoded in heartsigil byte
-            (HEARTSIGIL_BYTE(cell) >> BYTE_SIGIL_SHIFT) == Byte_From_Type(t)
+            (HEARTSIGIL_BYTE(cell) >> BYTE_SIGIL_SHIFT) == Byte_From_Kind(t)
         );
     }
-    else if (ii_cast(TypeEnum, t) <= MAX_TYPE_HEART) {  // non-Sigil'd
-        assert(HEARTSIGIL_BYTE(cell) == Byte_From_Type(t));
+    else if (ii_cast(KindEnum, t) <= MAX_KIND_HEART) {  // non-Sigil'd
+        assert(HEARTSIGIL_BYTE(cell) == Byte_From_Kind(t));
     }
-    else if (ii_cast(TypeEnum, t) == TYPE_QUASIFORM) {
+    else if (ii_cast(KindEnum, t) == KIND_QUASIFORM) {
         assert(
             Any_Isotopic_Heart(Unchecked_Heart_Of(cell))
             or Any_Sequencable_Heart(Unchecked_Heart_Of(cell))
         );  // [2]
     }
-    else if (ii_cast(TypeEnum, t) <= MAX_TYPE_ELEMENT) {
+    else if (ii_cast(KindEnum, t) <= MAX_KIND_ELEMENT) {
         // QUOTED! types
     }
-    else if (ii_cast(TypeEnum, t) <= MAX_TYPE_ANTIFORM) {
+    else if (ii_cast(KindEnum, t) <= MAX_KIND_ANTIFORM) {
         assert(Any_Isotopic_Heart(Unchecked_Heart_Of(cell)));
         if (Is_Bindable_Heart(Unchecked_Heart_Of(cell)))
             assert(Cell_Binding(cell) == UNBOUND);
     }
-    else if (ii_cast(TypeEnum, t) >= MIN_TYPE_BEDROCK) {
+    else if (ii_cast(KindEnum, t) >= MIN_KIND_BEDROCK) {
         // no checks at present
     }
     else {
@@ -838,7 +838,7 @@ INLINE void Tweak_Cell_Lift_Byte(Cell* cell, Option(TypeEnum) t) {
   #endif  // DEBUG_HOOK_TYPE_BYTE
 
     Assert_Cell_Unshielded_If_Tracking(cell);
-    LIFT_BYTE(cell) = Byte_From_Type(t);
+    LIFT_BYTE(cell) = Byte_From_Kind(t);
 }
 
 
@@ -847,80 +847,80 @@ INLINE void Tweak_Cell_Lift_Byte(Cell* cell, Option(TypeEnum) t) {
 // When asking about a value's "type", you want to see something like a
 // double-quoted WORD! as a QUOTED! value...though it's a WORD! underneath.
 //
-// (Instead of Type_Of(), use Heart_Of() if you wish to know that the cell
+// (Instead of Kind_Of(), use Heart_Of() if you wish to know that the cell
 // pointer you pass in is carrying a word payload.  It disregards the quotes.)
 //
-// Note that these functions return Option(Type) because TYPE_0 is how
+// Note that these functions return Option(Kind) because KIND_0 is how
 // "extension types" are reported (things not in the 63 builtin-heart range).
 //
 
 #if NO_RUNTIME_CHECKS
-    #define Type_Of_Core(v) \
-        raw_cast(Option(Type), Type_Of_Raw(v))
+    #define Kind_Of_Core(v) \
+        raw_cast(Option(Kind), Kind_Of_Raw(v))
 #else
-    INLINE Option(Type) Type_Of_Core(const Cell* v) {
-        if (Type_Of_Raw(v) < MIN_TYPE_HEART) {  // raw [1]
-            possibly(Type_Of_Raw(v) == TYPE_0_constexpr);  // no Sigil if so
+    INLINE Option(Kind) Kind_Of_Core(const Cell* v) {
+        if (Kind_Of_Raw(v) < MIN_KIND_HEART) {  // raw [1]
+            possibly(Kind_Of_Raw(v) == KIND_0_constexpr);  // no Sigil if so
             assert(
                 (HEARTSIGIL_BYTE(v) >> BYTE_SIGIL_SHIFT) == LIFT_BYTE(v)
             );
         }
-        else if (Type_Of_Raw(v) <= MAX_TYPE_NOQUOTE_NOQUASI) {
+        else if (Kind_Of_Raw(v) <= MAX_KIND_NOQUOTE_NOQUASI) {
             assert(HEARTSIGIL_BYTE(v) == LIFT_BYTE(v));
         }
-        else if (Type_Of_Raw(v) == TYPE_QUASIFORM) {
+        else if (Kind_Of_Raw(v) == KIND_QUASIFORM) {
             /* assert(Any_Sequencable_Heart(Unchecked_Heart_Of(v))); */  // ?
         }
-        else if (Type_Of_Raw(v) <= MAX_TYPE_QUOTED) {
+        else if (Kind_Of_Raw(v) <= MAX_KIND_QUOTED) {
             // we do not canonize the quoted range into "TYPE_QUOTED"
         }
-        else switch (Type_Of_Raw(v)) {  // still working on these...
-          case TYPE_LOGIC_NULL:
-          case TYPE_LOGIC_OKAY:
+        else switch (Kind_Of_Raw(v)) {  // still working on these...
+          case KIND_LOGIC_NULL:
+          case KIND_LOGIC_OKAY:
             assert(Heart_Of(v) == HEART_WORD_SIGNIFYING_LOGIC);
             break;
 
-          case TYPE_PACK:  // validate legal unlifted elements?
+          case KIND_PACK:  // validate legal unlifted elements?
             assert(Heart_Of(v) == HEART_GROUP_SIGNIFYING_PACK);
             break;
 
-          case TYPE_ACTION:
+          case KIND_ACTION:
             assert(Heart_Of(v) == HEART_FRAME_SIGNIFYING_ACTION);
             break;
 
-          case TYPE_TRASH:
+          case KIND_TRASH:
             assert(Heart_Of(v) == HEART_TAG_SIGNIFYING_TRASH);
             break;
 
-          case TYPE_VOID:
+          case KIND_VOID:
             assert(Heart_Of(v) == HEART_BLANK_SIGNIFYING_VOID);
             break;
 
-          case TYPE_SPLICE:
+          case KIND_SPLICE:
             assert(Heart_Of(v) == HEART_BLOCK_SIGNIFYING_SPLICE);
             break;
 
-          case TYPE_KIND:
+          case KIND_KIND:
             assert(Heart_Of(v) == HEART_FENCE_SIGNIFYING_KIND);
             break;
 
-          case TYPE_CLASS:
+          case KIND_CLASS:
             assert(Heart_Of(v) == HEART_OBJECT_SIGNIFYING_CLASS);
             break;
 
-          case TYPE_BEDROCK_HOLE:
+          case KIND_BEDROCK_HOLE:
             assert(Heart_Of(v) == HEART_PARAMETER);
             break;
 
-          case TYPE_BEDROCK_ACCESSOR:
+          case KIND_BEDROCK_ACCESSOR:
             assert(Heart_Of(v) == HEART_FRAME);
             break;
 
-          case TYPE_BEDROCK_DRAIN:
+          case KIND_BEDROCK_DRAIN:
             assert(Heart_Of(v) == HEART_RUNE);
             break;
 
-          case TYPE_BEDROCK_ALIAS:
+          case KIND_BEDROCK_ALIAS:
             assert(Heart_Of(v) == HEART_WORD or Heart_Of(v) == HEART_TUPLE);
             assert(
                 (v->header.bits & CELL_MASK_SIGIL) == FLAG_SIGIL(SIGIL_META)
@@ -928,24 +928,24 @@ INLINE void Tweak_Cell_Lift_Byte(Cell* cell, Option(TypeEnum) t) {
             break;
 
           default:
-            crash ("Unexpected type byte");
+            crash ("Unexpected kind byte");
         }
 
-        return ii_cast(Option(Type), Type_Of_Raw(v));
+        return ii_cast(Option(Kind), Kind_Of_Raw(v));
     }
 #endif
 
-#define Type_Of(v) \
-    Type_Of_Core(Readable_Cell(Known_Stable(v)))
+#define Kind_Of(v) \
+    Kind_Of_Core(Readable_Cell(Known_Stable(v)))
 
-#define Type_Of_Unchecked(v) \
-    Type_Of_Core(Known_Stable(v))
+#define Kind_Of_Unchecked(v) \
+    Kind_Of_Core(Known_Stable(v))
 
-#define Type_Of_Possibly_Unstable(v) \
-    Type_Of_Core(Readable_Cell(Possibly_Unstable(v)))
+#define Kind_Of_Possibly_Unstable(v) \
+    Kind_Of_Core(Readable_Cell(Possibly_Unstable(v)))
 
-#define Type_Of_Possibly_Unstable_Unchecked(v) \
-    Type_Of_Core(Possibly_Unstable(v))
+#define Kind_Of_Possibly_Unstable_Unchecked(v) \
+    Kind_Of_Core(Possibly_Unstable(v))
 
 
 // This used to be used to prevent equality checks on quoted types, but all
@@ -958,20 +958,20 @@ INLINE void Tweak_Cell_Lift_Byte(Cell* cell, Option(TypeEnum) t) {
             "KnownNotQuotedHelper used with unsupported enum type");
     };
 
-    template<TypeEnum E>
-    struct KnownNotQuotedHelper<TypeEnum, E> {
+    template<KindEnum E>
+    struct KnownNotQuotedHelper<KindEnum, E> {
         static_assert(
-            E <= MAX_TYPE_NOQUOTE_QUASI_OK ||
-            E > MAX_TYPE_FUNDAMENTAL,
+            E <= MAX_KIND_NOQUOTE_QUASI_OK ||
+            E > MAX_KIND_FUNDAMENTAL,
             "Only for non-quoted type enums"
         );
-        constexpr static TypeEnum value = E;
+        constexpr static KindEnum value = E;
     };
 
   #if DEBUG_EXTRA_HEART_CHECKS
     template<Heart E>
     struct KnownNotQuotedHelper<Heart, E> {
-        constexpr static TypeEnum value = i_cast(TypeEnum, E);
+        constexpr static KindEnum value = i_cast(KindEnum, E);
     };
   #endif
 
@@ -982,8 +982,8 @@ INLINE void Tweak_Cell_Lift_Byte(Cell* cell, Option(TypeEnum) t) {
 #endif
 
 
-#define Datatype_Of(v) \
-    Datatype_Of_Possibly_Unstable(Known_Stable(v))
+#define Kind_Cell_Of(v) \
+    Kind_Cell_Of_Possibly_Unstable(Known_Stable(v))
 
 
 //=//// CELL HEADERS AND PREPARATION //////////////////////////////////////=//
@@ -999,10 +999,10 @@ INLINE void Reset_Cell_Header(Cell* c, uintptr_t flags)
     if (  // SECOND_BYTE is TYPE_BYTE, THIRD_BYTE is HEARTSIGIL_BYTE
         (
             (flags & FLAG_LIFT_BYTE(0xFF))
-                <= i_cast(uintptr_t, MAX_TYPE_NOQUOTE_NOQUASI)
+                <= i_cast(uintptr_t, MAX_KIND_NOQUOTE_NOQUASI)
         ) and (
             (flags & FLAG_LIFT_BYTE(0xFF))
-                > i_cast(uintptr_t, MIN_TYPE_HEART)
+                > i_cast(uintptr_t, MIN_KIND_HEART)
         )
     ){
         assert(SECOND_BYTE(&flags) == THIRD_BYTE(&flags));

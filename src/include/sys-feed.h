@@ -67,8 +67,8 @@
             return false;
         }
         if (bp[1] != '\0')
-            return false;  // v-- g_cell_aligned_end has 3rd byte TYPE_BLANK
-        possibly(bp[2] == Byte_From_Type(TYPE_BLANK));
+            return false;  // v-- g_cell_aligned_end has 3rd byte KIND_BLANK
+        possibly(bp[2] == Byte_From_Kind(KIND_BLANK));
         return true;
     }
 #endif
@@ -80,7 +80,7 @@
 #define Feed_Singular(feed) \
     (&(feed)->singular)
 
-// TYPE_BLOCK, TYPE_BLANK if va_list
+// KIND_BLOCK, KIND_BLANK if va_list
 //
 #define Feed_Data(feed) \
     raw_cast(Element*, Stub_Cell(&(feed)->singular))
@@ -828,7 +828,7 @@ INLINE Result(Feed*) Prep_At_Feed(
 //    in the feed->p.  API nulls are turned into nulled cells, and rebEND
 //    signals (which are smaller than a Cell and not Cell-aligned) are
 //    canonized into Cell-aligned memory with BASE_BYTE_WILD and a LIFT_BYTE
-//    corresponding to TYPE_BLANK.
+//    corresponding to KIND_BLANK.
 //
 // 2. It has been considered whether CHAIN! or PATH! should be allowed to
 //    dispatch infix.  It's certainly more work and would cost more.  Whether
@@ -851,7 +851,7 @@ INLINE Result(Feed*) Prep_At_Feed(
             | CELL_FLAG_NEWLINE_BEFORE \
     )) != ( \
         FLAG_HEART(HEART_WORD) /* CHAIN! or PATH!...worth it? [2] */ \
-            | FLAG_TYPE(TYPE_WORD)   \
+            | FLAG_TYPE(KIND_WORD)   \
             | (not CELL_FLAG_NEWLINE_BEFORE)  /* no infix newlines [3] */ \
     ))
 
@@ -863,7 +863,7 @@ INLINE Result(Feed*) Prep_At_Feed(
             | CELL_FLAG_NEWLINE_BEFORE \
     )) != ( \
         FLAG_HEART(HEART_FRAME) /* CHAIN! or PATH!...worth it? [2] */ \
-            | FLAG_TYPE(TYPE_FRAME)   \
+            | FLAG_TYPE(KIND_FRAME)   \
             | (not CELL_FLAG_NEWLINE_BEFORE)  /* no infix newlines [3] */ \
     ))
 
@@ -876,5 +876,5 @@ INLINE Result(Feed*) Prep_At_Feed(
     (raw_cast(Cell*, L->feed->p)->header.bits & ( \
         FLAG_LIFT_BYTE(255) \
     )) == ( \
-        FLAG_TYPE(TYPE_BLANK) \
+        FLAG_TYPE(KIND_BLANK) \
     ))

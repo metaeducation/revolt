@@ -171,7 +171,7 @@ INLINE Result(None) Check_Sequence_Element(
   bad_sequence_item:
 
     return_fail (
-        Error_Bad_Sequence_Item_Raw(Datatype_From_Heart(sequence_heart), v)
+        Error_Bad_Sequence_Item_Raw(Kind_Cell_From_Heart(sequence_heart), v)
     );
 }
 
@@ -212,7 +212,7 @@ INLINE Result(Element*) Blank_Head_Or_Tail_Sequencify(
         flag == CELL_MASK_ERASED_0  // 0 means no leading space, item is "head"
     ));
 
-    if (Type_Of_Raw(v) > MAX_TYPE_NOQUOTE_NOQUASI)
+    if (Kind_Of_Raw(v) > MAX_KIND_NOQUOTE_NOQUASI)
         goto cant_optimize_in_situ;  // quote bits mean on sequence itself
 
     if (Is_Word(v)) {  // in-situ optimization, see [B]
@@ -229,7 +229,7 @@ INLINE Result(Element*) Blank_Head_Or_Tail_Sequencify(
         Option(Heart) h = Heart_Of(v);
         if (not mirror or (unwrap mirror == unwrap h)) {
             Tweak_Mirror_Byte(a, unwrap Heart_Of(v));  // remember herat
-            Tweak_Cell_Type_Matching_Heart(v, heart);  // e.g. TYPE_BLOCK => TYPE_PATH
+            Tweak_Cell_Type_Matching_Heart(v, heart);  // e.g. KIND_BLOCK => KIND_PATH
             v->header.bits |= flag;
             return v;
         }
@@ -403,7 +403,7 @@ INLINE Result(Element*) Init_Any_Sequence_Or_Conflation_Pairlike(
             Init_Word(out, CANON(DOT_1));
         }
         if (Is_Quasar(first))
-            Tweak_Cell_Lift_Byte(out, TYPE_QUASIFORM);
+            Tweak_Cell_Lift_Byte(out, KIND_QUASIFORM);
         return out;
     }
 
@@ -490,7 +490,7 @@ INLINE Result(Element*) Init_Any_Sequence_Pairlike(
     );
 
     if (not Any_Sequence(out))
-        return_fail (Error_Conflated_Sequence_Raw(Datatype_Of(out), out));
+        return_fail (Error_Conflated_Sequence_Raw(Kind_Cell_Of(out), out));
 
     return out;
 }
@@ -547,7 +547,7 @@ INLINE Result(Element*) Pop_Sequence(
       Pop_Sequence_Or_Conflation(out, heart, base)
     );
     if (not Any_Sequence(out))
-        return_fail (Error_Conflated_Sequence_Raw(Datatype_Of(out), out));
+        return_fail (Error_Conflated_Sequence_Raw(Kind_Cell_Of(out), out));
 
     return out;
 }
@@ -622,7 +622,7 @@ INLINE Length Sequence_Len(const Cell* c) {
       case FLAVOR_SOURCE : {  // uncompressed sequence
         const Source* a = cast(Source*, payload1);
         if (Mirror_Of(a))
-            return 2;  // e.g. `(a):` stores TYPE_GROUP in the mirror byte
+            return 2;  // e.g. `(a):` stores KIND_GROUP in the mirror byte
         assert(Array_Len(a) >= 2);
         assert(Is_Source_Frozen_Shallow(a));
         return Array_Len(a); }
@@ -901,7 +901,7 @@ INLINE Option(const Symbol*) Try_Get_Settable_Word_Symbol(
     Option(Sink(bool)) bound,
     const Element* v
 ){
-    if (Type_Of_Raw(v) > MAX_TYPE_NOQUOTE_NOQUASI)
+    if (Kind_Of_Raw(v) > MAX_KIND_NOQUOTE_NOQUASI)
         return nullptr;
     if (Is_Set_Word_Cell(v)) {
         if (bound)

@@ -126,9 +126,9 @@ static bool Try_Init_Startupinfo_Sink(
             *hsink = *hwrite;
         }
     }
-    else switch (opt Type_Of(unwrap arg)) {
-      case TYPE_TEXT:  // write to pre-existing TEXT!
-      case TYPE_BLOB:  // write to pre-existing BLOB!
+    else switch (opt Kind_Of(unwrap arg)) {
+      case KIND_TEXT:  // write to pre-existing TEXT!
+      case KIND_BLOB:  // write to pre-existing BLOB!
         if (not CreatePipe(hread, hwrite, NULL, 0))
             return false;
 
@@ -142,7 +142,7 @@ static bool Try_Init_Startupinfo_Sink(
         *hsink = *hwrite;
         break;
 
-      case TYPE_FILE: {  // write to file
+      case KIND_FILE: {  // write to file
         WCHAR *local_wide = rebSpellWide("file-to-local @", unwrap arg);
 
         // !!! This was done in two steps, is this necessary?
@@ -340,8 +340,8 @@ Bounce Call_Core(Level* level_) {
              );  // don't offer any stdin
         }
     }
-    else switch (opt Type_Of(unwrap input)) {
-      case TYPE_TEXT: {  // feed standard input from TEXT!
+    else switch (opt Kind_Of(unwrap input)) {
+      case KIND_TEXT: {  // feed standard input from TEXT!
         //
         // See notes at top of file about why UTF-16/UCS-2 are not used here.
         // Pipes and file redirects are generally understood in Windows to
@@ -357,7 +357,7 @@ Bounce Call_Core(Level* level_) {
         UNUSED(check);
         goto input_via_buffer; }
 
-      case TYPE_BLOB:  // feed standard input from BLOB! (full-band)
+      case KIND_BLOB:  // feed standard input from BLOB! (full-band)
         inbuf = rebBytes(&inbuf_size, unwrap input);
 
       input_via_buffer:
@@ -375,7 +375,7 @@ Bounce Call_Core(Level* level_) {
         si.hStdInput = hInputRead;
         break;
 
-      case TYPE_FILE: {  // feed standard input from file contents
+      case KIND_FILE: {  // feed standard input from file contents
         WCHAR *local_wide = rebSpellWide("file-to-local", unwrap input);
 
         hInputRead = CreateFile(

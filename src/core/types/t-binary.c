@@ -191,16 +191,16 @@ IMPLEMENT_GENERIC(MAKE, Is_Blob)
 {
     INCLUDE_PARAMS_OF_MAKE;
 
-    assert(Datatype_Type(ARG(TYPE)) == TYPE_BLOB);
+    assert(Kind_Cell_Kind(ARG(TYPE)) == KIND_BLOB);
 
     Element* arg = ARG(DEF);
 
-    switch (opt Type_Of(arg)) {
-      case TYPE_INTEGER: {  // !!! R3-Alpha nebulously tolerated DECIMAL! :-(
+    switch (opt Kind_Of(arg)) {
+      case KIND_INTEGER: {  // !!! R3-Alpha nebulously tolerated DECIMAL! :-(
         Init_Blob(OUT, Make_Binary(Int32s(arg, 0)));
         return BOUNCE_OUT; }
 
-      case TYPE_TUPLE: {
+      case KIND_TUPLE: {
         REBLEN len = Sequence_Len(arg);
         Binary* b = Make_Binary(len);
         Byte* head = Binary_Head(b);
@@ -213,7 +213,7 @@ IMPLEMENT_GENERIC(MAKE, Is_Blob)
             "TUPLE! did not consist entirely of INTEGER! values 0-255"
         ); }
 
-      case TYPE_BITSET: {
+      case KIND_BITSET: {
         Init_Blob(
             OUT,
             Make_Binary_From_Sized_Bytes(
@@ -418,7 +418,7 @@ IMPLEMENT_GENERIC(OLDGENERIC, Is_Blob)
       case SYM_BITWISE_AND_NOT: {
         Stable* arg = ARG_N(2);
         if (not Is_Blob(arg))
-            panic (Error_Not_Related_Raw(verb, Datatype_Of(arg)));
+            panic (Error_Not_Related_Raw(verb, Kind_Cell_Of(arg)));
 
         Size t0;
         const Byte* p0 = Blob_Size_At(&t0, v);
@@ -490,7 +490,7 @@ IMPLEMENT_GENERIC(OLDGENERIC, Is_Blob)
       case SYM_SWAP: {
         Stable* arg = ARG_N(2);
 
-        if (not Have_Same_Type(v, arg))
+        if (not Have_Same_Kind(v, arg))
             panic (Error_Not_Same_Type_Raw());
 
         Byte* v_at = Blob_At_Ensure_Mutable(v);
@@ -566,7 +566,7 @@ IMPLEMENT_GENERIC(TO, Is_Blob)
     INCLUDE_PARAMS_OF_TO;
 
     Element* v = Element_ARG(VALUE);
-    Heart to = Datatype_Builtin_Heart(ARG(TYPE));
+    Heart to = Kind_Cell_Builtin_Heart(ARG(TYPE));
 
     if (Any_String_Heart(to)) {  // (to text! binary) questionable [1]
         Size size;
@@ -709,7 +709,7 @@ IMPLEMENT_GENERIC(AS, Is_Blob)
     INCLUDE_PARAMS_OF_AS;
 
     Element* blob = Element_ARG(VALUE);
-    Heart as = Datatype_Builtin_Heart(ARG(TYPE));
+    Heart as = Kind_Cell_Builtin_Heart(ARG(TYPE));
 
     require (
       Alias_Blob_As(OUT, blob, as)

@@ -30,13 +30,13 @@
 //
 #define Dispatch_Generic(name,cue,L) \
     Dispatch_Generic_Core( \
-        SYM_##name, &g_generic_##name, Datatype_Of_Fundamental(cue), (L) \
+        SYM_##name, &g_generic_##name, Kind_Cell_Of_Fundamental(cue), (L) \
     )
 
 #define Try_Dispatch_Generic(bounce,name,cue,L) \
     Try_Dispatch_Generic_Core( \
         bounce, SYM_##name, &g_generic_##name, \
-        Datatype_Of_Fundamental(cue), (L) \
+        Kind_Cell_Of_Fundamental(cue), (L) \
     )
 
 // Generic Dispatch if you just want it to fail if there's no handler.
@@ -88,7 +88,7 @@ INLINE Option(Dispatcher*) Get_Generic_Dispatcher(
     const GenericTable* table,
     const Stable* datatype
 ){
-    Option(Heart) heart = Datatype_Builtin_Heart(datatype);
+    Option(Heart) heart = Kind_Cell_Builtin_Heart(datatype);
     if (not heart)
         panic ("Generic dispatch not supported for extension types yet");
 

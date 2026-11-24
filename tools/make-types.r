@@ -264,7 +264,7 @@ e-types/emit [--[
      * for this issue."
      */
     extern uint_fast32_t const g_sparse_memberships[
-        Byte_From_Type(MAX_TYPE_ANTIFORM) + 1
+        Byte_From_Kind(MAX_KIND_ANTIFORM) + 1
     ];
 ]--]
 
@@ -272,21 +272,21 @@ e-types/emit [--[
     /*
      * SINGLE TYPE CHECK MACROS, e.g. Is_Block() or Is_Tag()
      *
-     * Modern Revolt carves out special values of the TYPE_BYTE for unlifted
+     * Modern Revolt carves out special values of the KIND_BYTE for unlifted
      * values--trading off some abilities to have higher quoting levels to
-     * get a very fast answer to Type_Of().  To make that answer particularly
+     * get a very fast answer to Kind_Of().  To make that answer particularly
      * fast, it doesn't canonize the quoted states to a single state...you
-     * need to use functions like Is_Quoted_Type(t).  Hence there is no
-     * single TYPE_QUOTED.
+     * need to use functions like Is_Quoted_Kind(t).  Hence there is no
+     * single KIND_QUOTED.
      *
      * As another optimization, the type enum consists of crafted masked
      * values of the second-most-significant-byte in the header (so values
      * like 0x0100, 0x0200, 0x0300, etc.)  It turns out that this is notably
      * faster to work with that extracting the byte, so that makes this fast:
      *
-     *     #define Is_Text(v)  (Type_Of(v) == TYPE_TEXT)
+     *     #define Is_Text(v)  (Kind_Of(v) == KIND_TEXT)
      *
-     * Type_Of() is a bitwise & of a mask, and then TYPE_TEXT is a small
+     * Kind_Of() is a bitwise & of a mask, and then KIND_TEXT is a small
      * integer constant.  This is about as fast as it gets.
      */
 ]--]
@@ -300,16 +300,16 @@ for-each 't datatype-objects [
         ;
         e-types/emit [t --[
             #define CELL_MASK_${T.NAME} \
-                (FLAG_HEART(HEART_${T.NAME}) | FLAG_TYPE(TYPE_${T.NAME}) | $<MOLD T.CELLMASK>)
+                (FLAG_HEART(HEART_${T.NAME}) | FLAG_TYPE(KIND_${T.NAME}) | $<MOLD T.CELLMASK>)
         ]--]
     ]
 
     e-types/emit [propercase-of t --[
         #define Is_${propercase-of T.name}(v) \
-            (Type_Of(v) == TYPE_${T.NAME})
+            (Kind_Of(v) == KIND_${T.NAME})
 
         #define Is_Possibly_Unstable_Value_${propercase-of T.name}(v) \
-            (Type_Of_Possibly_Unstable(v) == TYPE_$<T.NAME>)
+            (Kind_Of_Possibly_Unstable(v) == KIND_$<T.NAME>)
     ]--]
 ]
 
@@ -317,15 +317,15 @@ for-each 'tr typerange-objects [  ; (e.g. ANY-STRING? < ANY-UTF8?)
     let proper-name: propercase-of tr.name
 
     e-types/emit [tr --[
-        INLINE bool Any_${Proper-Name}_Type(Option(Type) t) {
+        INLINE bool Any_${Proper-Name}_Kind(Option(Kind) t) {
             return (
-                ii_cast(TypeEnum, (t)) >= Type_From_Byte_Or_0($<TR.START>)
-                and ii_cast(TypeEnum, (t)) <= Type_From_Byte_Or_0($<TR.END>)
+                ii_cast(KindEnum, (t)) >= Kind_From_Byte_Or_0($<TR.START>)
+                and ii_cast(KindEnum, (t)) <= Kind_From_Byte_Or_0($<TR.END>)
             );
         }
 
         #define Any_${Proper-Name}(cell) \
-            Any_${Proper-Name}_Type(Type_Of(cell))
+            Any_${Proper-Name}_Kind(Kind_Of(cell))
 
         INLINE bool Any_${Proper-Name}_Heart(Option(Heart) h) {
             return (
@@ -378,8 +378,8 @@ e-types/emit newline
 
 for-each [ts-name types] sparse-typesets [
     e-types/emit [propercase-of ts-name --[
-        #define Any_${propercase-of Ts-Name}_Type(t) \
-            (logical (g_sparse_memberships[Byte_From_Type(t)] & TYPESET_FLAG_${TS-NAME}))
+        #define Any_${propercase-of Ts-Name}_Kind(t) \
+            (logical (g_sparse_memberships[Byte_From_Kind(t)] & TYPESET_FLAG_${TS-NAME}))
 
         #define Any_${propercase-of Ts-Name}_Heart(h) \
             (logical (g_sparse_memberships[Byte_From_Heart(h)] & TYPESET_FLAG_${TS-NAME}))
@@ -388,7 +388,7 @@ for-each [ts-name types] sparse-typesets [
             (logical (g_sparse_memberships[Byte_From_Heart(Heart_Of(h))] & TYPESET_FLAG_${TS-NAME}))
 
         #define Any_${propercase-of Ts-Name}(cell) \
-            Any_${propercase-of Ts-Name}_Type(Type_Of(cell))
+            Any_${propercase-of Ts-Name}_Kind(Kind_Of(cell))
     ]--]
 ]
 
@@ -400,7 +400,7 @@ for-each 't datatype-objects [
     e-types/emit [t proper-name --[
         #define Is_Lifted_$<Proper-Name>(v) \
             Cell_Has_Lift_Heart_No_Sigil(Known_Stable(v), \
-                TYPE_QUASIFORM, HEART_$<T.NAME>)
+                KIND_QUASIFORM, HEART_$<T.NAME>)
 
         #define Is_Quasi_$<Propercase-Of T.Name>(v) \
             Is_Lifted_$<Proper-Name>(v)  /* alternative */
@@ -412,7 +412,7 @@ for-each 't datatype-objects [
 
     e-types/emit [t proper-name qualifier --[
         #define Is_$<Proper-Name>(v) \
-            (Type_Of$<Opt Qualifier>(v) == TYPE_$<T.ANTINAME>)
+            (Kind_Of$<Opt Qualifier>(v) == KIND_$<T.ANTINAME>)
     ]--]
 
     if yes? t.unstable [continue]
@@ -427,7 +427,7 @@ for-each 't datatype-objects [
     ;
     e-types/emit [t proper-name --[
         #define Is_Possibly_Unstable_Value_$<Proper-Name>(v) \
-            (Type_Of_Possibly_Unstable(v) == TYPE_$<T.ANTINAME>)
+            (Kind_Of_Possibly_Unstable(v) == KIND_$<T.ANTINAME>)
     ]--]
 ]
 
@@ -451,10 +451,10 @@ e-typespecs: make-emitter "Type Help Descriptions" (
     join prep-dir %specs/tmp-typespecs.r
 )
 
-; lists are all of the form "XXX = (num)", prefix (e.g. "TYPE_") added later
+; lists are all of the form "XXX = (num)", prefix (e.g. "KIND_") added later
 sigils: make block! 3
 sigilizeds: make block! 3
-hearts: make block! 60  ; 64 minus sigils minus TYPE_0
+hearts: make block! 60  ; 64 minus sigils minus KIND_0
 quasiform: make block! 1  ; just QUASIFORM! (in a list to fit pattern)
 quoteds: make block! 128  ; 128 states for 64 quote levels
 antiforms: make block! 16  ; lots of blank space atm in this span
@@ -489,12 +489,12 @@ do-appends: proc [
     ]
 
     append typedefines cscape [name
-        --[#define TYPE_${NAME}  TYPE_(${NAME})]--
+        --[#define KIND_${NAME}  KIND_(${NAME})]--
     ]
 
     if which <> 'bedrocks [
         ranged: default [
-            cscape [name "FLAG_TYPESET_RANGE(TYPE_(${NAME}), TYPE_(${NAME}))"]
+            cscape [name "FLAG_TYPESET_RANGE(KIND_(${NAME}), KIND_(${NAME}))"]
         ]
 
         e-typespecs/emit [name description -[
@@ -519,8 +519,8 @@ do-appends: proc [
 
 === "PSEUDOTYPES FOR SIGILIZED TYPES" ===
 
-; TYPE_METAFORM, TYPE_PINNED, and TYPE_TIED come from 2-bit encoding in the
-; HEARTSIGIL_BYTE() so are derived types when present in the TYPE_BYTE.
+; KIND_METAFORM, KIND_PINNED, and KIND_TIED come from 2-bit encoding in the
+; HEARTSIGIL_BYTE() so are derived types when present in the KIND_BYTE.
 
 min-sigil: ~  ; e.g. "META", "PIN", "TIE"
 max-sigil: ~
@@ -578,7 +578,7 @@ for-each 't datatype-objects [
         ]
 
         append heartdefines cscape [t
-            --[#define HEART_${T.NAME}  TYPE_${T.NAME}]--
+            --[#define HEART_${T.NAME}  KIND_${T.NAME}]--
         ]
     ]
 
@@ -645,7 +645,7 @@ while [index <= 192] [
         name
         "<internal>"
         sparse: ["TYPESET_FLAG_BRANCH"]
-        ranged: "FLAG_TYPESET_RANGE(TYPE_QUOTED_1_TIME_NONQUASI, TYPE_QUOTED_64_TIMES_QUASI)"
+        ranged: "FLAG_TYPESET_RANGE(KIND_QUOTED_1_TIME_NONQUASI, KIND_QUOTED_64_TIMES_QUASI)"
     ]
     if is-quasi [
         num-quotes: me + 1
@@ -678,7 +678,7 @@ do-appends // [
     "logic-null"
     "either ~okay~, or ~null~ (the only 'falsey' state)"  ; get from types.r
     sparse: []
-    ranged: "FLAG_TYPESET_RANGE(TYPE_LOGIC_NULL, TYPE_LOGIC_OKAY)"
+    ranged: "FLAG_TYPESET_RANGE(KIND_LOGIC_NULL, KIND_LOGIC_OKAY)"
 ]
 
 e-typeset-bytes/emit ["~ $<index>"]
@@ -743,7 +743,7 @@ for-each 't datatype-objects [
 
 save-index: index
 
-min-bedrock: ~  ; hole should be minimum (faster TYPE_MAX_PARAM check)
+min-bedrock: ~  ; hole should be minimum (faster KIND_MAX_PARAM check)
 max-bedrock: ~
 
 for-each name [
@@ -770,7 +770,7 @@ index: save-index
 
     append typeset-flags cscape [t --[
         /* $<index> - any-antiform */
-        FLAG_TYPESET_RANGE(Type_From_Byte($<first-antiform-index>), Type_From_Byte($<index - 1>))
+        FLAG_TYPESET_RANGE(Kind_From_Byte($<first-antiform-index>), Kind_From_Byte($<index - 1>))
     ]--]
     index: me + 1
 )
@@ -780,7 +780,7 @@ for-each 'tr typerange-objects [  ; range, typeset is a start and end
 
     append typeset-flags cscape [tr --[
         /* $<index> - any-$<tr.name> */
-        FLAG_TYPESET_RANGE(Type_From_Byte($<TR.START>), Type_From_Byte($<TR.END>))
+        FLAG_TYPESET_RANGE(Kind_From_Byte($<TR.START>), Kind_From_Byte($<TR.END>))
     ]--]
     index: index + 1
 ]
@@ -802,20 +802,20 @@ for-each [ts-name types] sparse-typesets [  ; sparse, typeset is a single flag
 
     append typeset-flags cscape [tr --[
         /* $<index> - any-plain */
-        FLAG_TYPESET_RANGE(TYPE_0_constexpr, MAX_TYPE_HEART)
+        FLAG_TYPESET_RANGE(KIND_0_constexpr, MAX_KIND_HEART)
     ]--]
     index: index + 1
 )
 
 
 ; Add ANY-FUNDAMENTAL? to go right up to the max heart byte (don't include
-; quoted or quasi).  Include TYPE_0 for ExtraHeart types.
+; quoted or quasi).  Include KIND_0 for ExtraHeart types.
 (
     e-typeset-bytes/emit ["any-fundamental $<index>"]
 
     append typeset-flags cscape [tr --[
         /* $<index> - any-fundamental */
-        FLAG_TYPESET_RANGE(TYPE_0_constexpr, MAX_TYPE_FUNDAMENTAL)
+        FLAG_TYPESET_RANGE(KIND_0_constexpr, MAX_KIND_FUNDAMENTAL)
     ]--]
     index: index + 1
 )
@@ -827,7 +827,7 @@ for-each [ts-name types] sparse-typesets [  ; sparse, typeset is a single flag
 
     append typeset-flags cscape [tr --[
         /* $<index> - any-element */
-        FLAG_TYPESET_RANGE(TYPE_0_constexpr, MAX_TYPE_ELEMENT)
+        FLAG_TYPESET_RANGE(KIND_0_constexpr, MAX_KIND_ELEMENT)
     ]--]
     index: index + 1
 )
@@ -850,13 +850,13 @@ e-typesets/emit [--[
     };
 
     /*
-     * For each non-antiform TYPE_XXX, this is the OR'd together flags of all
+     * For each non-antiform KIND_XXX, this is the OR'd together flags of all
      * the sparse typesets that datatype is a member of.  There can be up
      * to 31 of those TYPESET_FLAG_XXX flags in this model (avoids dependency
      * on 64-bit integers, which we are attempting to excise from the system).
      */
     uint_fast32_t const g_sparse_memberships[
-        Byte_From_Type(MAX_TYPE_ANTIFORM) + 1
+        Byte_From_Kind(MAX_KIND_ANTIFORM) + 1
     ] = {
         /* 0 - <ExtraHeart> */  0,
         $(Sparse-Memberships),
@@ -935,7 +935,7 @@ e-hearts/emit [rebs --[
         i_cast(Byte, ii_cast(uintptr_t, known(Option(HeartEnum), (h))))
 
     enum HeartEnum {
-        /* Note: 1 - 3 unused (match TYPE_METAFORM, TYPE_PINNED, TYPE_TIED) */
+        /* Note: 1 - 3 unused (match KIND_METAFORM, KIND_PINNED, KIND_TIED) */
 
         HEART_$[Hearts],
 
@@ -950,7 +950,7 @@ e-hearts/emit [rebs --[
 
 
     /*
-     * INTERNAL CELL TYPE ENUM, e.g. TYPE_BLOCK or TYPE_QUASIFORM
+     * INTERNAL CELL TYPE ENUM, e.g. KIND_BLOCK or KIND_QUASIFORM
      *
      * GENERATED FROM %TYPES.R (do not edit here)
      *
@@ -968,92 +968,92 @@ e-hearts/emit [rebs --[
      *    To reduce collisions we call the enum members ENUM_XXX.
      */
 
-    #define Typeenum_From_Byte(byte) \
-        i_cast(TypeEnum, i_cast(uintptr_t, known(Byte, (byte))))
+    #define Kindenum_From_Byte(byte) \
+        i_cast(KindEnum, i_cast(uintptr_t, known(Byte, (byte))))
 
-    #define Type_From_Byte_Or_0(byte) \
-        i_cast(Type, Typeenum_From_Byte(byte))
+    #define Kind_From_Byte_Or_0(byte) \
+        i_cast(Kind, Kindenum_From_Byte(byte))
 
-    #define Type_From_Byte(byte) \
-        i_cast(Option(Type), Typeenum_From_Byte(byte))
+    #define Kind_From_Byte(byte) \
+        i_cast(Option(Kind), Kindenum_From_Byte(byte))
 
-    #define Byte_From_Type(t) \
-        i_cast(Byte, i_cast(uintptr_t, known(Option(TypeEnum), (t))))
+    #define Byte_From_Kind(t) \
+        i_cast(Byte, i_cast(uintptr_t, known(Option(KindEnum), (t))))
 
     #if DEBUG_EXTRA_HEART_CHECKS
-    #define TYPE_(name)  TypeEnum::ENUM_TYPE_##name
+    #define KIND_(name)  KindEnum::ENUM_KIND_##name
 
-    enum class TypeEnum {  /* ENUM_ prefix; bare words conflict [1] */
+    enum class KindEnum {  /* ENUM_ prefix; bare words conflict [1] */
     #else
-    #define TYPE_(name)  ENUM_TYPE_##name
+    #define KIND_(name)  ENUM_KIND_##name
 
-    enum TypeEnum {
+    enum KindEnum {
     #endif
-        ENUM_TYPE_$[Sigilizeds],
+        ENUM_KIND_$[Sigilizeds],
 
         /* placeholders for values in range of heart byte */
-        ENUM_TYPE_$[Hearts],
+        ENUM_KIND_$[Hearts],
 
         /* just one quasiform type! */
-        ENUM_TYPE_$[Quasiform],
+        ENUM_KIND_$[Quasiform],
 
         /* QUOTED_<N>_TIMES_<NON>QUASI states */
-        ENUM_TYPE_$[Quoteds],
+        ENUM_KIND_$[Quoteds],
 
-        ENUM_TYPE_$[Antiforms],
+        ENUM_KIND_$[Antiforms],
 
         /* Note: TypesetByte values start here, overlapping w/bedrock states */
-        ENUM_TYPE_$[Bedrocks],
+        ENUM_KIND_$[Bedrocks],
 
-        ENUM_TYPE_0_constexpr = 0  /* last, can use "[...] << N," cscape */
+        ENUM_KIND_0_constexpr = 0  /* last, can use "[...] << N," cscape */
     };
 
-    typedef enum TypeEnum TypeEnum;
+    typedef enum KindEnum KindEnum;
 
-    /* prefer TYPE_0 over TYPE_0_constexpr to get Option(Type)! */
-    #define TYPE_0_constexpr  TYPE_(0_constexpr)
+    /* prefer KIND_0 over KIND_0_constexpr to get Option(Kind)! */
+    #define KIND_0_constexpr  KIND_(0_constexpr)
     $[TypeDefines]
 
-    #define MIN_TYPE_SIGIL  TYPE_${MIN-SIGILED}
-    #define MAX_TYPE_SIGIL  TYPE_${MAX-SIGILED}
+    #define MIN_KIND_SIGIL  KIND_${MIN-SIGILED}
+    #define MAX_KIND_SIGIL  KIND_${MAX-SIGILED}
 
-    #define MIN_TYPE_HEART  TYPE_${MIN-HEART}
-    #define MAX_TYPE_HEART  TYPE_${MAX-HEART}
-    STATIC_ASSERT(MIN_TYPE_HEART == Typeenum_From_Byte(4));
-    STATIC_ASSERT(MAX_TYPE_HEART < Typeenum_From_Byte(64));
+    #define MIN_KIND_HEART  KIND_${MIN-HEART}
+    #define MAX_KIND_HEART  KIND_${MAX-HEART}
+    STATIC_ASSERT(MIN_KIND_HEART == Kindenum_From_Byte(4));
+    STATIC_ASSERT(MAX_KIND_HEART < Kindenum_From_Byte(64));
 
-    #define MAX_TYPE_FUNDAMENTAL  TYPE_${MAX-HEART}
+    #define MAX_KIND_FUNDAMENTAL  KIND_${MAX-HEART}
     STATIC_ASSERT(
-        Byte_From_Type(MAX_TYPE_FUNDAMENTAL) == Byte_From_Heart(MAX_HEART)
+        Byte_From_Kind(MAX_KIND_FUNDAMENTAL) == Byte_From_Heart(MAX_HEART)
     );
 
-    #define MAX_TYPE_NOQUOTE_NOQUASI  MAX_TYPE_HEART
+    #define MAX_KIND_NOQUOTE_NOQUASI  MAX_KIND_HEART
 
-    STATIC_ASSERT(TYPE_QUASIFORM == Typeenum_From_Byte(64));
+    STATIC_ASSERT(KIND_QUASIFORM == Kindenum_From_Byte(64));
 
-    #define MAX_TYPE_NOQUOTE_QUASI_OK  TYPE_QUASIFORM
+    #define MAX_KIND_NOQUOTE_QUASI_OK  KIND_QUASIFORM
 
-    #define MIN_TYPE_QUOTED  TYPE_${MIN-QUOTED}
-    #define MAX_TYPE_QUOTED  TYPE_${MAX-QUOTED}
-    STATIC_ASSERT(MAX_TYPE_QUOTED == Typeenum_From_Byte(192));
+    #define MIN_KIND_QUOTED  KIND_${MIN-QUOTED}
+    #define MAX_KIND_QUOTED  KIND_${MAX-QUOTED}
+    STATIC_ASSERT(MAX_KIND_QUOTED == Kindenum_From_Byte(192));
 
     #define NOQUOTE_63              63
     #define NONQUASI_BIT            1
 
-    STATIC_ASSERT(not (Byte_From_Type(TYPE_QUASIFORM) & NONQUASI_BIT));
-    STATIC_ASSERT(Byte_From_Type(TYPE_QUOTED_1_TIME_NONQUASI) & NONQUASI_BIT);
+    STATIC_ASSERT(not (Byte_From_Kind(KIND_QUASIFORM) & NONQUASI_BIT));
+    STATIC_ASSERT(Byte_From_Kind(KIND_QUOTED_1_TIME_NONQUASI) & NONQUASI_BIT);
 
-    #define MAX_TYPE_ELEMENT  MAX_TYPE_QUOTED
+    #define MAX_KIND_ELEMENT  MAX_KIND_QUOTED
 
-    #define MIN_TYPE_ANTIFORM  TYPE_${MIN-ANTIFORM}
-    #define MAX_TYPE_STABLE  TYPE_${MAX-STABLE}
-    #define MAX_TYPE_ANTIFORM  TYPE_${MAX-ANTIFORM}
+    #define MIN_KIND_ANTIFORM  KIND_${MIN-ANTIFORM}
+    #define MAX_KIND_STABLE  KIND_${MAX-STABLE}
+    #define MAX_KIND_ANTIFORM  KIND_${MAX-ANTIFORM}
 
-    #define MIN_TYPE_BEDROCK  TYPE_${MIN-BEDROCK}
-    #define MAX_TYPE_BEDROCK  TYPE_${MAX-BEDROCK}
-    STATIC_ASSERT(MIN_TYPE_BEDROCK == TYPE_BEDROCK_HOLE);
-    #define MAX_TYPE_PARAM  TYPE_BEDROCK_HOLE
-    STATIC_ASSERT(MAX_TYPE_BEDROCK <= Typeenum_From_Byte(255));
+    #define MIN_KIND_BEDROCK  KIND_${MIN-BEDROCK}
+    #define MAX_KIND_BEDROCK  KIND_${MAX-BEDROCK}
+    STATIC_ASSERT(MIN_KIND_BEDROCK == KIND_BEDROCK_HOLE);
+    #define MAX_KIND_PARAM  KIND_BEDROCK_HOLE
+    STATIC_ASSERT(MAX_KIND_BEDROCK <= Kindenum_From_Byte(255));
 
     /*
      * ANTIFORM HEART ALIASES

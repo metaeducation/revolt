@@ -202,7 +202,7 @@ INLINE Element* Textify_Any_Utf8(Element* any_utf8) {  // always works
 #define Init_Trash(out,label) \
     c_cast(Value*, Init_Series_At_Core( \
         rigid_c_cast_known(Init(Value), (out)), \
-        FLAG_TYPE(TYPE_TRASH) | FLAG_HEART(HEART_TAG_SIGNIFYING_TRASH), \
+        FLAG_TYPE(KIND_TRASH) | FLAG_HEART(HEART_TAG_SIGNIFYING_TRASH), \
         known(const Symbol*, (label)), \
         0, \
         UNBOUND))
@@ -210,7 +210,7 @@ INLINE Element* Textify_Any_Utf8(Element* any_utf8) {  // always works
 #define Init_Lifted_Trash(out,label) \
     c_cast(Element*, Init_Series_At_Core( \
         rigid_c_cast_known(Init(Element), (out)), \
-        FLAG_TYPE(TYPE_QUASIFORM) | FLAG_HEART(HEART_TAG_SIGNIFYING_TRASH), \
+        FLAG_TYPE(KIND_QUASIFORM) | FLAG_HEART(HEART_TAG_SIGNIFYING_TRASH), \
         known(const Symbol*, (label)), \
         0, \
         UNBOUND))

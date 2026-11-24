@@ -184,11 +184,11 @@ typedef enum {
     // easy use in the "hot" level header location.
     //
     // Since we only evaluate Element, start the stepper custom states *after*
-    // MAX_TYPE_FUNDAMENTAL (quoted and quasiform types don't require
+    // MAX_KIND_FUNDAMENTAL (quoted and quasiform types don't require
     // continuations so we don't need to worry about those states, either)
 
     ST_STEPPER_MAX_TYPE = i_cast(
-        StateByte, Byte_From_Type(MAX_TYPE_FUNDAMENTAL)
+        StateByte, Byte_From_Kind(MAX_KIND_FUNDAMENTAL)
     ),
 
 

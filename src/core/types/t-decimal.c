@@ -130,31 +130,31 @@ IMPLEMENT_GENERIC(MAKE, Is_Decimal)
 {
     INCLUDE_PARAMS_OF_MAKE;
 
-    assert(Datatype_Type(ARG(TYPE)) == TYPE_DECIMAL);
+    assert(Kind_Cell_Kind(ARG(TYPE)) == KIND_DECIMAL);
 
     Element* arg = ARG(DEF);
 
-    Option(Type) type = Type_Of(arg);
-    if (Any_Utf8_Type(type)) {
+    Option(Kind) kind = Kind_Of(arg);
+    if (Any_Utf8_Kind(kind)) {
         trap (
           Transcode_One(OUT, HEART_DECIMAL, arg)
         );
         return BOUNCE_OUT;
     }
-    else switch (opt type) {
-      case TYPE_RUNE: {
+    else switch (opt kind) {
+      case KIND_RUNE: {
         trap (
           Codepoint c = Get_Rune_Single_Codepoint(arg)
         );
         Init_Decimal(OUT, cast(REBDEC, c));
         return BOUNCE_OUT; }
 
-      case TYPE_TIME: {
+      case KIND_TIME: {
         REBDEC d = VAL_NANO(arg) * NANO;
         Init_Decimal(OUT, d);
         return BOUNCE_OUT; }
 
-      case TYPE_PATH: {  // fractions as 1/2 are experimental use for PATH! [1]
+      case KIND_PATH: {  // fractions as 1/2 are experimental use for PATH! [1]
         if (Sequence_Len(arg) != 2)
             panic ("Fraction experiment requires PATH! of length 2");
 
@@ -183,7 +183,7 @@ IMPLEMENT_GENERIC(MAKE, Is_Decimal)
         Init_Decimal(OUT, d);
         return BOUNCE_OUT; }
 
-      case TYPE_BLOCK: {  // !!! what the heck is this for? [2]
+      case KIND_BLOCK: {  // !!! what the heck is this for? [2]
         REBLEN len;
         const Element* item = List_Len_At(&len, arg);
 
@@ -379,8 +379,8 @@ IMPLEMENT_GENERIC(OLDGENERIC, Is_Decimal)
         INCLUDE_PARAMS_OF_ADD;  // must have same layout as others
         USED(ARG(VALUE1));  // is val
         arg = Element_ARG(VALUE2);
-        if (Type_Of_Raw(arg) > MAX_TYPE_NOQUOTE_NOQUASI)
-            panic (Error_Not_Related_Raw(verb, Datatype_Of(arg)));
+        if (Kind_Of_Raw(arg) > MAX_KIND_NOQUOTE_NOQUASI)
+            panic (Error_Not_Related_Raw(verb, Kind_Cell_Of(arg)));
 
         heart = Heart_Of_Builtin_Fundamental(arg);
         if ((
@@ -469,10 +469,10 @@ IMPLEMENT_GENERIC(OLDGENERIC, Is_Decimal)
                 return BOUNCE_OUT;
 
             default:
-                panic (Error_Not_Related_Raw(verb, Datatype_Of(val)));
+                panic (Error_Not_Related_Raw(verb, Kind_Cell_Of(val)));
             }
         }
-        panic (Error_Not_Related_Raw(verb, Datatype_Of(val)));
+        panic (Error_Not_Related_Raw(verb, Kind_Cell_Of(val)));
     }
 
     heart = Heart_Of_Builtin_Fundamental(val);
@@ -495,7 +495,7 @@ IMPLEMENT_GENERIC(TO, Is_Decimal)
     INCLUDE_PARAMS_OF_TO;
 
     Element* val = Element_ARG(VALUE);
-    Heart to = Datatype_Builtin_Heart(ARG(TYPE));
+    Heart to = Kind_Cell_Builtin_Heart(ARG(TYPE));
 
     REBDEC d = VAL_DECIMAL(val);
 

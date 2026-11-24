@@ -1517,10 +1517,10 @@ RebolValue* API_rebEnrescue(
     Lift_Cell(v);
     assert(not Is_Light_Null(v));  // lift operations cannot produce NULL
 
-    if (Cell_Has_Lift_Heart_No_Sigil(v, TYPE_QUASIFORM, HEART_ERROR))  // lift
-        Tweak_Cell_Lift_Byte(v, TYPE_ERROR);  // plain error
+    if (Cell_Has_Lift_Heart_No_Sigil(v, KIND_QUASIFORM, HEART_ERROR))  // lift
+        Tweak_Cell_Lift_Byte(v, KIND_ERROR);  // plain error
     else
-        assert(Type_Of_Raw(v) > MAX_TYPE_NOQUOTE_NOQUASI);
+        assert(Kind_Of_Raw(v) > MAX_KIND_NOQUOTE_NOQUASI);
 
     return v;  // caller must rebRelease()
 }
@@ -1551,8 +1551,8 @@ RebolValue* API_rebRescue2(
 
     Lift_Cell(v);
 
-    if (Cell_Has_Lift_Heart_No_Sigil(v, TYPE_QUASIFORM, HEART_ERROR)) { // lift
-        Tweak_Cell_Lift_Byte(v, TYPE_ERROR);  // plain error
+    if (Cell_Has_Lift_Heart_No_Sigil(v, KIND_QUASIFORM, HEART_ERROR)) { // lift
+        Tweak_Cell_Lift_Byte(v, KIND_ERROR);  // plain error
         return v;  // caller must rebRelease();
     }
 
@@ -1911,12 +1911,12 @@ intptr_t API_rebUnbox(
     if (Is_Logic(out)) {
         i = Cell_Logic(out) ? 1 : 0;
     }
-    else switch (opt Type_Of(out)) {
-      case TYPE_INTEGER:
+    else switch (opt Kind_Of(out)) {
+      case KIND_INTEGER:
         i = VAL_INT64(out);
         break;
 
-      case TYPE_RUNE: {
+      case KIND_RUNE: {
         i = Get_Rune_Single_Codepoint(out) except (Error* e) {
             panic (e);
         }
@@ -2194,7 +2194,7 @@ void* API_rebUnboxHandleCData(
       Stable* out = Decay_If_Unstable(Level_Out(L))
     );
 
-    if (Type_Of(out) != TYPE_HANDLE)
+    if (Kind_Of(out) != KIND_HANDLE)
         panic ("rebUnboxHandleCData() called on non-HANDLE!");
 
     if (size_out)
@@ -2227,7 +2227,7 @@ RebolHandleCleaner* API_rebExtractHandleCleaner(
       Stable* out = Decay_If_Unstable(Level_Out(L))
     );
 
-    if (Type_Of(out) != TYPE_HANDLE)
+    if (Kind_Of(out) != KIND_HANDLE)
         panic ("rebUnboxHandleCleaner() called on non-HANDLE!");
 
     RebolHandleCleaner* cleaner = opt Cell_Handle_Cleaner(out);
@@ -2526,7 +2526,7 @@ size_t API_rebBytesInto(
 
     Size bsize = buf_size;  // see `Size`: we use signed sizes internally
 
-    if (not Any_Bytes_Type(Type_Of(out)))
+    if (not Any_Bytes_Kind(Kind_Of(out)))
         panic ("rebBytes() APIs need BLOB! or ANY-UTF8? datatypes");
 
     Size size;
@@ -2573,7 +2573,7 @@ unsigned char* API_rebBytesOpt(  // unsigned char, no Byte required by API
         return nullptr;  // opt on input makes void, means null out
     }
 
-    if (not Any_Bytes_Type(Type_Of(out)))
+    if (not Any_Bytes_Kind(Kind_Of(out)))
         panic ("rebBytes() APIs need BLOB! or ANY-UTF8? datatypes");
 
     Size size;
@@ -2633,7 +2633,7 @@ const unsigned char* API_rebLockBytes(
       Stable* out = Decay_If_Unstable(Level_Out(L))
     );
 
-    if (not Any_Bytes_Type(Type_Of(out)))
+    if (not Any_Bytes_Kind(Kind_Of(out)))
         panic ("rebLockBytes() only works with types with byte storage");
 
     // !!! lock code here [1]
@@ -2674,7 +2674,7 @@ unsigned char* API_rebLockMutableBytes(
       Stable* out = Decay_If_Unstable(Level_Out(L))
     );
 
-    if (not Any_Bytes_Type(Type_Of(out)))
+    if (not Any_Bytes_Kind(Kind_Of(out)))
         panic ("rebLockBytes() only works with types with byte storage");
 
     if (Is_Flex_Read_Only(Cell_Flex(out)))

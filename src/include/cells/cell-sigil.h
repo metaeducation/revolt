@@ -24,7 +24,7 @@
 // quoting, they can be applied only once...so there is no $$ or @$
 //
 // Sigils (or their absence) are stored via 2 bits in the HEARTSIGIL_BYTE().
-// This limits the number of fundamental types to 60 (as TYPE_0 is reserved
+// This limits the number of fundamental types to 60 (as KIND_0 is reserved
 // for representing an extension type, and 3 LIFT_BYTE() are reserved for
 // the Sigil pseudotypes).  This limitation is not of much concern in the
 // modern system, as extension types allow making as many as are required.
@@ -48,18 +48,18 @@
 // C++ enum class (in some builds) to a C enum.
 //
 
-#define Type_From_Sigil(sigil) \
-    Type_From_Byte_Or_0(i_cast(Byte, known(Sigil, (sigil))))
+#define Kind_From_Sigil(sigil) \
+    Kind_From_Byte_Or_0(i_cast(Byte, known(Sigil, (sigil))))
 
-#define Sigil_From_Type(type) \
-    i_cast(Sigil, Byte_From_Type(type))
+#define Sigil_From_Kind(type) \
+    i_cast(Sigil, Byte_From_Kind(type))
 
-STATIC_ASSERT(SIGIL_META == Sigil_From_Type(TYPE_METAFORM));
-STATIC_ASSERT(SIGIL_PIN == Sigil_From_Type(TYPE_PINNED));
-STATIC_ASSERT(SIGIL_TIE == Sigil_From_Type(TYPE_TIED));
+STATIC_ASSERT(SIGIL_META == Sigil_From_Kind(KIND_METAFORM));
+STATIC_ASSERT(SIGIL_PIN == Sigil_From_Kind(KIND_PINNED));
+STATIC_ASSERT(SIGIL_TIE == Sigil_From_Kind(KIND_TIED));
 
-INLINE bool Any_Sigiled_Type(Option(Type) t)
-  { return t == TYPE_METAFORM or t == TYPE_PINNED or t == TYPE_TIED; }
+INLINE bool Any_Sigiled_Kind(Option(Kind) k)
+  { return k == KIND_METAFORM or k == KIND_PINNED or k == KIND_TIED; }
 
 #define Unchecked_Unlifted_Cell_Has_Sigil(sigil,cell) \
     (((cell)->header.bits & \
@@ -83,21 +83,21 @@ INLINE bool Any_Sigiled_Type(Option(Type) t)
 
 #define Is_Pinned_Form_Of(heartname, v) \
     Cell_Has_Lift_Sigil_Heart(Known_Stable(v), \
-        TYPE_PINNED, SIGIL_PIN, HEART_##heartname)
+        KIND_PINNED, SIGIL_PIN, HEART_##heartname)
 
 #define Is_Meta_Form_Of(heartname, v) \
     Cell_Has_Lift_Sigil_Heart(Known_Stable(v), \
-        TYPE_METAFORM, SIGIL_META, HEART_##heartname)
+        KIND_METAFORM, SIGIL_META, HEART_##heartname)
 
 #define Is_Tied_Form_Of(heartname, v) \
     Cell_Has_Lift_Sigil_Heart(Known_Stable(v), \
-        TYPE_TIED, SIGIL_TIE, HEART_##heartname)
+        KIND_TIED, SIGIL_TIE, HEART_##heartname)
 
 INLINE Option(Sigil) Sigil_Of(const Element* v) {
-    assert(Type_Of_Raw(v) <= MAX_TYPE_NOQUOTE_NOQUASI);
-    if (Type_Of_Raw(v) <= MAX_TYPE_SIGIL) {
+    assert(Kind_Of_Raw(v) <= MAX_KIND_NOQUOTE_NOQUASI);
+    if (Kind_Of_Raw(v) <= MAX_KIND_SIGIL) {
         assert((HEARTSIGIL_BYTE(v) >> BYTE_SIGIL_SHIFT) == LIFT_BYTE(v));
-        return Sigil_From_Type(Type_Of_Raw(v));  // cheap to reuse type :-/
+        return Sigil_From_Kind(Kind_Of_Raw(v));  // cheap to reuse type :-/
     }
     assert(not (v->header.bits & CELL_MASK_SIGIL));
     return SIGIL_0;
@@ -106,19 +106,19 @@ INLINE Option(Sigil) Sigil_Of(const Element* v) {
 #define Sigil_From_Crumb(crumb) \
     i_cast(Sigil, known(Byte, (crumb)))
 
-INLINE Sigil Sigil_For_Sigiled_Type(TypeEnum type) {
-    assert(Any_Sigiled_Type(type));
-    return Sigil_From_Crumb(Byte_From_Type(type));
+INLINE Sigil Sigil_For_Sigiled_Type(KindEnum type) {
+    assert(Any_Sigiled_Kind(type));
+    return Sigil_From_Crumb(Byte_From_Kind(type));
 }
 
 INLINE Option(Sigil) Cell_Underlying_Sigil(const Cell* cell) {
-    possibly(Type_Of_Raw(cell) >= MIN_TYPE_ANTIFORM);  // SIGIL_0 if antiform
-    possibly(Type_Of_Raw(cell) >= MIN_TYPE_BEDROCK);  // !!! allow or not?
+    possibly(Kind_Of_Raw(cell) >= MIN_KIND_ANTIFORM);  // SIGIL_0 if antiform
+    possibly(Kind_Of_Raw(cell) >= MIN_KIND_BEDROCK);  // !!! allow or not?
     Sigil sigil = Sigil_From_Crumb(
         HEARTSIGIL_BYTE(cell) >> BYTE_SIGIL_SHIFT
     );
-    if (sigil and Type_Of_Raw(cell) <= MAX_TYPE_NOQUOTE_NOQUASI)  // raw [2]
-        assert(sigil == Sigil_From_Type(Type_Of_Raw(cell)));
+    if (sigil and Kind_Of_Raw(cell) <= MAX_KIND_NOQUOTE_NOQUASI)  // raw [2]
+        assert(sigil == Sigil_From_Kind(Kind_Of_Raw(cell)));
     return sigil;
 }
 
@@ -141,27 +141,27 @@ INLINE Option(Sigil) Cell_Underlying_Sigil(const Cell* cell) {
 //    writing e.e. `Force_Cell_Sigil(elem)`.
 //
 
-INLINE bool Any_Sigilable_Type(Option(Type) t) {  // build on sequencable [1]
+INLINE bool Any_Sigilable_Kind(Option(Kind) k) {  // build on sequencable [1]
     return (
-        Any_Sequence_Type(t) or Any_Sequencable_Type(t) or t == TYPE_DECIMAL
+        Any_Sequence_Kind(k) or Any_Sequencable_Kind(k) or k == KIND_DECIMAL
     );
 }
 
 #define Any_Sigilable(cell) \
-    Any_Sigilable_Type(Type_Of(cell))
+    Any_Sigilable_Kind(Kind_Of(cell))
 
 #define Any_Sigilable_Heart(heart) \
-    Any_Sigilable_Type(Type_From_Heart(heart))
+    Any_Sigilable_Kind(Type_From_Heart(heart))
 
 INLINE Element* Clear_Cell_Sigil(Element* v) {
-    assert(Type_Of_Raw(v) <= MAX_TYPE_NOQUOTE_NOQUASI);
+    assert(Kind_Of_Raw(v) <= MAX_KIND_NOQUOTE_NOQUASI);
 
-    if (Type_Of_Raw(v) <= MAX_TYPE_SIGIL) {
-        assert(v->header.bits & CELL_MASK_SIGIL or not Type_Of_Raw(v));
+    if (Kind_Of_Raw(v) <= MAX_KIND_SIGIL) {
+        assert(v->header.bits & CELL_MASK_SIGIL or not Kind_Of_Raw(v));
         HEARTSIGIL_BYTE(v) &= HEARTSIGIL_BYTEMASK_HEART;
         Tweak_Cell_Lift_Byte(
             v,
-            Type_From_Byte(HEARTSIGIL_BYTE(v))  // *after* sigil removed
+            Kind_From_Byte(HEARTSIGIL_BYTE(v))  // *after* sigil removed
         );
     }
 
@@ -171,15 +171,15 @@ INLINE Element* Clear_Cell_Sigil(Element* v) {
 INLINE Element* Add_Cell_Sigil(Element* v, Sigil sigil) {
     assert(not (v->header.bits & CELL_MASK_SIGIL));  // no quotes/quasi [2]
     assert(
-        Type_Of_Raw(v) == TYPE_0_constexpr
+        Kind_Of_Raw(v) == KIND_0_constexpr
         or (
-            Type_Of_Raw(v) >= MIN_TYPE_HEART
-            and Type_Of_Raw(v) <= MAX_TYPE_NOQUOTE_NOQUASI
+            Kind_Of_Raw(v) >= MIN_KIND_HEART
+            and Kind_Of_Raw(v) <= MAX_KIND_NOQUOTE_NOQUASI
         )
     );
     assert(Any_Sigilable(v));
     v->header.bits |= FLAG_SIGIL(sigil);
-    Tweak_Cell_Lift_Byte(v, Type_From_Sigil(sigil));
+    Tweak_Cell_Lift_Byte(v, Kind_From_Sigil(sigil));
     return v;
 }
 
@@ -215,7 +215,7 @@ INLINE void Tweak_Cell_Type_Matching_Heart(Cell* v, Heart heart) {
 
 INLINE void Tweak_Cell_Quoted_Type(Cell* v, Heart heart) {
     Tweak_Cell_Heart(v, heart);
-    Tweak_Cell_Lift_Byte(v, TYPE_QUOTED_1_TIME_NONQUASI);
+    Tweak_Cell_Lift_Byte(v, KIND_QUOTED_1_TIME_NONQUASI);
 }
 
 INLINE void Tweak_Cell_Type_Matching_Heartsigil(
@@ -225,5 +225,5 @@ INLINE void Tweak_Cell_Type_Matching_Heartsigil(
 ){
     assert(sigil);
     Tweak_Cell_Heart_And_Sigil(cell, heart, sigil);
-    Tweak_Cell_Lift_Byte(cell, Type_From_Sigil(sigil));
+    Tweak_Cell_Lift_Byte(cell, Kind_From_Sigil(sigil));
 }

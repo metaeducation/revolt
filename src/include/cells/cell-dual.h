@@ -31,13 +31,13 @@
 
 
 #define Is_Bedrock(cell) \
-    (Type_Of_Raw(Possibly_Bedrock(cell)) >= MIN_TYPE_BEDROCK)
+    (Kind_Of_Raw(Possibly_Bedrock(cell)) >= MIN_KIND_BEDROCK)
 
 #define Not_Bedrock(cell) \
     (not Is_Bedrock(cell))
 
 #define Is_Dualized_Bedrock(dual) \
-    (Type_Of_Raw(Known_Dual(dual)) <= MAX_TYPE_NOQUOTE_NOQUASI)
+    (Kind_Of_Raw(Known_Dual(dual)) <= MAX_KIND_NOQUOTE_NOQUASI)
 
 
 //=//// UNDECAYED ~(...)~ BEDROCK PACK!s //////////////////////////////////-//
@@ -89,7 +89,7 @@ INLINE const Dual* Opt_Extract_Dual_If_Undecayed_Bedrock(const Value* v) {
     if (item == tail or item + 1 != tail)
         return nullptr;
 
-    if (Type_Of_Raw(item) > MAX_TYPE_NOQUOTE_NOQUASI)
+    if (Kind_Of_Raw(item) > MAX_KIND_NOQUOTE_NOQUASI)
         return nullptr;
 
     return item;
@@ -123,14 +123,14 @@ INLINE bool Is_Bedrock_Dual_A_Drain(const Dual* dual) {
     Is_Cell_Space_With_Lift_Sigil((cell), (lift), SIGIL_0)
 
 #define Is_Cell_A_Bedrock_Drain(cell) \
-    (Type_Of_Core(Possibly_Bedrock(cell)) == TYPE_BEDROCK_DRAIN)
+    (Kind_Of_Core(Possibly_Bedrock(cell)) == KIND_BEDROCK_DRAIN)
 
 #define Is_Dual_Drain(dual) \
-    Is_Drain_Core(Known_Dual(dual), TYPE_RUNE)
+    Is_Drain_Core(Known_Dual(dual), KIND_RUNE)
 
 INLINE Slot* Init_Bedrock_Drain(Init(Slot) out) {
     Init_Space(out);
-    Tweak_Cell_Lift_Byte(out, TYPE_BEDROCK_DRAIN);
+    Tweak_Cell_Lift_Byte(out, KIND_BEDROCK_DRAIN);
     return out;
 }
 
@@ -154,7 +154,7 @@ INLINE bool Is_Undecayed_Drain(const Value* v) {  // ~(_)~ PACK!
 
 INLINE bool Is_Failure_Core(
     const Value* v,
-    Type lift
+    Kind lift
 ){
     if (not Cell_Has_Lift_Sigil_Heart(v, lift, SIGIL_0, HEART_GROUP))
         return false;
@@ -167,10 +167,10 @@ INLINE bool Is_Failure_Core(
 }
 
 #define Is_Failure(v) \
-    Is_Failure_Core(Known_Value(v), TYPE_PACK)
+    Is_Failure_Core(Known_Value(v), KIND_PACK)
 
 #define Is_Lifted_Failure(v) \
-    Is_Failure_Core(Known_Dual(v), TYPE_QUASIFORM)
+    Is_Failure_Core(Known_Dual(v), KIND_QUASIFORM)
 
 
 //=//// "HOT-POTATO" : WORD! ///////////////////////////////////////-//
@@ -219,7 +219,7 @@ INLINE bool Is_Failure_Core(
 INLINE bool Is_Hot_Potato_With_Id_Core(
     const Value* v,
     Option(SymId) id,
-    Type lift
+    Kind lift
 ){
     if (not Cell_Has_Lift_Sigil_Heart(v, lift, SIGIL_0, HEART_GROUP))
         return false;
@@ -235,11 +235,11 @@ INLINE bool Is_Hot_Potato_With_Id_Core(
 
 #define Is_Hot_Potato_With_Id(v, id) \
     Is_Hot_Potato_With_Id_Core( \
-        known(Value*, (v)), (id), TYPE_PACK)
+        known(Value*, (v)), (id), KIND_PACK)
 
 #define Is_Lifted_Hot_Potato_With_Id(v, id) \
     Is_Hot_Potato_With_Id_Core( \
-        known(Value*, (v)), (id), TYPE_QUASIFORM)
+        known(Value*, (v)), (id), KIND_QUASIFORM)
 
 #define Is_Hot_Potato(v) \
     Is_Hot_Potato_With_Id((v), none)
@@ -279,10 +279,10 @@ INLINE bool Is_Bedrock_Dual_A_Hole(const Dual* dual) {
     Cell_Has_Lift_Sigil_Heart((cell), (lift), SIGIL_0, HEART_PARAMETER)
 
 #define Is_Cell_A_Bedrock_Hole(cell) \
-    (Type_Of_Raw(Possibly_Bedrock(cell)) == TYPE_BEDROCK_HOLE)
+    (Kind_Of_Raw(Possibly_Bedrock(cell)) == KIND_BEDROCK_HOLE)
 
 #define Is_Dual_Hole(dual) \
-    Is_Hole_Core(Known_Dual(dual), TYPE_PARAMETER)
+    Is_Hole_Core(Known_Dual(dual), KIND_PARAMETER)
 
 INLINE bool Is_Undecayed_Hole(const Value* v) {  // ~(parameter!)~ PACK!
     const Dual* dual = Opt_Extract_Dual_If_Undecayed_Bedrock(v);
@@ -321,7 +321,7 @@ INLINE bool Is_Bedrock_Dual_An_Alias(const Dual* dual) {
     );
 }
 
-INLINE bool Is_Alias_Core(const Cell* cell, Option(Type) lift) {
+INLINE bool Is_Alias_Core(const Cell* cell, Option(Kind) lift) {
     return Cell_Has_Lift_Sigil_Heart(
         cell,
         lift,
@@ -336,10 +336,10 @@ INLINE bool Is_Alias_Core(const Cell* cell, Option(Type) lift) {
 }
 
 #define Is_Cell_A_Bedrock_Alias(cell) \
-    (Type_Of_Raw(Possibly_Bedrock(cell)) == TYPE_BEDROCK_ALIAS)
+    (Kind_Of_Raw(Possibly_Bedrock(cell)) == KIND_BEDROCK_ALIAS)
 
 #define Is_Dual_Alias(dual) \
-    Is_Alias_Core(Known_Dual(dual), TYPE_METAFORM)  // word or tuple
+    Is_Alias_Core(Known_Dual(dual), KIND_METAFORM)  // word or tuple
 
 INLINE bool Is_Undecayed_Alias(const Value* v) {  // ~(^meta)~ PACK!
     const Dual* dual = Opt_Extract_Dual_If_Undecayed_Bedrock(v);
@@ -362,10 +362,10 @@ INLINE bool Is_Bedrock_Dual_An_Accessor(const Dual* dual) {
     Cell_Has_Lift_Sigil_Heart((cell), (lift), SIGIL_0, HEART_FRAME)
 
 #define Is_Cell_A_Bedrock_Accessor(cell) \
-    (Type_Of_Raw(Possibly_Bedrock(cell)) == TYPE_BEDROCK_ACCESSOR)
+    (Kind_Of_Raw(Possibly_Bedrock(cell)) == KIND_BEDROCK_ACCESSOR)
 
 #define Is_Dual_Accessor(dual) \
-    Is_Accessor_Core(Known_Dual(dual), TYPE_FRAME)
+    Is_Accessor_Core(Known_Dual(dual), KIND_FRAME)
 
 #define Is_Dual_Word_Named_Signal(dual)  Is_Word(Known_Dual(dual))
 
@@ -453,18 +453,18 @@ INLINE bool Is_Lifted_Non_Meta_Assignable_Unstable_Antiform(const Stable* v)
 
 
 INLINE void Coerce_To_Bedrock(Slot* slot) {
-    switch (Type_Of_Raw(slot)) {
-      case TYPE_RUNE:
+    switch (Kind_Of_Raw(slot)) {
+      case KIND_RUNE:
         if (not Is_Space(As_Element(slot)))
             goto not_valid_bedrock;
-        Tweak_Cell_Lift_Byte(slot, TYPE_BEDROCK_DRAIN);
+        Tweak_Cell_Lift_Byte(slot, KIND_BEDROCK_DRAIN);
         break;
 
-      case TYPE_PARAMETER:
-        Tweak_Cell_Lift_Byte(slot, TYPE_BEDROCK_HOLE);
+      case KIND_PARAMETER:
+        Tweak_Cell_Lift_Byte(slot, KIND_BEDROCK_HOLE);
         break;
 
-      case TYPE_METAFORM:
+      case KIND_METAFORM:
         if (
             HEARTSIGIL_BYTE(slot) !=
                 Byte_From_Heart_And_Sigil(HEART_WORD, SIGIL_META)
@@ -475,11 +475,11 @@ INLINE void Coerce_To_Bedrock(Slot* slot) {
         ){
             goto not_valid_bedrock;
         }
-        Tweak_Cell_Lift_Byte(slot, TYPE_BEDROCK_ALIAS);
+        Tweak_Cell_Lift_Byte(slot, KIND_BEDROCK_ALIAS);
         break;
 
-      case TYPE_FRAME:
-        Tweak_Cell_Lift_Byte(slot, TYPE_BEDROCK_ACCESSOR);
+      case KIND_FRAME:
+        Tweak_Cell_Lift_Byte(slot, KIND_BEDROCK_ACCESSOR);
         break;
 
       default:

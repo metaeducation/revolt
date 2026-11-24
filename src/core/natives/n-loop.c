@@ -390,7 +390,7 @@ static Bounce Loop_Series_Common(
         );
 
         if (
-            not Have_Same_Type(var, start)
+            not Have_Same_Kind(var, start)
             or Cell_Flex(var) != Cell_Flex(start)
         ){
             panic ("Can only change series index, not series to iterate");
@@ -482,7 +482,7 @@ static Bounce Loop_Integer_Common(
         );
 
         if (not Is_Integer(var))
-            panic (Error_Invalid_Type_Raw(Datatype_Of(var)));
+            panic (Error_Invalid_Type_Raw(Kind_Cell_Of(var)));
 
         if (Add_I64_Overflows(state, *state, bump))
             panic (Error_Overflow_Raw());
@@ -579,7 +579,7 @@ static Bounce Loop_Number_Common(
         );
 
         if (not Is_Decimal(var))
-            panic (Error_Invalid_Type_Raw(Datatype_Of(var)));
+            panic (Error_Invalid_Type_Raw(Kind_Cell_Of(var)));
 
         *state += b;
     }
@@ -1023,7 +1023,7 @@ Element* Init_Loop_Each_May_Alias_Data(
 
     if (Is_Lifted_Action(data)) {
         Copy_Cell(data_arg, data);
-        Tweak_Cell_Lift_Byte(data_arg, TYPE_ACTION);
+        Tweak_Cell_Lift_Byte(data_arg, KIND_ACTION);
 
         les->took_hold = false;
         les->more_data = true;  // !!! Needs to do first call
@@ -2012,7 +2012,7 @@ DECLARE_NATIVE(REMOVE_EACH)
     if (breaking)
         return NULL_OUT_VETOING;
 
-    assert(Have_Same_Type(As_Stable(OUT), data));
+    assert(Have_Same_Kind(As_Stable(OUT), data));
 
 }} return_pack: { //////////////////////////////////////////////////////////=//
 
@@ -2485,7 +2485,7 @@ DECLARE_NATIVE(FOR)
     );
 
     if (not Is_Integer(spare))
-        panic (Error_Invalid_Type_Raw(Datatype_Of(spare)));
+        panic (Error_Invalid_Type_Raw(Kind_Cell_Of(spare)));
 
     if (VAL_INT64(spare) == VAL_INT64(value))
         return OUT_BRANCHED;

@@ -196,7 +196,7 @@ DECLARE_NATIVE(REDUCE)
     require (
       Level* sub = Make_Level_At(  // reused for each step
         &Stepper_Executor,
-        v,  // TYPE_BLOCK or TYPE_GROUP
+        v,  // KIND_BLOCK or KIND_GROUP
         LEVEL_MASK_NONE
     ));
     Push_Level(sub);
@@ -404,7 +404,7 @@ DECLARE_NATIVE(PACK)
 
     assert(Is_Possibly_Unstable_Value_Block(OUT));
     Tweak_Cell_Type_Matching_Heart(As_Element(OUT), HEART_GROUP);
-    Tweak_Cell_Lift_Byte(OUT, TYPE_PACK);
+    Tweak_Cell_Lift_Byte(OUT, KIND_PACK);
     return BOUNCE_OUT;
 }
 

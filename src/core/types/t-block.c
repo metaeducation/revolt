@@ -132,7 +132,7 @@ IMPLEMENT_GENERIC(MAKE, Any_List)
 {
     INCLUDE_PARAMS_OF_MAKE;
 
-    Heart heart = Datatype_Builtin_Heart(ARG(TYPE));
+    Heart heart = Kind_Cell_Builtin_Heart(ARG(TYPE));
     assert(Any_List_Heart(heart));
 
     Element* arg = ARG(DEF);
@@ -354,8 +354,8 @@ REBINT Find_In_Array(
                 if (flags & AM_FIND_CASE) { // Must be same type and spelling
                     if (
                         Word_Symbol(item) == pattern_symbol
-                        and ii_cast(TypeEnum, Type_Of(item))
-                            == ii_cast(TypeEnum, Type_Of(stable_pattern))
+                        and ii_cast(KindEnum, Kind_Of(item))
+                            == ii_cast(KindEnum, Kind_Of(stable_pattern))
                     ){
                         return index;
                     }
@@ -805,7 +805,7 @@ IMPLEMENT_GENERIC(TO, Any_List)
     INCLUDE_PARAMS_OF_TO;
 
     Element* list = Element_ARG(VALUE);
-    Heart to = Datatype_Builtin_Heart(ARG(TYPE));
+    Heart to = Kind_Cell_Builtin_Heart(ARG(TYPE));
 
     if (Any_List_Heart(to)) {
         Length len;
@@ -958,7 +958,7 @@ IMPLEMENT_GENERIC(AS, Any_List)
     INCLUDE_PARAMS_OF_AS;
 
     Element* list = Element_ARG(VALUE);
-    Heart as = Datatype_Builtin_Heart(ARG(TYPE));
+    Heart as = Kind_Cell_Builtin_Heart(ARG(TYPE));
 
     require (
       Alias_Any_List_As(OUT, list, as)
@@ -1585,7 +1585,7 @@ DECLARE_NATIVE(ENVELOP)
     Element* copy;
 
     if (Is_Kind(example)) {
-        if (not Any_List_Type(Datatype_Type(example)))
+        if (not Any_List_Kind(Kind_Cell_Kind(example)))
             panic ("If ENVELOP example is datatype, must be a list type");
 
         copy = As_Element(rebValue(CANON(MAKE), ARG(EXAMPLE), rebI(1)));

@@ -411,7 +411,7 @@ static Element* Init_Normalized_Date(
     }
 
     if (year < 0 or year > MAX_YEAR)
-        panic (Error_Type_Limit_Raw(Datatype_From_Type(TYPE_DATE)));
+        panic (Error_Type_Limit_Raw(Kind_Cell_From_Kind(KIND_DATE)));
 
     Reset_Cell_Header(out, CELL_MASK_DATE);
     CELL_DATE_YMDZ(out).year = year;
@@ -566,7 +566,7 @@ IMPLEMENT_GENERIC(MAKE, Is_Date)
 {
     INCLUDE_PARAMS_OF_MAKE;
 
-    assert(Datatype_Builtin_Heart(ARG(TYPE)) == HEART_DATE);
+    assert(Kind_Cell_Builtin_Heart(ARG(TYPE)) == HEART_DATE);
 
     Element* arg = ARG(DEF);
 
@@ -1203,7 +1203,7 @@ IMPLEMENT_GENERIC(DIFFERENCE, Is_Date)
 
     if (not Is_Date(val2))
         panic (
-            Error_Unexpected_Type(TYPE_DATE, Datatype_Of(val2))
+            Error_Unexpected_Type(KIND_DATE, Kind_Cell_Of(val2))
         );
 
     Time_Between_Dates(OUT, val1, val2);

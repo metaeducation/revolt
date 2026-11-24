@@ -71,7 +71,7 @@ INLINE void Tweak_Misc_Sea_Adjunct(
 }
 
 
-INLINE TypeEnum Type_From_Symbol_Id(SymId id);
+INLINE KindEnum Kind_From_Symbol_Id(SymId id);
 
 // 1. !!! We need to consider the strictness here, with case sensitive binding
 //    we can't be sure it's a match.  :-/  For this moment hope lib doesn't
@@ -97,12 +97,12 @@ INLINE Option(Patch*) Sea_Patch(
             i_cast(SymId16, opt id) >= MIN_SYM_BUILTIN_TYPES
             and i_cast(SymId16, opt id) <= MAX_SYM_BUILTIN_TYPES
          )){
-            Byte type_byte = Byte_From_Type(Type_From_Symbol_Id(unwrap id));
+            Byte type_byte = Byte_From_Kind(Kind_From_Symbol_Id(unwrap id));
             assert(
-                INFO_PATCH_SEA(&g_datatype_patches[type_byte])
+                INFO_PATCH_SEA(&g_kind_cell_patches[type_byte])
                 == g_datatypes_context
             );
-            return &g_datatype_patches[type_byte];
+            return &g_kind_cell_patches[type_byte];
         }
     }
 

@@ -96,7 +96,7 @@
 INLINE Stable* Init_Logic_Untracked(Init(Stable) out, bool logic) {
     return Init_Word_Untracked(
         out,
-        FLAG_TYPE(logic ? TYPE_LOGIC_OKAY : TYPE_LOGIC_NULL),
+        FLAG_TYPE(logic ? KIND_LOGIC_OKAY : KIND_LOGIC_NULL),
         logic ? CANON(OKAY) : CANON(NULL)
     );
 }
@@ -124,9 +124,9 @@ INLINE Stable* Init_Logic_Untracked(Init(Stable) out, bool logic) {
 //
 
 INLINE bool Cell_Logic_Core(const Stable* v) {
-    if (Type_Of(v) == TYPE_LOGIC_OKAY)
+    if (Kind_Of(v) == KIND_LOGIC_OKAY)
         return true;
-    assert(Type_Of(v) == TYPE_LOGIC_NULL);
+    assert(Kind_Of(v) == KIND_LOGIC_NULL);
     return false;
 }
 
@@ -149,15 +149,15 @@ INLINE bool Cell_Logic_Core(const Stable* v) {
 //
 
 #define Is_Light_Null(v) /* test allowed on potentially unstable values */ \
-    (Type_Of_Possibly_Unstable(v) == TYPE_LOGIC_NULL)
+    (Kind_Of_Possibly_Unstable(v) == KIND_LOGIC_NULL)
 
 #define Is_Null(v) /* test for stable values, don't confuse w/nullptr [1] */ \
-    (Type_Of(v) == TYPE_LOGIC_NULL)
+    (Kind_Of(v) == KIND_LOGIC_NULL)
 
 
 INLINE bool Is_Lifted_Null(const Value* v) {
     return (
-        Cell_Has_Lift_Heart_No_Sigil(v, TYPE_QUASIFORM, HEART_WORD)
+        Cell_Has_Lift_Heart_No_Sigil(v, KIND_QUASIFORM, HEART_WORD)
         and Word_Id(v) == SYM_NULL
     );
 }
@@ -207,10 +207,10 @@ INLINE bool Is_Lifted_Null(const Value* v) {
 //
 
 #define Is_Possibly_Unstable_Value_Okay(v) \
-    (Type_Of_Possibly_Unstable(v) == TYPE_LOGIC_OKAY)
+    (Kind_Of_Possibly_Unstable(v) == KIND_LOGIC_OKAY)
 
 #define Is_Okay(v) \
-    (Type_Of(v) == TYPE_LOGIC_OKAY)
+    (Kind_Of(v) == KIND_LOGIC_OKAY)
 
 
 //=//// CONDITIONAL "TRUTHINESS" and "FALSEYNESS" /////////////////////////=//

@@ -61,7 +61,7 @@ DECLARE_NATIVE(TYPECHECKER_ARCHETYPE)
 
     Stable* v = ARG(VALUE);
 
-    Option(Type) type = Type_Of(v);
+    Option(Kind) kind = Kind_Of(v);
 
     if (LEVEL->executor != &Intrinsic_Executor) {
         bool check_datatype = ARG(TYPE);
@@ -78,7 +78,7 @@ DECLARE_NATIVE(TYPECHECKER_ARCHETYPE)
                 return_fail (Error_Bad_Refines_Raw());
             }
 
-            type = Datatype_Type(v);
+            kind = Kind_Cell_Kind(v);
         }
         else {
             if (ARG(QUOTED)) {
@@ -87,39 +87,39 @@ DECLARE_NATIVE(TYPECHECKER_ARCHETYPE)
                 Noquotify_Cell(cast(Element*, v));
             }
 
-            type = Type_Of(v);
+            kind = Kind_Of(v);
 
             if (ARG(QUASIFORM)) {
-                if (type != TYPE_QUASIFORM)
+                if (kind != KIND_QUASIFORM)
                     return LOGIC_OUT(false);
 
                 Unquasify(cast(Element*, v));
-                type = Type_Of(v);
+                kind = Kind_Of(v);
             }
 
             if (ARG(TIED)) {
                 if (ARG(PINNED) or ARG(METAFORM))
                     return_fail (Error_Bad_Refines_Raw());
 
-                if (type != TYPE_TIED)
+                if (kind != KIND_TIED)
                     return LOGIC_OUT(false);
 
-                type = Type_From_Heart(Heart_Of(v));
+                kind = Type_From_Heart(Heart_Of(v));
             }
             else if (ARG(PINNED)) {
                 if (ARG(METAFORM))
                     return_fail (Error_Bad_Refines_Raw());
 
-                if (type != TYPE_PINNED)
+                if (kind != KIND_PINNED)
                     return LOGIC_OUT(false);
 
-                type = Type_From_Heart(Heart_Of(v));
+                kind = Type_From_Heart(Heart_Of(v));
             }
             else if (ARG(METAFORM)) {
-                if (type != TYPE_METAFORM)
+                if (kind != KIND_METAFORM)
                     return LOGIC_OUT(false);
 
-                type = Type_From_Heart(Heart_Of(v));
+                kind = Type_From_Heart(Heart_Of(v));
             }
         }
     }
@@ -128,10 +128,10 @@ DECLARE_NATIVE(TYPECHECKER_ARCHETYPE)
         Details_At(details, IDX_TYPECHECKER_TYPESET_BYTE)
     );
 
-    if (not type)  // not a built-in type, no typechecks apply
+    if (not kind)  // not a built-in type, no typechecks apply
         return LOGIC_OUT(false);
 
-    return LOGIC_OUT(Builtin_Typeset_Check(typeset_byte, unwrap type));
+    return LOGIC_OUT(Builtin_Typeset_Check(typeset_byte, unwrap kind));
 }
 
 
@@ -161,22 +161,22 @@ DECLARE_NATIVE(UNSTABLE_TYPECHECKER_ARCHETYPE)
         Details_At(details, IDX_TYPECHECKER_TYPESET_BYTE)
     );
 
-    if (typeset_byte == Byte_From_Type(TYPE_PACK))
+    if (typeset_byte == Byte_From_Kind(KIND_PACK))
         return LOGIC_OUT(Is_Pack(v));
 
     Ensure_No_Failures_Including_In_Packs(v) except (Error* e) {
         panic (e);  // better than returning LOGIC_OUT?  (think of ACTION?)
     }
 
-    if (typeset_byte == Byte_From_Type(TYPE_VOID)) {
+    if (typeset_byte == Byte_From_Kind(KIND_VOID)) {
         if (Is_Heavy_Void(v))
             panic ("HEAVY VOID passed to VOID?; use ANY-VOID? to test both");
         return LOGIC_OUT(Is_Void(v));
     }
 
-    Option(Type) type = Type_Of_Possibly_Unstable(v);
+    Option(Kind) kind = Kind_Of_Possibly_Unstable(v);
 
-    return LOGIC_OUT(Builtin_Typeset_Check(typeset_byte, unwrap type));
+    return LOGIC_OUT(Builtin_Typeset_Check(typeset_byte, unwrap kind));
 }
 
 
@@ -210,15 +210,15 @@ Details* Make_Typechecker(TypesetByte typeset_byte)  // parameter cache [1]
         if (not (typeset & TYPESET_FLAG_0_RANGE))  // bits
             break;  // do stable check
 
-        TypeEnum start = Type_From_Byte_Or_0(THIRD_BYTE(&typeset));
-        TypeEnum end = Type_From_Byte_Or_0(FOURTH_BYTE(&typeset));
+        KindEnum start = Kind_From_Byte_Or_0(THIRD_BYTE(&typeset));
+        KindEnum end = Kind_From_Byte_Or_0(FOURTH_BYTE(&typeset));
         if (start != end)
             break;  // nontrivial range
 
-        if (start <= MAX_TYPE_STABLE)  // don't need unstable checks
+        if (start <= MAX_KIND_STABLE)  // don't need unstable checks
             break;
 
-        assert(typeset_byte == Byte_From_Type(start));
+        assert(typeset_byte == Byte_From_Kind(start));
         continue;
     }
     then {
@@ -358,8 +358,8 @@ bool Predicate_Check_Spare_Uses_Scratch(
         TypesetByte typeset_byte = VAL_UINT8(
             Details_At(details, IDX_TYPECHECKER_TYPESET_BYTE)
         );
-        Option(Type) type = Type_Of_Possibly_Unstable(SPARE);
-        if (Builtin_Typeset_Check(typeset_byte, unwrap type))
+        Option(Kind) kind = Kind_Of_Possibly_Unstable(SPARE);
+        if (Builtin_Typeset_Check(typeset_byte, unwrap kind))
             goto test_succeeded;
         goto test_failed;
     }
@@ -665,7 +665,7 @@ static bool Typecheck_Unoptimized_Use_Toplevel(
     Copy_Cell(SPARE, v);
     Element* scratch = Copied_Cell(SCRATCH, at);
 
-    if (Type_Of_Raw(scratch) > MAX_TYPE_NOQUOTE_NOQUASI) {
+    if (Kind_Of_Raw(scratch) > MAX_KIND_NOQUOTE_NOQUASI) {
         if (not Have_Matching_Lift_Levels(scratch, As_Stable(SPARE)))
             goto test_failed;  // should be willing to accept subset quotes
 
@@ -693,7 +693,7 @@ static bool Typecheck_Unoptimized_Use_Toplevel(
         goto handle_after_any_quoting_adjustments;
     }
 
-    if (Type_Of_Raw(SPARE) > MAX_TYPE_NOQUOTE_NOQUASI or v_sigil)
+    if (Kind_Of_Raw(SPARE) > MAX_KIND_NOQUOTE_NOQUASI or v_sigil)
         goto test_failed;  // 'foo: or @foo: won't match word!:
 
   check_destructured_sequence: {
@@ -767,14 +767,14 @@ static bool Typecheck_Unoptimized_Use_Toplevel(
         Stable* stable_test = Decay_If_Unstable(test)
     );
 
-    switch (opt Type_Of_Unchecked(stable_test)) {
-      case TYPE_PARAMETER:  // !! Problem: spare use
+    switch (opt Kind_Of_Unchecked(stable_test)) {
+      case KIND_PARAMETER:  // !! Problem: spare use
         if (Typecheck_Use_Toplevel(L, SPARE, stable_test, SPECIFIED))
             goto test_succeeded;
         goto test_failed;
 
-      case TYPE_KIND: {
-        if (Possibly_Unstable_Value_Has_Datatype(SPARE, stable_test))
+      case KIND_KIND: {
+        if (Possibly_Unstable_Value_Matches_Kind_Cell(SPARE, stable_test))
             goto test_succeeded;
         goto test_failed; }
 
@@ -849,7 +849,7 @@ bool Typecheck_Use_Toplevel(
     const Cell* tests,
     Context* tests_binding
 ){
-    possibly(Type_Of_Raw(tests) == TYPE_BEDROCK_HOLE);  // unspecialized slot
+    possibly(Kind_Of_Raw(tests) == KIND_BEDROCK_HOLE);  // unspecialized slot
 
     USE_LEVEL_SHORTHANDS (L);
 
@@ -914,13 +914,13 @@ bool Typecheck_Use_Toplevel(
     const TypesetByte* optimized_tail
         = optimized + sizeof(spec->misc.at_least_4);
 
-    Option(Type) type = Type_Of_Possibly_Unstable(v);
+    Option(Kind) kind = Kind_Of_Possibly_Unstable(v);
     for (; optimized != optimized_tail; ++optimized) {
         if (*optimized == 0)
             break;  // premature end of list
 
-        if (Builtin_Typeset_Check(*optimized, type))
-            return true;  // ELEMENT?/FUNDAMENTAL? test TYPE_0 types
+        if (Builtin_Typeset_Check(*optimized, kind))
+            return true;  // ELEMENT?/FUNDAMENTAL? test KIND_0 types
     }
 
 } no_parameter_optimizations_applied: {
@@ -937,31 +937,31 @@ bool Typecheck_Use_Toplevel(
 
 }} handle_non_parameter: {
 
-    Type type = opt Type_Of(As_Stable(tests));
+    Kind kind = opt Kind_Of(As_Stable(tests));
 
-    if (type == TYPE_WORD or type == TYPE_QUASIFORM or Is_Quoted_Type(type)) {
+    if (kind == KIND_WORD or kind == KIND_QUASIFORM or Is_Quoted_Kind(kind)) {
         at = cast(Element*, tests);
         tail = cast(Element*, tests) + 1;
         derived = tests_binding;
         match_all = true;
     }
-    else switch (type) {
-      case TYPE_KIND: {
-        Option(Type) t_test = Datatype_Type(As_Stable(tests));
-        Option(Type) t = Type_Of_Possibly_Unstable(v);
-        if (t_test)
-            return t == ii_cast(TypeEnum, t_test);  // builtin type, must match
-        if (t)
+    else switch (kind) {
+      case KIND_KIND: {
+        Option(Kind) k_test = Kind_Cell_Kind(As_Stable(tests));
+        Option(Kind) k = Kind_Of_Possibly_Unstable(v);
+        if (k_test)
+            return k == ii_cast(KindEnum, k_test);  // builtin type, must match
+        if (k)
             return false;  // non-builtin type can't match builtin type
-        return Datatype_Extra_Heart(As_Stable(tests)) == Cell_Extra_Heart(v); }
+        return Kind_Cell_Extra_Heart(As_Stable(tests)) == Cell_Extra_Heart(v); }
 
-      case TYPE_BLOCK:
+      case KIND_BLOCK:
         at = List_At(&tail, tests);
         derived = Derive_Binding(tests_binding, As_Element(tests));
         match_all = false;
         break;
 
-      case TYPE_SPLICE: {  // literal match of splice values
+      case KIND_SPLICE: {  // literal match of splice values
         if (Is_Antiform(v))
             return false;  // can't match list elements against antiforms
 
@@ -976,14 +976,14 @@ bool Typecheck_Use_Toplevel(
         }
         return false; }
 
-      case TYPE_GROUP:
+      case KIND_GROUP:
         at = List_At(&tail, tests);
         derived = Derive_Binding(tests_binding, As_Element(tests));
         match_all = true;
         break;
 
-      case TYPE_FRAME:
-      case TYPE_ACTION:
+      case KIND_FRAME:
+      case KIND_ACTION:
         Copy_Cell(SPARE, v);
         return Predicate_Check_Spare_Uses_Scratch(
             L,
@@ -1018,7 +1018,7 @@ Result(bool) Typecheck_Coerce_Use_Toplevel(
     const Cell* param,
     Value* v  // not `const Value*` -- coercion needs mutability
 ){
-    possibly(Type_Of_Raw(param) == TYPE_BEDROCK_HOLE);  // unspecialized slot
+    possibly(Kind_Of_Raw(param) == KIND_BEDROCK_HOLE);  // unspecialized slot
 
     USE_LEVEL_SHORTHANDS (L);
 
@@ -1140,13 +1140,13 @@ Result(Value*) Init_Typechecker(
     possibly(raw_cast(Value*, out) == datatype_or_block);
 
     if (Is_Kind(datatype_or_block)) {
-        Option(Type) t = Datatype_Type(datatype_or_block);
-        if (not t)
+        Option(Kind) k = Kind_Cell_Kind(datatype_or_block);
+        if (not k)
             panic ("TYPECHECKER does not support extension types yet");
 
-        Byte type_byte = Byte_From_Type(t);
-        SymId16 id16 = i_cast(SymId16, type_byte) + MIN_SYM_TYPESETS - 1;
-        assert(id16 == type_byte);  // MIN_SYM_TYPESETS should be 1
+        Byte kind_byte = Byte_From_Kind(k);
+        SymId16 id16 = i_cast(SymId16, kind_byte) + MIN_SYM_TYPESETS - 1;
+        assert(id16 == kind_byte);  // MIN_SYM_TYPESETS should be 1
 
         Copy_Cell(out, Lib_Value(i_cast(SymId, id16)));
         assert(Ensure_Frame_Details(out));  // need TypesetByte

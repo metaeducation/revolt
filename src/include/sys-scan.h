@@ -69,9 +69,9 @@ typedef enum {
     MAX_TOKEN = TOKEN_END
 } Token;
 
-STATIC_ASSERT(TOKEN_CARET == cast(int, Byte_From_Type(TYPE_METAFORM)));
-STATIC_ASSERT(TOKEN_AT == cast(int, Byte_From_Type(TYPE_PINNED)));
-STATIC_ASSERT(TOKEN_DOLLAR == cast(int, Byte_From_Type(TYPE_TIED)));
+STATIC_ASSERT(TOKEN_CARET == cast(int, Byte_From_Kind(KIND_METAFORM)));
+STATIC_ASSERT(TOKEN_AT == cast(int, Byte_From_Kind(KIND_PINNED)));
+STATIC_ASSERT(TOKEN_DOLLAR == cast(int, Byte_From_Kind(KIND_TIED)));
 
 
 

@@ -404,7 +404,7 @@ IMPLEMENT_GENERIC(MAKE, Is_Map)
 {
     INCLUDE_PARAMS_OF_MAKE;
 
-    assert(Datatype_Type(ARG(TYPE)) == TYPE_MAP);
+    assert(Kind_Cell_Kind(ARG(TYPE)) == KIND_MAP);
 
     Element* arg = ARG(DEF);
 
@@ -821,7 +821,7 @@ IMPLEMENT_GENERIC(TO, Is_Map) {
     INCLUDE_PARAMS_OF_TO;
 
     Element* map = Element_ARG(VALUE);
-    Heart to = Datatype_Builtin_Heart(ARG(TYPE));
+    Heart to = Kind_Cell_Builtin_Heart(ARG(TYPE));
 
     if (Any_List_Heart(to)) {  // !!! not ordered! [1]
         Init_List(OUT, to, Map_To_Array(VAL_MAP(map), 0));

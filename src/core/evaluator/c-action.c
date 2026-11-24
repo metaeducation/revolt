@@ -236,7 +236,7 @@ bool Lookahead_To_Sync_Infix_Defer_Flag(Level* L)
     if (Is_Feed_At_End(L->feed))
         return false;
 
-    if (Type_Of_Unchecked(At_Feed(L->feed)) != TYPE_WORD)
+    if (Kind_Of_Unchecked(At_Feed(L->feed)) != KIND_WORD)
         return false;
 
     const StackIndex base = TOP_INDEX;
@@ -1128,12 +1128,12 @@ Result(None) Push_Action(
     L->rootvar = Flex_Head_Dynamic(Element, s);
 
     possibly(  // ACTION!, quasi, etc.
-        Type_Of_Possibly_Unstable(frame) != TYPE_FRAME
+        Kind_Of_Possibly_Unstable(frame) != KIND_FRAME
     );
 
     FORCE_TRACK_0(L->rootvar)->header.bits
         = (frame->header.bits & (~ FLAG_LIFT_BYTE(255)))
-            | FLAG_TYPE(TYPE_FRAME);  // canonize as FRAME!
+            | FLAG_TYPE(KIND_FRAME);  // canonize as FRAME!
     L->rootvar->extra = frame->extra;
     L->rootvar->payload = frame->payload;
 

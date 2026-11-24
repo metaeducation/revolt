@@ -165,8 +165,8 @@ Bounce Call_Core(Level* level_) {
         UNUSED(mode);
         goto null_input_buffer;
     }
-    else switch (opt Type_Of(unwrap input)) {
-      case TYPE_TEXT: {
+    else switch (opt Kind_Of(unwrap input)) {
+      case KIND_TEXT: {
         inbuf_size = rebSpellInto(nullptr, 0, unwrap input);
         inbuf = rebAllocN(char, inbuf_size);
         size_t check;
@@ -174,7 +174,7 @@ Bounce Call_Core(Level* level_) {
         UNUSED(check);
         break; }
 
-      case TYPE_FILE: {
+      case KIND_FILE: {
         size_t size;
         inbuf = s_cast(rebBytes(  // !!! why fileNAME size passed in???
             &size,
@@ -183,7 +183,7 @@ Bounce Call_Core(Level* level_) {
         inbuf_size = size;
         break; }
 
-      case TYPE_BLOB: {
+      case KIND_BLOB: {
         inbuf = s_cast(rebBytes(&inbuf_size, unwrap input));
         break; }
 

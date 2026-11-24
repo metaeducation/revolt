@@ -496,7 +496,7 @@ INLINE const Slot* Known_Unspecialized(const Param* p) {
 #define Blit_Null_Typechecked(out) \
     TRACK(Blit_Word_Untracked( \
         (out), \
-        FLAG_TYPE(TYPE_LOGIC_NULL) \
+        FLAG_TYPE(KIND_LOGIC_NULL) \
             | CELL_FLAG_PARAM_NOTE_TYPECHECKED, \
         CANON(NULL) \
     ))
@@ -504,7 +504,7 @@ INLINE const Slot* Known_Unspecialized(const Param* p) {
 #define Blit_Okay_Typechecked(out) \
     TRACK(Blit_Word_Untracked( \
         (out), \
-        FLAG_TYPE(TYPE_LOGIC_OKAY) \
+        FLAG_TYPE(KIND_LOGIC_OKAY) \
             | CELL_FLAG_PARAM_NOTE_TYPECHECKED, \
         CANON(OKAY) \
     ))
@@ -550,8 +550,8 @@ INLINE bool Is_Parameter_Divergent(const Cell* v) {
 }
 
 INLINE Param* Unspecialize_Parameter(Cell* p) {
-    assert(Type_Of_Raw(p) == TYPE_PARAMETER);
-    Tweak_Cell_Lift_Byte(p, TYPE_BEDROCK_HOLE);
+    assert(Kind_Of_Raw(p) == KIND_PARAMETER);
+    Tweak_Cell_Lift_Byte(p, KIND_BEDROCK_HOLE);
     return raw_cast(Param*, p);
 }
 
@@ -616,7 +616,7 @@ INLINE SymId Starred_Returner_Id(SymId id) {
 // slot that defines the cell where the DEFINITIONAL-RETURN will be put in
 // the instantiation.  (A similar tactic is used for a method's implicit `.`)
 //
-// Because it is a plain PARAMETER! (and not a TYPE_BEDROCK_HOLE, a.k.a.
+// Because it is a plain PARAMETER! (and not a KIND_BEDROCK_HOLE, a.k.a.
 // a "HOLE") the function machinery won't try to gather it as an argument at
 // the callsite...since it thinks it is "specialized".  The dispatcher for
 // the function will overwrite the cell with an actual ACTION! that does the

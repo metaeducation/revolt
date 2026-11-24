@@ -292,7 +292,7 @@ void Register_Generics(const ExtraGenericTable* generics)
     const ExtraGenericTable* entry = generics;
     for (; entry->table != nullptr; ++entry) {
         assert(entry->ext_info->ext_heart == nullptr);
-        entry->ext_info->ext_heart = Datatype_Extra_Heart(
+        entry->ext_info->ext_heart = Kind_Cell_Extra_Heart(
             As_Stable(*entry->datatype_ptr)
         );
 
@@ -318,7 +318,7 @@ void Unregister_Generics(const ExtraGenericTable* generics)
 {
     const ExtraGenericTable* entry = generics;
     for (; entry->table != nullptr; ++entry) {
-        assert(entry->ext_info->ext_heart == Datatype_Extra_Heart(
+        assert(entry->ext_info->ext_heart == Kind_Cell_Extra_Heart(
             As_Stable(*entry->datatype_ptr)
         ));
         assert(Stub_Flavor(entry->ext_info->ext_heart) == FLAVOR_PATCH);
@@ -388,10 +388,10 @@ bool Try_Dispatch_Generic_Core(
     const Stable* datatype,  // no quoted/quasi/anti [1]
     Level* const L
 ){
-    Option(Heart) heart = Datatype_Heart(datatype);
+    Option(Heart) heart = Kind_Cell_Heart(datatype);
     if (not heart) {
         ExtraGenericInfo* ext_info = table->ext_info;
-        const ExtraHeart* ext_heart = Datatype_Extra_Heart(datatype);
+        const ExtraHeart* ext_heart = Kind_Cell_Extra_Heart(datatype);
         while (ext_info) {
             if (ext_info->ext_heart == ext_heart) {
                 L->u.action.label = Canon_Symbol(symid);  // !!! Level_Verb()
@@ -435,7 +435,7 @@ bool Try_Dispatch_Generic_Core(
 
     Option(Dispatcher*) dispatcher = Get_Builtin_Generic_Dispatcher(
         table,
-        heart  // maybe fallthrough of TYPE_0 for ELEMENT?/FUNDAMENTAL?
+        heart  // maybe fallthrough of KIND_0 for ELEMENT?/FUNDAMENTAL?
     );
     if (not dispatcher)
         return false;  // not handled--some clients want to try more things

@@ -134,17 +134,17 @@ DECLARE_NATIVE(JOIN)
     Heart heart;
     if (Is_Kind(ARG(BASE))) {
         base = nullptr;
-        Option(Type) datatype_type = Datatype_Type(ARG(BASE));
-        if (datatype_type == TYPE_PACK or datatype_type == TYPE_SPLICE)
+        Option(Kind) kind_kind = Kind_Cell_Kind(ARG(BASE));
+        if (kind_kind == KIND_PACK or kind_kind == KIND_SPLICE)
             heart = HEART_BLOCK;
         else if (
-            not datatype_type
-            or ii_cast(TypeEnum, datatype_type) > MAX_TYPE_ELEMENT
+            not kind_kind
+            or ii_cast(KindEnum, kind_kind) > MAX_KIND_ELEMENT
         ){
             panic (PARAM(BASE));
         }
         else
-            heart = ii_cast(Heart, datatype_type);
+            heart = ii_cast(Heart, kind_kind);
     }
     else {
         base = Element_ARG(BASE);
@@ -713,15 +713,15 @@ DECLARE_NATIVE(JOIN)
 
             Drop_Mold(mo);
         }
-        else switch (opt Type_Of(at)) {
-          case TYPE_INTEGER: {
+        else switch (opt Kind_Of(at)) {
+          case KIND_INTEGER: {
             require (
               Expand_Flex_Tail_And_Update_Used(buf, 1)
             );
             *Binary_At(buf, used) = i_cast(Byte, VAL_UINT8(at));  // can panic
             break; }
 
-          case TYPE_BLOB: {
+          case KIND_BLOB: {
             Size size;
             const Byte* data = Blob_Size_At(&size, at);
             require (
@@ -730,11 +730,11 @@ DECLARE_NATIVE(JOIN)
             memcpy(Binary_At(buf, used), data, size);
             break; }
 
-          case TYPE_RUNE:
-          case TYPE_TEXT:
-          case TYPE_FILE:
-          case TYPE_EMAIL:
-          case TYPE_TAG: {
+          case KIND_RUNE:
+          case KIND_TEXT:
+          case KIND_FILE:
+          case KIND_EMAIL:
+          case KIND_TAG: {
             Size utf8_size;
             Utf8(const*) utf8 = Cell_Utf8_Size_At(&utf8_size, at);
 
@@ -779,9 +779,9 @@ DECLARE_NATIVE(JOIN)
     }
     else {
         Source* a = Pop_Managed_Source_From_Stack(STACK_BASE);
-        if (joining_datatype and Datatype_Type(ARG(BASE)) == TYPE_SPLICE)
+        if (joining_datatype and Kind_Cell_Kind(ARG(BASE)) == KIND_SPLICE)
             Init_Splice(OUT, a);
-        else if (joining_datatype and Datatype_Type(ARG(BASE)) == TYPE_PACK)
+        else if (joining_datatype and Kind_Cell_Kind(ARG(BASE)) == KIND_PACK)
             Init_Pack(OUT, a);
         else
             Init_List(OUT, heart, a);

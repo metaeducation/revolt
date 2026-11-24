@@ -92,7 +92,7 @@ void Probe_Cell_Print_Helper(
         return;
     }
 
-    if (Type_Of_Raw(v) >= MIN_TYPE_ANTIFORM) {
+    if (Kind_Of_Raw(v) >= MIN_KIND_ANTIFORM) {
         DECLARE_ELEMENT (reified);
         Copy_Cell_Core(reified, v, CELL_MASK_ALL);
         Normalize_Cell(reified);

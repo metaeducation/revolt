@@ -73,7 +73,7 @@ IMPLEMENT_GENERIC(MAKE, Is_Port)
 {
     INCLUDE_PARAMS_OF_MAKE;
 
-    assert(Datatype_Builtin_Heart(ARG(TYPE)) == HEART_PORT);
+    assert(Kind_Cell_Builtin_Heart(ARG(TYPE)) == HEART_PORT);
 
     Element* arg = ARG(DEF);
 
@@ -120,15 +120,15 @@ IMPLEMENT_GENERIC(OLDGENERIC, Is_Port)
     assert(Is_Port(port));
 
     enum {
-        ST_TYPE_PORT_INITIAL_ENTRY = STATE_0,
-        ST_TYPE_PORT_RUNNING_ACTOR
+        ST_KIND_PORT_INITIAL_ENTRY = STATE_0,
+        ST_KIND_PORT_RUNNING_ACTOR
     };
 
     switch (STATE) {
-      case ST_TYPE_PORT_INITIAL_ENTRY:
+      case ST_KIND_PORT_INITIAL_ENTRY:
         goto initial_entry;
 
-      case ST_TYPE_PORT_RUNNING_ACTOR:
+      case ST_KIND_PORT_RUNNING_ACTOR:
         Copy_Cell(OUT, SUBOUT);
         Drop_Level(SUBLEVEL);
         goto post_process_output;
@@ -190,7 +190,7 @@ IMPLEMENT_GENERIC(OLDGENERIC, Is_Port)
 
     Push_Redo_Action_Level(level_, SCRATCH);
 
-    STATE = ST_TYPE_PORT_RUNNING_ACTOR;
+    STATE = ST_KIND_PORT_RUNNING_ACTOR;
     return CONTINUE_SUBLEVEL;
 
 } post_process_output: {  ////////////////////////////////////////////////////
@@ -307,7 +307,7 @@ IMPLEMENT_GENERIC(TO, Url)
     INCLUDE_PARAMS_OF_TO;
 
     Element* v = Element_ARG(VALUE);  // URL! object-like type
-    Heart to = Datatype_Builtin_Heart(ARG(TYPE));  // only support tag for now
+    Heart to = Kind_Cell_Builtin_Heart(ARG(TYPE));  // only support tag for now
 
     if (to != HEART_TAG)
         panic ("URL! can only be converted to TAG for now");

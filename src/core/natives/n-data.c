@@ -754,7 +754,7 @@ DECLARE_NATIVE(LIT_WORD_Q)
         return NULL_OUT;
 
     return LOGIC_OUT(
-        Type_Of_Raw(v) == TYPE_QUOTED_1_TIME_NONQUASI
+        Kind_Of_Raw(v) == KIND_QUOTED_1_TIME_NONQUASI
         and Heart_Of(v) == HEART_WORD
     );
 }
@@ -1680,7 +1680,7 @@ DECLARE_NATIVE(NOQUASI)
         return NULL_OUT;
 
     Copy_Cell(OUT, v);
-    if (Type_Of_Raw(OUT) == TYPE_QUASIFORM)
+    if (Kind_Of_Raw(OUT) == KIND_QUASIFORM)
         Normalize_Cell(OUT);
     return BOUNCE_OUT;
 }

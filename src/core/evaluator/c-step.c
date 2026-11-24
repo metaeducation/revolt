@@ -453,8 +453,8 @@ Option(Phase*) Reuse_Sublevel_To_Determine_Left_Literal_Infix_Core(
         }
 
         if (  // v-- OUT is what used to be on left
-            Type_Of_Unchecked(As_Element(OUT)) != TYPE_WORD
-            and Type_Of_Unchecked(As_Element(OUT)) != TYPE_PATH
+            Kind_Of_Unchecked(As_Element(OUT)) != KIND_WORD
+            and Kind_Of_Unchecked(As_Element(OUT)) != KIND_PATH
         ){
             continue;
         }
@@ -734,9 +734,9 @@ Bounce Stepper_Executor(Level* L)
 
     assert(Is_Cell_Erased(OUT));
 
-  switch (Type_Of_Raw(CURRENT)) {
+  switch (Kind_Of_Raw(CURRENT)) {
 
-  case TYPE_METAFORM: { //// META (^) ////////////////////////////////////////
+  case KIND_METAFORM: { //// META (^) ////////////////////////////////////////
 
   // METAFORM! types retrieve things with less intervention (decaying, or
   // perhaps suppressing VOID! => HEAVY VOID conversions).
@@ -912,7 +912,7 @@ Bounce Stepper_Executor(Level* L)
     }} // end switch()
 
 
-} case TYPE_PINNED: { //// PINNED! (@XXX) ////////////////////////////////////
+} case KIND_PINNED: { //// PINNED! (@XXX) ////////////////////////////////////
 
   // PINNED! types originally focused on inert "do nothing", but are seeming
   // more valuable to use for iterators.
@@ -986,7 +986,7 @@ Bounce Stepper_Executor(Level* L)
     }}  // end switch on pinned type
 
 
-} case TYPE_TIED: { //// TIED! ($XXX) ////////////////////////////////////////
+} case KIND_TIED: { //// TIED! ($XXX) ////////////////////////////////////////
 
   // The $XXX types evaluate to remove the decoration, but be bound:
   //
@@ -1044,7 +1044,7 @@ Bounce Stepper_Executor(Level* L)
     }}  // end switch on tied type
 
 
-} case TYPE_BLANK: { //// BLANK! (often manifests as "," character) //////////
+} case KIND_BLANK: { //// BLANK! (often manifests as "," character) //////////
 
   // A blank is a lightweight looking expression barrier.  It errors on
   // evaluations that aren't interstitial, or gets skipped over otherwise.
@@ -1053,7 +1053,7 @@ Bounce Stepper_Executor(Level* L)
   //
   // 1. In argument fulfillment, we want to treat BLANK! the same as reaching
   //    the end of a block.  That means leaving a "hole" in the argument slot
-  //    with TYPE_BEDROCK_HOLE...it *acts* like a NULL, but is "beneath" null
+  //    with KIND_BEDROCK_HOLE...it *acts* like a NULL, but is "beneath" null
   //    as it is not a value that can be a product of evaluation.  Hence by
   //    definition we cannot write it into the OUT parameter--the action
   //    executor has to preemptively notice commas in the feed and not call
@@ -1093,7 +1093,7 @@ Bounce Stepper_Executor(Level* L)
     goto start_new_expression;
 
 
-} case TYPE_FRAME: { //// FRAME! ////////////////////////////////////////////
+} case KIND_FRAME: { //// FRAME! ////////////////////////////////////////////
 
     // If a FRAME! makes it to the SWITCH statement, that means it is either
     // literally a frame in the array (eval compose [(unrun add/) 1 2]) or
@@ -1142,13 +1142,13 @@ Bounce Stepper_Executor(Level* L)
     goto lookahead;
 
 
-} case TYPE_WORD: { //// WORD! //////////////////////////////////////////////
+} case KIND_WORD: { //// WORD! //////////////////////////////////////////////
 
   // A plain word tries to fetch its value through its binding.  It panics if
   // the word is unbound (or if bound to a variable which holds TRASH!).  If
   // it looks up to an antiform FRAME!, then that "Action" will be invoked.
   //
-  // NOTE: The usual dispatch of infix functions is *not* via a TYPE_WORD in
+  // NOTE: The usual dispatch of infix functions is *not* via a KIND_WORD in
   // this switch, it's by some code at the `lookahead:` label.  You only see
   // infix here when there was nothing to the left, so cases like `(+ 1 2)`
 
@@ -1381,7 +1381,7 @@ Bounce Stepper_Executor(Level* L)
     goto lookahead;
 
 
-} case TYPE_CHAIN: //// CHAIN! [ a:  ^a:  b:c:d  ^:e ] ///////////////////////
+} case KIND_CHAIN: //// CHAIN! [ a:  ^a:  b:c:d  ^:e ] ///////////////////////
   handle_chain_or_meta_chain: {
 
     // Due to the consolidation of all the SET-XXX! and GET-XXX! types as
@@ -1493,7 +1493,7 @@ Bounce Stepper_Executor(Level* L)
     goto process_action;
 
 
-} case TYPE_GROUP: //// GROUP! (...) ////////////////////////////////////////
+} case KIND_GROUP: //// GROUP! (...) ////////////////////////////////////////
   handle_group_or_meta_group: {
 
   // Groups simply evaluate their contents, and can evaluate to VOID! if the
@@ -1533,7 +1533,7 @@ Bounce Stepper_Executor(Level* L)
     panic ("^(...) behavior is likely to act like ^ (...), in time");
 
 
-} case TYPE_TUPLE: { //// TUPLE! [ a.  b.c.d  .e ] //////////////////////////
+} case KIND_TUPLE: { //// TUPLE! [ a.  b.c.d  .e ] //////////////////////////
 
     // TUPLE! runs through an extensible mechanism based on PICK and POKE.
     // Hence `a.b.c` is kind of like a shorthand for `pick (pick a 'b) 'c`.
@@ -1584,7 +1584,7 @@ Bounce Stepper_Executor(Level* L)
     goto lookahead;
 
 
-} case TYPE_PATH: { //// PATH! [ a/  b/c/d  e/ ] ////////////////////////////
+} case KIND_PATH: { //// PATH! [ a/  b/c/d  e/ ] ////////////////////////////
 
   // Revolt moved to member access with "dots instead of slashes" (TUPLE!)
   // and refinements are done with "colons instead of slashes" (CHAIN!).  So
@@ -1812,16 +1812,16 @@ Bounce Stepper_Executor(Level* L)
       Stable* stable_out = Decay_If_Unstable(OUT)
     );
 
-    switch (opt Type_Of(stable_out)) {
-      case TYPE_BLOCK:
+    switch (opt Kind_Of(stable_out)) {
+      case KIND_BLOCK:
         Copy_Cell(CURRENT, As_Element(stable_out));
         goto handle_set_block;
 
-      case TYPE_WORD:
+      case KIND_WORD:
         Copy_Cell(CURRENT, As_Element(stable_out));
         goto handle_generic_set;
 
-      case TYPE_TUPLE:
+      case KIND_TUPLE:
         Copy_Cell(CURRENT, As_Element(stable_out));
         goto handle_generic_set;
 
@@ -1872,7 +1872,7 @@ Bounce Stepper_Executor(Level* L)
     goto lookahead;
 
 
-} case TYPE_FENCE: { ///// FENCE! {...} /////////////////////////////////////
+} case KIND_FENCE: { ///// FENCE! {...} /////////////////////////////////////
 
     // FENCE! is the guinea pig for a technique of calling a function defined
     // in the local environment to do the handling.
@@ -1893,31 +1893,31 @@ Bounce Stepper_Executor(Level* L)
     goto lookahead;
 
 
-} case TYPE_0_constexpr: //// "INERT" TYPES (EXTENSIBILITY TBD) /////////////
-  case TYPE_BLOCK:
-  case TYPE_BLOB:
-  case TYPE_TEXT:
-  case TYPE_FILE:
-  case TYPE_EMAIL:
-  case TYPE_TAG:
-  case TYPE_RUNE:
-  case TYPE_BITSET:
-  case TYPE_MAP:
-  case TYPE_VARARGS:
-  case TYPE_OBJECT:
-  case TYPE_URL:
-  case TYPE_MODULE:
-  case TYPE_ERROR:
-  case TYPE_PORT:
-  case TYPE_LET:
-  case TYPE_INTEGER:
-  case TYPE_DECIMAL:
-  case TYPE_PERCENT:
-  case TYPE_PAIR:
-  case TYPE_TIME:
-  case TYPE_DATE:
-  case TYPE_PARAMETER:
-  case TYPE_HANDLE: {
+} case KIND_0_constexpr: //// "INERT" TYPES (EXTENSIBILITY TBD) /////////////
+  case KIND_BLOCK:
+  case KIND_BLOB:
+  case KIND_TEXT:
+  case KIND_FILE:
+  case KIND_EMAIL:
+  case KIND_TAG:
+  case KIND_RUNE:
+  case KIND_BITSET:
+  case KIND_MAP:
+  case KIND_VARARGS:
+  case KIND_OBJECT:
+  case KIND_URL:
+  case KIND_MODULE:
+  case KIND_ERROR:
+  case KIND_PORT:
+  case KIND_LET:
+  case KIND_INTEGER:
+  case KIND_DECIMAL:
+  case KIND_PERCENT:
+  case KIND_PAIR:
+  case KIND_TIME:
+  case KIND_DATE:
+  case KIND_PARAMETER:
+  case KIND_HANDLE: {
 
     // Today these datatypes are all inert, but with RebindableSyntax the
     // concept is that you can define a function that says how things like
@@ -1927,7 +1927,7 @@ Bounce Stepper_Executor(Level* L)
     goto lookahead;
 
 
-} case TYPE_QUASIFORM: { //// QUASIFORM! ~XXX~ ////////////////////////////////
+} case KIND_QUASIFORM: { //// QUASIFORM! ~XXX~ ////////////////////////////////
 
   // Quasiforms produce antiforms when they evaluate.  Binding is erased.
   //
@@ -1961,7 +1961,7 @@ Bounce Stepper_Executor(Level* L)
 
     // Quoted values drop one quote level.  Binding is left as-is.
 
-    if (Type_Of_Raw(CURRENT) > MAX_TYPE_QUOTED)
+    if (Kind_Of_Raw(CURRENT) > MAX_KIND_QUOTED)
         crash (CURRENT);
 
     Unquote_Quoted_Cell(Copied_Cell(OUT, CURRENT));
@@ -1980,7 +1980,7 @@ Bounce Stepper_Executor(Level* L)
   //    [pos val]: evaluate:step [1 + 2 * 3]
   //
   // We want a `pos = []` and `val = 7`.  The evaluator can't just dispatch on
-  // TYPE_INTEGER in the switch() above, give 1, and consider its job done.
+  // KIND_INTEGER in the switch() above, give 1, and consider its job done.
   // It has to notice that the word `+` looks up to an ACTION! whose cell has
   // an InfixMode set in the header, and run that action with 1 as the first
   // argument.
@@ -2142,7 +2142,7 @@ Bounce Stepper_Executor(Level* L)
   #if RUNTIME_CHECKS
     Stepper_Exiting_Checks(L);
 
-    possibly(STATE == ST_STEPPER_INITIAL_ENTRY);  // TYPE_0 is state 0
+    possibly(STATE == ST_STEPPER_INITIAL_ENTRY);  // KIND_0 is state 0
     STATE = ST_STEPPER_FINISHED_DEBUG;  // must reset to STATE_0 if reused
   #endif
 

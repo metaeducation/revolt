@@ -229,7 +229,7 @@ INLINE Element* Init_Relative_Block_At(
 #define Init_Splice(out,a) \
     c_cast(Stable*, Init_List_At_Core( \
         rigid_c_cast_known(Init(Stable), (out)), \
-        FLAG_TYPE(TYPE_SPLICE) | FLAG_HEART(HEART_BLOCK_SIGNIFYING_SPLICE), \
+        FLAG_TYPE(KIND_SPLICE) | FLAG_HEART(HEART_BLOCK_SIGNIFYING_SPLICE), \
         (a), 0, UNBOUND))
 
 #define Init_None(out) \
@@ -250,13 +250,13 @@ INLINE Stable* Spread_Cell(Exact(Stable*) v) {
     assert(Any_List(v));
     Tweak_Cell_Heart(v, HEART_BLOCK_SIGNIFYING_SPLICE);  // forget former type
     Tweak_Cell_Binding(raw_cast(Element*, v), UNBOUND);
-    Tweak_Cell_Lift_Byte(v, TYPE_SPLICE);
+    Tweak_Cell_Lift_Byte(v, KIND_SPLICE);
     return v;
 }
 
 INLINE Element* Unsplice_Cell(Stable* v) {
     assert(Is_Splice(v));
-    Tweak_Cell_Lift_Byte(v, TYPE_BLOCK);
+    Tweak_Cell_Lift_Byte(v, KIND_BLOCK);
     return As_Element(v);
 }
 
@@ -287,13 +287,13 @@ INLINE Element* Unsplice_Cell(Stable* v) {
 #define Init_Pack(out,array) \
     c_cast(Value*, Init_List_At_Core( \
         rigid_c_cast_known(Init(Value), (out)), \
-        FLAG_TYPE(TYPE_PACK) | FLAG_HEART(HEART_GROUP_SIGNIFYING_PACK), \
+        FLAG_TYPE(KIND_PACK) | FLAG_HEART(HEART_GROUP_SIGNIFYING_PACK), \
         (array), 0, UNBOUND))
 
 #define Init_Lifted_Pack(out,array) \
     c_cast(Element*, Init_List_At_Core( \
         rigid_c_cast_known(Init(Element), (out)), \
-        FLAG_TYPE(TYPE_QUASIFORM) | FLAG_HEART(HEART_GROUP_SIGNIFYING_PACK), \
+        FLAG_TYPE(KIND_QUASIFORM) | FLAG_HEART(HEART_GROUP_SIGNIFYING_PACK), \
         (array), 0, UNBOUND))
 
 

@@ -385,7 +385,7 @@ Bounce Make_Interpreted_Action(
     if (not Is_Kind(ARG(SPEC)))
         goto process_spec_and_block_or_fence_body;
 
-    if (Datatype_Type(ARG(SPEC)) != TYPE_BLOCK)
+    if (Kind_Cell_Kind(ARG(SPEC)) != KIND_BLOCK)
         panic ("SPEC must be BLOCK! datatype if BODY is spec and body");
 
     if (not Is_Block(ARG(BODY)))
@@ -686,8 +686,8 @@ Result(bool) Typecheck_Coerce_Return_Use_Toplevel(
     assert(  // for specialized slot, RETURN can't be a plain PARAMETER!
         Heart_Of(param) == HEART_PARAMETER
         and (
-            Type_Of_Raw(param) == TYPE_BEDROCK_HOLE  // "holes" in ParamLists
-            or Type_Of_Raw(param) == TYPE_PARAMETER  // plain PARAMETER!
+            Kind_Of_Raw(param) == KIND_BEDROCK_HOLE  // "holes" in ParamLists
+            or Kind_Of_Raw(param) == KIND_PARAMETER  // plain PARAMETER!
         )
     );
 

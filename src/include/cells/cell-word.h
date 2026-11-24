@@ -116,10 +116,10 @@ INLINE Dual* Init_Word_Untracked(
 }
 
 #define Init_Word(out,str) \
-    TRACK(Init_Word_Untracked((out), FLAG_TYPE(TYPE_WORD), (str)))
+    TRACK(Init_Word_Untracked((out), FLAG_TYPE(KIND_WORD), (str)))
 
 #define Init_Quasi_Word(out,symbol) \
-    TRACK(Init_Word_Untracked((out), FLAG_TYPE(TYPE_QUASIFORM), (symbol)))
+    TRACK(Init_Word_Untracked((out), FLAG_TYPE(KIND_QUASIFORM), (symbol)))
 
 INLINE Dual* Init_Word_Bound_Untracked(
     Sink(Dual) out,
@@ -170,18 +170,18 @@ INLINE Result(Managed(const Symbol*)) Intern_Unsized_Symbol(const char *bp)
 // rather than extracting the Symbol* and asking it.
 //
 
-INLINE bool Is_Word_With_Id_Core(const Cell* v, Type type, SymId id) {
+INLINE bool Is_Word_With_Id_Core(const Cell* v, Kind kind, SymId id) {
     assert(id != SYM_0_constexpr);
-    if (not Cell_Has_Lift_Sigil_Heart(v, type, SIGIL_0, HEART_WORD))
+    if (not Cell_Has_Lift_Sigil_Heart(v, kind, SIGIL_0, HEART_WORD))
         return false;
     return id == Word_Id(v);  // is CANON(id) == Word_Symbol(v) faster?
 }
 
 #define Is_Word_With_Id(v,id) \
-    Is_Word_With_Id_Core(Known_Stable(v), TYPE_WORD, (id))
+    Is_Word_With_Id_Core(Known_Stable(v), KIND_WORD, (id))
 
 #define Is_Quasi_Word_With_Id(v,id) \
-    Is_Word_With_Id_Core(Known_Stable(v), TYPE_QUASIFORM, (id))
+    Is_Word_With_Id_Core(Known_Stable(v), KIND_QUASIFORM, (id))
 
 
 //=//// '| AND '|| WORD CHECKS ////////////////////////////////////////////=//

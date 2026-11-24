@@ -132,7 +132,7 @@
 // usually Stub_Flavor() is used to get the value, and FLAG_FLAVOR() in the
 // process of setting it.
 //
-// Note: Flavor does not have an analogue to TYPE_0 and ExtraHeart, where
+// Note: Flavor does not have an analogue to KIND_0 and ExtraHeart, where
 // extensions can take over something like Stub.misc to get MiscFlavor and
 // uniquely identify their extension Stubs.  Instead they have to use the
 // generic FLAVOR_CELLS, FLAVOR_POINTERS, and FLAVOR_BYTES.  This gives them

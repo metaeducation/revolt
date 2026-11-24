@@ -251,13 +251,13 @@ IMPLEMENT_GENERIC(MAKE, Any_Utf8)
 {
     INCLUDE_PARAMS_OF_MAKE;
 
-    Heart heart = Datatype_Builtin_Heart(ARG(TYPE));
+    Heart heart = Kind_Cell_Builtin_Heart(ARG(TYPE));
     assert(Any_Utf8_Heart(heart));
 
     Element* arg = ARG(DEF);
 
-    switch (opt Type_Of(arg)) {
-      case TYPE_INTEGER: {
+    switch (opt Kind_Of(arg)) {
+      case KIND_INTEGER: {
         if (heart != HEART_RUNE)
             panic ("Only RUNE! can MAKE a UTF-8 immutable type with INTEGER!");
 
@@ -267,7 +267,7 @@ IMPLEMENT_GENERIC(MAKE, Any_Utf8)
         );
         return BOUNCE_OUT; }
 
-      case TYPE_BLOB: {
+      case KIND_BLOB: {
         if (heart != HEART_RUNE)
             panic ("Only RUNE! can MAKE a UTF-8 immutable type with BLOB!");
 
@@ -279,7 +279,7 @@ IMPLEMENT_GENERIC(MAKE, Any_Utf8)
         Codepoint c;
         if (Is_Byte_Ascii(*bp)) {
             if (size != 1) {
-                Copy_Cell(ARG(TYPE), Datatype_From_Heart(HEART_RUNE));
+                Copy_Cell(ARG(TYPE), Kind_Cell_From_Heart(HEART_RUNE));
                 return GENERIC_CFUNC(MAKE, Any_String)(level_);
             }
 
@@ -291,7 +291,7 @@ IMPLEMENT_GENERIC(MAKE, Any_Utf8)
             );
             --size;  // must decrement *after* (or Back_Scan() will fail)
             if (size != 0) {
-                Copy_Cell(ARG(TYPE), Datatype_From_Heart(HEART_RUNE));
+                Copy_Cell(ARG(TYPE), Kind_Cell_From_Heart(HEART_RUNE));
                 return GENERIC_CFUNC(MAKE, Any_String)(level_);
             }
         }
@@ -444,15 +444,15 @@ static Result(REBI64) Get_Math_Arg_For_Char(
     Stable* arg,
     const Symbol* verb
 ){
-    switch (opt Type_Of(arg)) {
-      case TYPE_INTEGER:
+    switch (opt Kind_Of(arg)) {
+      case KIND_INTEGER:
         return VAL_INT32(arg);
 
-      case TYPE_DECIMAL:
+      case KIND_DECIMAL:
         return cast(REBINT, VAL_DECIMAL(arg));
 
       default:
-        return_fail (Error_Math_Args(TYPE_RUNE, verb));
+        return_fail (Error_Math_Args(KIND_RUNE, verb));
     }
 }
 
@@ -655,7 +655,7 @@ IMPLEMENT_GENERIC(TO, Any_Utf8)
     INCLUDE_PARAMS_OF_TO;
 
     Element* v = Element_ARG(VALUE);  // rune, email, etc.
-    Heart to = Datatype_Builtin_Heart(ARG(TYPE));
+    Heart to = Kind_Cell_Builtin_Heart(ARG(TYPE));
     possibly(Any_Word(v));  // delegates some cases
 
     if (Any_String_Heart(to)) {  // always need mutable new copy of data
@@ -902,7 +902,7 @@ Result(Element*) Alias_Any_Utf8_As(
         // have to validate the email or URL.  Build on top of logic in
         // the TO routine to do that, even though it copies the String.
         //
-        const Stable* datatype_as = Datatype_From_Heart(as);
+        const Stable* datatype_as = Kind_Cell_From_Heart(as);
         Api(Stable*) result = rebStable(CANON(TO), rebQ(datatype_as), rebQ(v));
         Copy_Cell(out, As_Element(result));
         rebRelease(result);
@@ -918,7 +918,7 @@ IMPLEMENT_GENERIC(AS, Any_Utf8)
     INCLUDE_PARAMS_OF_AS;
 
     Element* any_utf8 = Element_ARG(VALUE);
-    Heart as = Datatype_Builtin_Heart(ARG(TYPE));
+    Heart as = Kind_Cell_Builtin_Heart(ARG(TYPE));
 
     require (
       Alias_Any_Utf8_As(OUT, any_utf8, as)
@@ -985,7 +985,7 @@ IMPLEMENT_GENERIC(REVERSE_OF, Any_Utf8)
     Value* part = LOCAL(PART);
     possibly(Is_Light_Null(part));
 
-    Stable* datatype = Copied_Cell(SPARE, Datatype_Of(any_utf8));
+    Stable* datatype = Copied_Cell(SPARE, Kind_Cell_Of(any_utf8));
 
     return Delegate_Operation_With_Part(
         SYM_REVERSE, SYM_TEXT_X,
@@ -1056,7 +1056,7 @@ IMPLEMENT_GENERIC(SHUFFLE_OF, Any_Utf8)
     if (ARG(SECURE))
         panic (Error_Bad_Refines_Raw());
 
-    Stable* datatype = Copied_Cell(SPARE, Datatype_Of(any_utf8));
+    Stable* datatype = Copied_Cell(SPARE, Kind_Cell_Of(any_utf8));
 
     return Delegate_Operation_With_Part(
         SYM_SHUFFLE, SYM_TEXT_X,

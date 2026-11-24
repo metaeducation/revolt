@@ -119,7 +119,7 @@ DECLARE_NATIVE(QUOTED_Q)
 
     Stable* v = ARG(VALUE);
 
-    return LOGIC_OUT(Is_Quoted_Type(Type_Of(v)));
+    return LOGIC_OUT(Is_Quoted_Kind(Kind_Of(v)));
 }
 
 
@@ -381,9 +381,9 @@ DECLARE_NATIVE(ANTIFORM_Q)
     if (not Is_Kind(datatype))
         panic ("ANTIFORM?:TYPE only accepts DATATYPE!");
 
-    Option(Type) type = Datatype_Type(datatype);
+    Option(Kind) kind = Kind_Cell_Kind(datatype);
 
-    if ((opt type) > MAX_TYPE_ELEMENT)
+    if ((opt kind) > MAX_KIND_ELEMENT)
         return LOGIC_OUT(true);
 
     return LOGIC_OUT(false);

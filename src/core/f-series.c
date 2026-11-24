@@ -514,7 +514,7 @@ Result(bool) Equal_Values(const Stable* s, const Stable* t, bool strict)
 //
 bool Try_Lesser_Value(Sink(bool) lesser, const Stable* s, const Stable* t)
 {
-    if (Type_Of_Raw(s) >= MIN_TYPE_ANTIFORM)
+    if (Kind_Of_Raw(s) >= MIN_KIND_ANTIFORM)
         return false;  // can't do less than on antiforms
 
     if (LIFT_BYTE(s) != LIFT_BYTE(t))

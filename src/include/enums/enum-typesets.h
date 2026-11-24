@@ -23,7 +23,7 @@
 // The ordering of types in %types.r encodes properties of the types for
 // efficiency.  So adding or removing a type generally means shuffling their
 // values.  Hence their numbering is subject to change as an implementation
-// detail--and the specific integer values of things like TYPE_BLOCK should
+// detail--and the specific integer values of things like KIND_BLOCK should
 // never be exposed through the API.
 //
 // Many macros are generated automatically to do the range-based checks for
@@ -95,8 +95,8 @@ INLINE bool Is_Stable_Antiform_Heart(Heart heart) {
 INLINE bool Any_Sequence_Or_List_Heart(Option(Heart) h)  // !!! optimize?
   { return Any_Sequence_Heart(h) or Any_List_Heart(h); }
 
-INLINE bool Any_Bytes_Type(Option(Type) t)
-  { return Any_Utf8_Type(t) or t == TYPE_BLOB; }
+INLINE bool Any_Bytes_Kind(Option(Kind) k)
+  { return Any_Utf8_Kind(k) or k == KIND_BLOB; }
 
 INLINE bool Any_Bytes_Heart(Option(Heart) h)
   { return Any_Utf8_Heart(h) or h == HEART_BLOB; }

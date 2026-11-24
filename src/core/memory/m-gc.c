@@ -453,7 +453,7 @@ static void Propagate_All_GC_Marks(void)
             Flavor flavor = Stub_Flavor(a);
             assert(flavor <= MAX_FLAVOR_HOLDS_CELLS);
 
-            if (Type_Of_Raw(v) >= MIN_TYPE_ANTIFORM) {
+            if (Kind_Of_Raw(v) >= MIN_KIND_ANTIFORM) {
                 if (flavor < MIN_FLAVOR_ANTIFORMS_OK)
                     crash (v);  // antiforms not legal in many array types
 
@@ -1193,8 +1193,8 @@ Count Recycle_Core(Flex* sweeplist)
 
 } mark_builtin_datatypes: {
 
-    assert(  // skip TYPE_0
-        Is_Stub_Erased(&g_datatype_patches[Byte_From_Type(TYPE_0)])
+    assert(  // skip KIND_0
+        Is_Stub_Erased(&g_kind_cell_patches[Byte_From_Kind(KIND_0)])
     );
 
     for (
@@ -1202,8 +1202,8 @@ Count Recycle_Core(Flex* sweeplist)
         id16 <= MAX_SYM_BUILTIN_TYPES;
         ++id16
     ){
-        Type type = Type_From_Symbol_Id(cast(SymId, id16));
-        Patch* patch = &g_datatype_patches[Byte_From_Type(type)];
+        Kind kind = Kind_From_Symbol_Id(cast(SymId, id16));
+        Patch* patch = &g_kind_cell_patches[Byte_From_Kind(kind)];
         if (Is_Stub_Erased(patch))
             continue;  // isotope slot for non-isotopic type
         if (Not_Base_Marked(patch)) {  // this loop's prior steps can mark
@@ -1341,15 +1341,15 @@ Count Recycle_Core(Flex* sweeplist)
 
     // Unmark the LIB() fixed patches (not in stub pool, never get swept)
 
-    assert(Is_Stub_Erased(&g_datatype_patches[SYM_0_constexpr]));  // skip
+    assert(Is_Stub_Erased(&g_kind_cell_patches[SYM_0_constexpr]));  // skip
 
     for (
         SymId16 id16 = MIN_SYM_BUILTIN_TYPES;
         id16 <= MAX_SYM_BUILTIN_TYPES;
         ++id16
     ){
-        Type type = Type_From_Symbol_Id(i_cast(SymId, id16));
-        Patch* patch = &g_datatype_patches[Byte_From_Type(type)];
+        Kind kind = Kind_From_Symbol_Id(i_cast(SymId, id16));
+        Patch* patch = &g_kind_cell_patches[Byte_From_Kind(kind)];
         if (Is_Stub_Erased(patch))
             continue;  // isotope slot for non-isotopic type
         Remove_GC_Mark(patch);

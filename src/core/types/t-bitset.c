@@ -126,7 +126,7 @@ IMPLEMENT_GENERIC(MAKE, Is_Bitset)
 {
     INCLUDE_PARAMS_OF_MAKE;
 
-    assert(Datatype_Type(ARG(TYPE)) == TYPE_BITSET);
+    assert(Kind_Cell_Kind(ARG(TYPE)) == KIND_BITSET);
 
     Element* arg = ARG(DEF);
 
@@ -162,17 +162,17 @@ REBINT Find_Max_Bit(const Stable* val)
 {
     REBLEN maxi = 0;
 
-    switch (opt Type_Of(val)) {
+    switch (opt Kind_Of(val)) {
 
-    case TYPE_INTEGER:
+    case KIND_INTEGER:
         maxi = Int32s(val, 0);
         break;
 
-    case TYPE_TEXT:
-    case TYPE_FILE:
-    case TYPE_EMAIL:
-    case TYPE_RUNE:
-    case TYPE_TAG: {
+    case KIND_TEXT:
+    case KIND_FILE:
+    case KIND_EMAIL:
+    case KIND_RUNE:
+    case KIND_TAG: {
         REBLEN len;
         Utf8(const*) up = Cell_Utf8_Len_Size_At(&len, nullptr, val);
         for (; len > 0; --len) {
@@ -184,12 +184,12 @@ REBINT Find_Max_Bit(const Stable* val)
         maxi++;
         break; }
 
-    case TYPE_BLOB:
+    case KIND_BLOB:
         if (Series_Len_At(val) != 0)
             maxi = Series_Len_At(val) * 8 - 1;
         break;
 
-    case TYPE_BLOCK: {
+    case KIND_BLOCK: {
         const Element* tail;
         const Element* item = List_At(&tail, val);
         for (; item != tail; ++item) {
@@ -314,7 +314,7 @@ bool Set_Bits(Binary* bset, const Element* val, bool set)
     }
 
     if (not Is_Block(val))
-        panic (Error_Invalid_Type_Raw(Datatype_Of(val)));
+        panic (Error_Invalid_Type_Raw(Kind_Cell_Of(val)));
 
     const Element* tail;
     const Element* item = List_At(&tail, val);
@@ -353,15 +353,15 @@ bool Set_Bits(Binary* bset, const Element* val, bool set)
             else
                 Set_Bit(bset, c, set);
         }
-        else switch (opt Type_Of(item)) {
-        case TYPE_RUNE: {
+        else switch (opt Kind_Of(item)) {
+        case KIND_RUNE: {
             if (not Is_Rune_And_Is_Char(item)) {  // no special handling for hyphen
                 Set_Bits(bset, item, set);
                 break;
             }
             break; }
 
-        case TYPE_INTEGER: {
+        case KIND_INTEGER: {
             REBLEN n = Int32s(item, 0);
             if (n > MAX_BITSET)
                 return false;
@@ -386,15 +386,15 @@ bool Set_Bits(Binary* bset, const Element* val, bool set)
                 Set_Bit(bset, n, set);
             break; }
 
-        case TYPE_BLOB:
-        case TYPE_TEXT:
-        case TYPE_FILE:
-        case TYPE_EMAIL:
-        case TYPE_TAG:
+        case KIND_BLOB:
+        case KIND_TEXT:
+        case KIND_FILE:
+        case KIND_EMAIL:
+        case KIND_TAG:
             Set_Bits(bset, item, set);
             break;
 
-        case TYPE_WORD: {
+        case KIND_WORD: {
             // Special: BITS #{000...}
             if (not Is_Word(item) or Word_Id(item) != SYM_BITS)
                 return false;
@@ -461,7 +461,7 @@ bool Check_Bits(const Binary* bset, const Stable* val, bool uncased)
     }
 
     if (!Any_List(val))
-        panic (Error_Invalid_Type_Raw(Datatype_Of(val)));
+        panic (Error_Invalid_Type_Raw(Kind_Cell_Of(val)));
 
     // Loop through block of bit specs
 
@@ -469,9 +469,9 @@ bool Check_Bits(const Binary* bset, const Stable* val, bool uncased)
     const Element* item = List_At(&tail, val);
     for (; item != tail; item++) {
 
-        switch (opt Type_Of(item)) {
+        switch (opt Kind_Of(item)) {
 
-        case TYPE_RUNE: {
+        case KIND_RUNE: {
             if (not Is_Rune_And_Is_Char(item)) {
                 if (Check_Bits(bset, item, uncased))
                     return true;
@@ -498,7 +498,7 @@ bool Check_Bits(const Binary* bset, const Stable* val, bool uncased)
                     return true;
             break; }
 
-        case TYPE_INTEGER: {
+        case KIND_INTEGER: {
             REBLEN n = Int32s(item, 0);
             if (n > 0xffff)
                 return false;
@@ -524,18 +524,18 @@ bool Check_Bits(const Binary* bset, const Stable* val, bool uncased)
                     return true;
             break; }
 
-        case TYPE_BLOB:
-        case TYPE_TEXT:
-        case TYPE_FILE:
-        case TYPE_EMAIL:
-        case TYPE_TAG:
-//      case TYPE_RUNE:
+        case KIND_BLOB:
+        case KIND_TEXT:
+        case KIND_FILE:
+        case KIND_EMAIL:
+        case KIND_TAG:
+//      case KIND_RUNE:
             if (Check_Bits(bset, item, uncased))
                 return true;
             break;
 
         default:
-            panic (Error_Invalid_Type_Raw(Datatype_Of(item)));
+            panic (Error_Invalid_Type_Raw(Kind_Cell_Of(item)));
         }
     }
     return false;
@@ -772,7 +772,7 @@ Option(Error*) Blobify_Args_For_Bitset_Arity_2_Set_Operation(
         Init_Blob(arg, VAL_BITSET(arg));
     }
     else if (not Is_Blob(arg))
-        return Error_Not_Related_Raw(Canon_Symbol(id), Datatype_Of(arg));
+        return Error_Not_Related_Raw(Canon_Symbol(id), Kind_Cell_Of(arg));
 
     if (BITS_NOT(VAL_BITSET(bset))) {  // !!! see #2365
         //

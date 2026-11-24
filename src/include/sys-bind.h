@@ -393,7 +393,7 @@ INLINE Context* Derive_Binding(
 // BINDING CONVENIENCE MACROS
 //
 // WARNING: Don't pass these routines something like a singular Stable* (such
-// as a TYPE_BLOCK) which you wish to have bound.  You must pass its *contents*
+// as a KIND_BLOCK) which you wish to have bound.  You must pass its *contents*
 // as an array...as the plural "values" in the name implies!
 //
 // So don't do this:

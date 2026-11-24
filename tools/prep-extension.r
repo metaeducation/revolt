@@ -455,7 +455,7 @@ for-each 'symbol cond try ext-header.extended-types [
         extern RebolValue* DATATYPE_HOLDER(${Is_Xxx});
 
         #define EXTRA_HEART_$<STEM> \
-            Datatype_Extra_Heart(As_Stable(DATATYPE_HOLDER(${Is_Xxx})))
+            Kind_Cell_Extra_Heart(As_Stable(DATATYPE_HOLDER(${Is_Xxx})))
 
         INLINE bool ${Is_Xxx}(const Cell* cell) {
             if (LIFT_BYTE(cell))  /* non-zero for builtin types, quoted.. */
@@ -470,11 +470,11 @@ for-each 'symbol cond try ext-header.extended-types [
     ]--]
 
     append startup-hooks cscape [is_xxx symbol --[
-        DATATYPE_HOLDER(${Is_Xxx}) = Register_Datatype("$<symbol>");
+        DATATYPE_HOLDER(${Is_Xxx}) = Register_Kind_Cell("$<symbol>");
     ]--]
 
     insert shutdown-hooks cscape [is_xxx --[
-        Unregister_Datatype(DATATYPE_HOLDER(${Is_Xxx}));
+        Unregister_Kind_Cell(DATATYPE_HOLDER(${Is_Xxx}));
     ]--]
 ]
 
@@ -606,7 +606,7 @@ if not empty? symbol-globals [
 if not empty? type-globals [
     e/emit [--[
         /*
-         * Type globals to hold the result from Register_Datatype().
+         * Type globals to hold the result from Register_Kind_Cell().
          */
 
         $[Type-Globals]

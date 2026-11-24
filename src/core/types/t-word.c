@@ -97,7 +97,7 @@ IMPLEMENT_GENERIC(MAKE, Is_Word)
 {
     INCLUDE_PARAMS_OF_MAKE;
 
-    Heart heart = Datatype_Builtin_Heart(ARG(TYPE));
+    Heart heart = Kind_Cell_Builtin_Heart(ARG(TYPE));
     assert(heart == HEART_WORD);
 
     Element* arg = ARG(DEF);
@@ -166,7 +166,7 @@ IMPLEMENT_GENERIC(TO, Is_Word)
 
     USED(ARG(VALUE));  // deferred to other generic implementations
 
-    Heart to = Datatype_Builtin_Heart(ARG(TYPE));
+    Heart to = Kind_Cell_Builtin_Heart(ARG(TYPE));
 
     if (to == HEART_WORD)
         return GENERIC_CFUNC(AS, Is_Word)(LEVEL);  // immutable alias
@@ -226,7 +226,7 @@ IMPLEMENT_GENERIC(AS, Is_Word)
       Alias_Any_Word_As(
         OUT,
         Element_ARG(VALUE),
-        Datatype_Builtin_Heart(ARG(TYPE))
+        Kind_Cell_Builtin_Heart(ARG(TYPE))
     ));
 
     return BOUNCE_OUT;

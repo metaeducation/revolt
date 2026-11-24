@@ -33,14 +33,14 @@ IMPLEMENT_GENERIC(MAKE, Any_Sequence)
 {
     INCLUDE_PARAMS_OF_MAKE;
 
-    Heart heart = Datatype_Builtin_Heart(ARG(TYPE));
+    Heart heart = Kind_Cell_Builtin_Heart(ARG(TYPE));
     assert(Any_Sequence_Heart(heart));
 
     Element* arg = ARG(DEF);
 
     if (Is_Block(arg))
         return rebValue(
-            CANON(TO), Datatype_From_Heart(heart), CANON(REDUCE), arg
+            CANON(TO), Kind_Cell_From_Heart(heart), CANON(REDUCE), arg
         );
 
     if (Is_Text(arg)) {
@@ -181,7 +181,7 @@ IMPLEMENT_GENERIC(OLDGENERIC, Any_Sequence)
         ap = abuf;
     }
     else
-        panic (Error_Math_Args(TYPE_TUPLE, verb));
+        panic (Error_Math_Args(KIND_TUPLE, verb));
 
     REBLEN temp = len;
     for (; temp > 0; --temp, ++vp) {
@@ -275,7 +275,7 @@ IMPLEMENT_GENERIC(TO, Any_Sequence)
 
     Element* seq = Element_ARG(VALUE);
 
-    Heart to = Datatype_Builtin_Heart(ARG(TYPE));
+    Heart to = Kind_Cell_Builtin_Heart(ARG(TYPE));
 
     if (Any_Sequence_Heart(to))  // e.g. `to chain! 'a.b.c` [1]
         return GENERIC_CFUNC(AS, Any_Sequence)(LEVEL);  // immutable, same code
@@ -439,7 +439,7 @@ IMPLEMENT_GENERIC(AS, Any_Sequence)
     INCLUDE_PARAMS_OF_AS;
 
     Element* seq = Element_ARG(VALUE);
-    Heart as = Datatype_Builtin_Heart(ARG(TYPE));
+    Heart as = Kind_Cell_Builtin_Heart(ARG(TYPE));
 
     require (
       Alias_Any_Sequence_As(OUT, seq, as)
@@ -486,7 +486,7 @@ IMPLEMENT_GENERIC(COPY, Any_Sequence)
     if (not ARG(PART) and trivial_copy)  // something like a/1/foo
         return COPY_TO_OUT(seq);
 
-    Stable* datatype = Copied_Cell(SPARE, Datatype_Of(seq));
+    Stable* datatype = Copied_Cell(SPARE, Kind_Cell_Of(seq));
 
     Value* part = LOCAL(PART);
     possibly(Is_Light_Null(part));
@@ -552,7 +552,7 @@ IMPLEMENT_GENERIC(REVERSE_OF, Any_Sequence)
     Value* part = LOCAL(PART);
     possibly(Is_Light_Null(part));
 
-    Stable* datatype = Copied_Cell(SPARE, Datatype_Of(seq));
+    Stable* datatype = Copied_Cell(SPARE, Kind_Cell_Of(seq));
 
     return Delegate_Operation_With_Part(
         SYM_REVERSE, SYM_BLOCK_X,
@@ -620,7 +620,7 @@ IMPLEMENT_GENERIC(SHUFFLE_OF, Any_Sequence)
     Value* part = LOCAL(PART);
     possibly(Is_Light_Null(part));
 
-    Stable* datatype = Copied_Cell(SPARE, Datatype_Of(seq));
+    Stable* datatype = Copied_Cell(SPARE, Kind_Cell_Of(seq));
 
     return Delegate_Operation_With_Part(
         SYM_SHUFFLE, SYM_BLOCK_X,

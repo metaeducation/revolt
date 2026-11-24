@@ -304,7 +304,7 @@ static Result(None) Push_Keys_And_Params_Core(
     v = spare;  // need to mutate if CHAIN! or quoted
 
     if (Quotes_Of(v) > 0) {
-        if (Type_Of(v) != TYPE_QUOTED_1_TIME_NONQUASI)
+        if (Kind_Of(v) != KIND_QUOTED_1_TIME_NONQUASI)
             return_fail (Error_Bad_Func_Def_Raw(v));
 
         Clear_Cell_Quotes_And_Quasi(spare);
@@ -878,7 +878,7 @@ Details* Make_Dispatch_Details(
 
     Cell* rootvar = Array_Head(a);
     Copy_Cell(rootvar, exemplar);
-    Tweak_Cell_Lift_Byte(rootvar, TYPE_FRAME);  // canonize ACTION! to FRAME!
+    Tweak_Cell_Lift_Byte(rootvar, KIND_FRAME);  // canonize ACTION! to FRAME!
     Shield_Rootvar_If_Tracking(rootvar);
 
     // Leave rest of the cells in the capacity uninitialized (caller fills in)

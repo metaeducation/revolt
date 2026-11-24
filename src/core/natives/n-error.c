@@ -185,7 +185,7 @@ DECLARE_NATIVE(ENRESCUE)  // wrapped as RESCUE
         require (
           sub = Make_Level_At(
             &Stepper_Executor,
-            code,  // TYPE_BLOCK or TYPE_GROUP
+            code,  // KIND_BLOCK or KIND_GROUP
             LEVEL_MASK_NONE
         ));
         Push_Level(sub);

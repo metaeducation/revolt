@@ -272,7 +272,7 @@ MUTABLE_IF_C(Value*, INLINE) Slot_Hack(
     CONST_IF_C(Slot*) slot
 ){
     CONSTABLE(Value*) s = raw_cast(Value*, slot);
-    assert(Type_Of_Raw(s) < MIN_TYPE_BEDROCK);
+    assert(Kind_Of_Raw(s) < MIN_KIND_BEDROCK);
     return s;
 }
 
@@ -280,8 +280,8 @@ MUTABLE_IF_C(Stable*, INLINE) Stable_Slot_Hack(
     CONST_IF_C(Slot*) slot
 ){
     CONSTABLE(Value*) s = raw_cast(Value*, slot);
-    assert(Type_Of_Raw(s) < MIN_TYPE_BEDROCK);
-    if (Type_Of_Raw(s) > MAX_TYPE_STABLE)
+    assert(Kind_Of_Raw(s) < MIN_KIND_BEDROCK);
+    if (Kind_Of_Raw(s) > MAX_KIND_STABLE)
         panic ("Stable_Slot_Hack() called on non-Stable slot");
     return As_Stable(s);
 }

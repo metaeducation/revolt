@@ -483,8 +483,8 @@ gen-obj: func [
 
                 ; This was observed with a benign macro:
                 ;
-                ; #define Byte_From_Type(t) \
-                ;    i_cast(Byte, i_cast(uintptr_t, known(TypeEnum, (t))) >> 8)
+                ; #define Byte_From_Kind(t) \
+                ;    i_cast(Byte, i_cast(uintptr_t, known(KindEnum, (t))) >> 8)
                 ;
                 ; There seemed to be no workaround (masking 0xFF didn't help,
                 ; nothing could help).  If someone figures out a way to keep

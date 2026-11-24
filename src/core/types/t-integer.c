@@ -105,7 +105,7 @@ IMPLEMENT_GENERIC(MAKE, Is_Integer)
 {
     INCLUDE_PARAMS_OF_MAKE;
 
-    assert(Datatype_Builtin_Heart(ARG(TYPE)) == HEART_INTEGER);
+    assert(Kind_Cell_Builtin_Heart(ARG(TYPE)) == HEART_INTEGER);
 
     Element* arg = ARG(DEF);
 
@@ -255,7 +255,7 @@ IMPLEMENT_GENERIC(OLDGENERIC, Is_Integer)
             default:
                 break;
             }
-            panic (Error_Math_Args(TYPE_INTEGER, verb));
+            panic (Error_Math_Args(KIND_INTEGER, verb));
         }
     }
     else
@@ -330,7 +330,7 @@ IMPLEMENT_GENERIC(TO, Is_Integer)
     INCLUDE_PARAMS_OF_TO;
 
     Element* val = Element_ARG(VALUE);
-    Heart to = Datatype_Builtin_Heart(ARG(TYPE));
+    Heart to = Kind_Cell_Builtin_Heart(ARG(TYPE));
 
     if (Any_Utf8_Heart(to) and to != HEART_WORD) {
         DECLARE_MOLDER (mo);

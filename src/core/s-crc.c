@@ -245,7 +245,7 @@ uint32_t Hash_Cell(const Cell* cell)
         //
         // !!! Why not?
         //
-        panic (Error_Invalid_Type(TYPE_PARAMETER));
+        panic (Error_Invalid_Type(KIND_PARAMETER));
 
       hash_any_word:
         //
@@ -310,10 +310,10 @@ uint32_t Hash_Cell(const Cell* cell)
         //
         // !!! Review hashing behavior or needs of these types if necessary.
         //
-        panic (Error_Invalid_Type(TYPE_HANDLE));
+        panic (Error_Invalid_Type(KIND_HANDLE));
 
       case HEART_OPAQUE:
-        panic (Error_Invalid_Type(TYPE_OPAQUE));
+        panic (Error_Invalid_Type(KIND_OPAQUE));
 
       default:
         crash (nullptr); // List should be comprehensive

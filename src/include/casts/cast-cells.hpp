@@ -96,7 +96,7 @@ struct CastHook<const F*, const Param*> {  // both must be const [B]
 
         const Cell* c = c_cast(const Cell*, p);
         Assert_Cell_Readable(c);
-        assert(Type_Of_Raw(c) <= MAX_TYPE_PARAM);
+        assert(Kind_Of_Raw(c) <= MAX_KIND_PARAM);
     }
 };
 
@@ -113,7 +113,7 @@ struct CastHook<const F*, const Value*> {  // both must be const [B]
 
     const Cell* c = c_cast(const Cell*, p);
     Assert_Cell_Readable(c);
-    assert(Type_Of_Raw(c) < MIN_TYPE_BEDROCK);  // bedrock is only illegal lift
+    assert(Kind_Of_Raw(c) < MIN_KIND_BEDROCK);  // bedrock is only illegal lift
   }
 };
 
@@ -130,7 +130,7 @@ struct CastHook<const F*, const Stable*> {  // both must be const [B]
 
     const Cell* c = c_cast(const Cell*, p);
     Assert_Cell_Readable(c);
-    assert(Type_Of_Raw(c) <= MAX_TYPE_STABLE);
+    assert(Kind_Of_Raw(c) <= MAX_KIND_STABLE);
   }
 };
 
@@ -147,7 +147,7 @@ struct CastHook<const F*, const Element*> {  // both must be const [B]
 
         const Cell* c = c_cast(const Cell*, p);
         Assert_Cell_Readable(c);
-        assert(Type_Of_Raw(c) < MIN_TYPE_ANTIFORM);
+        assert(Kind_Of_Raw(c) < MIN_KIND_ANTIFORM);
     }
 };
 
@@ -167,6 +167,6 @@ struct CastHook<const F*, const Dual*> {  // both must be const [B]
 
         const Cell* c = c_cast(const Cell*, p);
         Assert_Cell_Readable(c);
-        assert(Type_Of_Raw(c) < MIN_TYPE_ANTIFORM);
+        assert(Kind_Of_Raw(c) < MIN_KIND_ANTIFORM);
     }
 };

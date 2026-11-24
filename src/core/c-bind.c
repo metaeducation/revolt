@@ -1323,8 +1323,8 @@ Result(VarList*) Create_Loop_Context_May_Bind_Body(
             continue;
 
         if (
-            Type_Of_Raw(check) <= MAX_TYPE_NOQUOTE_QUASI_OK
-            or Type_Of(check) == TYPE_QUOTED_1_TIME_NONQUASI
+            Kind_Of_Raw(check) <= MAX_KIND_NOQUOTE_QUASI_OK
+            or Kind_Of(check) == KIND_QUOTED_1_TIME_NONQUASI
         ){
             HeartsigilByte byte = HEARTSIGIL_BYTE(check);
             if (
@@ -1400,7 +1400,7 @@ Result(VarList*) Create_Loop_Context_May_Bind_Body(
 
             Element* copy = Copied_Cell_May_Bind(slot, item, binding);
             Force_Cell_Sigil(copy, SIGIL_META);  // make it $word
-            Tweak_Cell_Lift_Byte(slot, TYPE_BEDROCK_ALIAS);
+            Tweak_Cell_Lift_Byte(slot, KIND_BEDROCK_ALIAS);
             assert(Is_Cell_A_Bedrock_Alias(slot));  // alias uses ^META [1]
         }
         else {
@@ -1420,10 +1420,10 @@ Result(VarList*) Create_Loop_Context_May_Bind_Body(
                 assert(byte == Byte_From_Heart(HEART_WORD));
         }
 
-        if (Type_Of(item) == TYPE_QUOTED_1_TIME_NONQUASI)
+        if (Kind_Of(item) == KIND_QUOTED_1_TIME_NONQUASI)
             Set_Cell_Flag(slot, LOOP_SLOT_FORMAT_UNBIND);
         else
-            assert(Type_Of_Raw(item) <= MAX_TYPE_NOQUOTE_NOQUASI);
+            assert(Kind_Of_Raw(item) <= MAX_KIND_NOQUOTE_NOQUASI);
     }
 
     // As currently written, the loop constructs which use these contexts
@@ -1599,7 +1599,7 @@ void Assert_Cell_Binding_Valid_Core(const Cell* cell)
     if (not binding)
         return;
 
-    assert(Type_Of_Raw(cell) < MIN_TYPE_ANTIFORM);  // no bindings
+    assert(Kind_Of_Raw(cell) < MIN_KIND_ANTIFORM);  // no bindings
 
     assert(Is_Base(binding));
     assert(Is_Base_Managed(binding));

@@ -283,19 +283,19 @@ IMPLEMENT_GENERIC(MAKE, Is_Time)
 {
     INCLUDE_PARAMS_OF_MAKE;
 
-    assert(Datatype_Builtin_Heart(ARG(TYPE)) == HEART_TIME);
+    assert(Kind_Cell_Builtin_Heart(ARG(TYPE)) == HEART_TIME);
 
     Element* arg = ARG(DEF);
 
-    switch (opt Type_Of(arg)) {
-      case TYPE_INTEGER:  // interpret as seconds
+    switch (opt Kind_Of(arg)) {
+      case KIND_INTEGER:  // interpret as seconds
         if (VAL_INT64(arg) < -MAX_SECONDS or VAL_INT64(arg) > MAX_SECONDS)
             panic (Error_Out_Of_Range(arg));
 
         Init_Time_Nanoseconds(OUT, VAL_INT64(arg) * SEC_SEC);
         return BOUNCE_OUT;
 
-      case TYPE_DECIMAL:
+      case KIND_DECIMAL:
         if (
             VAL_DECIMAL(arg) < cast(REBDEC, -MAX_SECONDS)
             or VAL_DECIMAL(arg) > cast(REBDEC, MAX_SECONDS)
@@ -305,13 +305,13 @@ IMPLEMENT_GENERIC(MAKE, Is_Time)
         Init_Time_Nanoseconds(OUT, DEC_TO_SECS(VAL_DECIMAL(arg)));
         return BOUNCE_OUT;
 
-      case TYPE_TEXT: { // "hh:mm:ss"
+      case KIND_TEXT: { // "hh:mm:ss"
         trap (
           Transcode_One(OUT, HEART_TIME, arg)
         );
         return BOUNCE_OUT; }
 
-      case TYPE_BLOCK: { // [hh mm ss]
+      case KIND_BLOCK: { // [hh mm ss]
         const Element* tail;
         const Element* item = List_At(&tail, arg);
 
@@ -447,7 +447,7 @@ IMPLEMENT_GENERIC(OLDGENERIC, Is_Time)
                 return BOUNCE_OUT;
 
               default:
-                panic (Error_Math_Args(TYPE_TIME, verb));
+                panic (Error_Math_Args(KIND_TIME, verb));
             }
         }
         else if (heart == HEART_INTEGER) {     // handle TIME - INTEGER cases
@@ -479,7 +479,7 @@ IMPLEMENT_GENERIC(OLDGENERIC, Is_Time)
                 return BOUNCE_OUT;
 
               default:
-                panic (Error_Math_Args(TYPE_TIME, verb));
+                panic (Error_Math_Args(KIND_TIME, verb));
             }
         }
         else if (heart == HEART_DECIMAL) {     // handle TIME - DECIMAL cases
@@ -519,7 +519,7 @@ IMPLEMENT_GENERIC(OLDGENERIC, Is_Time)
                goto decTime; */
 
               default:
-                panic (Error_Math_Args(TYPE_TIME, verb));
+                panic (Error_Math_Args(KIND_TIME, verb));
             }
         }
         else if (heart == HEART_DATE and id == SYM_ADD) {
@@ -533,7 +533,7 @@ IMPLEMENT_GENERIC(OLDGENERIC, Is_Time)
             Move_Cell(arg, spare);
             return GENERIC_CFUNC(OLDGENERIC, Is_Date)(level_);
         }
-        panic (Error_Math_Args(TYPE_TIME, verb));
+        panic (Error_Math_Args(KIND_TIME, verb));
     }
 
     panic (UNHANDLED);
@@ -722,7 +722,7 @@ IMPLEMENT_GENERIC(MULTIPLY, Is_Time)
         secs *= VAL_INT64(v2);
         if (secs < -(MAX_TIME) or secs > MAX_TIME)
             panic (
-                Error_Type_Limit_Raw(Datatype_From_Type(TYPE_TIME))
+                Error_Type_Limit_Raw(Kind_Cell_From_Kind(KIND_TIME))
             );
     }
     else if (Is_Decimal(v2))

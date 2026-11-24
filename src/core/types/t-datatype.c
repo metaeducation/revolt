@@ -26,7 +26,7 @@
 
 
 //
-//  Startup_Datatypes: C
+//  Startup_Kind_Cells: C
 //
 // Create library words for each type, (e.g. make INTEGER! correspond to
 // the integer datatype value).  Returns an array of words for the added
@@ -42,9 +42,9 @@
 //
 // 3. Many places in the system want to be able to just off-the-cuff refer to
 //    a built-in datatype, without allocating a cell to initialize.  This is
-//    done with Datatype_From_Type(), that returns it from the lib context.
+//    done with Kind_Cell_From_Kind(), that returns it from the lib context.
 //
-void Startup_Datatypes(void)
+void Startup_Kind_Cells(void)
 {
   startup_datatypes: {
 
@@ -54,20 +54,20 @@ void Startup_Datatypes(void)
 
     for (; id16 <= MAX_SYM_BUILTIN_TYPES; ++id16) {
         SymId id = i_cast(SymId, id16);
-        TypeEnum type = Type_From_Symbol_Id(id);
+        KindEnum kind = Kind_From_Symbol_Id(id);
 
         if (id == SYM_QUOTED_X) {
-            assert(type == TYPE_QUOTED_1_TIME_NONQUASI);
+            assert(kind == KIND_QUOTED_1_TIME_NONQUASI);
             // make patch for now to be the "quoted!" datatype
         }
         else if (id == SYM_LOGIC_X) {
-            assert(type == TYPE_LOGIC_NULL);
+            assert(kind == KIND_LOGIC_NULL);
             // make patch for now to be the "logic!" datatype
         }
-        else if (Is_Quoted_Type(type) or Is_Logic_Type(type))
+        else if (Is_Quoted_Kind(kind) or Is_Logic_Kind(kind))
             continue;  // bunch of unused symbols (close this gap)
 
-        Patch* patch = &g_datatype_patches[Byte_From_Type(type)];
+        Patch* patch = &g_kind_cell_patches[Byte_From_Kind(kind)];
         assert(Is_Stub_Erased(patch));  // pre-boot state
         FORCE_TRACK_0(Stub_Cell(patch));
 
@@ -84,17 +84,17 @@ void Startup_Datatypes(void)
 
         Sink(Stable) datatype = Stub_Cell(patch);
         Source* a = Alloc_Singular(STUB_MASK_MANAGED_SOURCE);
-        Init_Word(Stub_Cell(a), Canon_Symbol(Symbol_Id_From_Type(type)));
-        DATATYPE_BYTE(a) = Byte_From_Type(type);
+        Init_Word(Stub_Cell(a), Canon_Symbol(Symbol_Id_From_Kind(kind)));
+        DATATYPE_BYTE(a) = Byte_From_Kind(kind);
 
         Freeze_Source_Deep(a);
         Init_Fence(datatype, a);
-        Tweak_Cell_Lift_Byte(datatype, TYPE_KIND);
+        Tweak_Cell_Lift_Byte(datatype, KIND_KIND);
         Protect_Cell(datatype);
         Set_Cell_Flag(datatype, FINAL);
 
-        assert(datatype == Datatype_From_Type(type));  // convenient [3]
-        assert(Datatype_Type(datatype) == type);  // sanity check
+        assert(datatype == Kind_Cell_From_Kind(kind));  // convenient [3]
+        assert(Kind_Cell_Kind(datatype) == kind);  // sanity check
     }
 
     known_nullptr(g_datatypes_context) = datatypes;
@@ -102,7 +102,7 @@ void Startup_Datatypes(void)
 
 
 //
-//  Shutdown_Datatypes: C
+//  Shutdown_Kind_Cells: C
 //
 // Basically the same as issues as Shutdown_Lib(), see notes there!
 //
@@ -110,18 +110,18 @@ void Startup_Datatypes(void)
 //
 // 2. See Shutdown_Lib()'s [2]
 //
-void Shutdown_Datatypes(void)
+void Shutdown_Kind_Cells(void)
 {
     SymId16 id16 = MIN_SYM_BUILTIN_TYPES;
 
     assert(  // skip
-        Is_Stub_Erased(&g_datatype_patches[Byte_From_Type(TYPE_0)])
+        Is_Stub_Erased(&g_kind_cell_patches[Byte_From_Kind(KIND_0)])
     );
 
     for (; id16 <= MAX_SYM_BUILTIN_TYPES; ++id16) {
         SymId id = i_cast(SymId, id16);
-        Type type = Type_From_Symbol_Id(id);
-        Patch* patch = &g_datatype_patches[Byte_From_Type(type)];
+        Kind kind = Kind_From_Symbol_Id(id);
+        Patch* patch = &g_kind_cell_patches[Byte_From_Kind(kind)];
 
         if (Is_Stub_Erased(patch))
             continue;  // isotope slot for non-isotopic type

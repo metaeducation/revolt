@@ -91,12 +91,12 @@ void Shutdown_Data_Stack(void)
 void Startup_Feeds(void)
 {
     STATIC_ASSERT(
-        FLAG_THIRD_BYTE(Byte_From_Type(TYPE_BLANK))
-        == FLAG_TYPE(TYPE_BLANK)
+        FLAG_THIRD_BYTE(Byte_From_Kind(KIND_BLANK))
+        == FLAG_TYPE(KIND_BLANK)
     );
     g_cell_aligned_end.header.bits = (
         FLAG_FIRST_BYTE(BASE_BYTE_WILD)
-            | FLAG_THIRD_BYTE(Byte_From_Type(TYPE_BLANK))
+            | FLAG_THIRD_BYTE(Byte_From_Kind(KIND_BLANK))
     );
 
     static const void* packed = &g_cell_aligned_end;  // "packed feed items"
@@ -202,7 +202,7 @@ Array* Pop_Stack_Values_Core(Flags flags, StackIndex base) {
     Count count = 0;
     for (; count < len; ++count, ++src, ++dest) {
         possibly(src->header.bits & CELL_MASK_PERSIST);  // all bits copied [1]
-        if (Type_Of_Raw(src) >= MIN_TYPE_ANTIFORM) {  // ok in *some* arrays
+        if (Kind_Of_Raw(src) >= MIN_KIND_ANTIFORM) {  // ok in *some* arrays
             possibly(Is_Bedrock(src));
             if (flavor < MIN_FLAVOR_ANTIFORMS_OK)
                 crash ("Unexpected antiform found on data stack");

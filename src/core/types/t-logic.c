@@ -93,7 +93,7 @@ DECLARE_NATIVE(LOGIC_Q)
 
     Stable* v = ARG(VALUE);
 
-    return LOGIC_OUT(Is_Logic_Type(Type_Of(v)));
+    return LOGIC_OUT(Is_Logic_Kind(Kind_Of(v)));
 }
 
 

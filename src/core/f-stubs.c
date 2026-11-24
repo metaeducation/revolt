@@ -199,25 +199,25 @@ REBI64 Int64s(const Stable* val, REBINT sign)
 
 
 //
-//  Datatype_From_Type: C
+//  Kind_Cell_From_Kind: C
 //
 // Returns the specified datatype Value from the LIB context.
 // The datatypes are all at the head of the LIB context.
 //
-const Stable* Datatype_From_Type(Type type)
+const Stable* Kind_Cell_From_Kind(Kind kind)
 {
-    assert(type <= MAX_TYPE_ANTIFORM);
+    assert(kind <= MAX_KIND_ANTIFORM);
     Patch* patch;
-    if (Is_Quoted_Type(type))
-        patch = &g_datatype_patches[  // !!! fix: wasted space
-            Byte_From_Type(TYPE_QUOTED_1_TIME_NONQUASI)
+    if (Is_Quoted_Kind(kind))
+        patch = &g_kind_cell_patches[  // !!! fix: wasted space
+            Byte_From_Kind(KIND_QUOTED_1_TIME_NONQUASI)
         ];
-    else if (Is_Logic_Type(type))
-        patch = &g_datatype_patches[
-            Byte_From_Type(TYPE_LOGIC_NULL)
+    else if (Is_Logic_Kind(kind))
+        patch = &g_kind_cell_patches[
+            Byte_From_Kind(KIND_LOGIC_NULL)
         ];
     else
-        patch = &g_datatype_patches[Byte_From_Type(type)];
+        patch = &g_kind_cell_patches[Byte_From_Kind(kind)];
     const Stable* datatype = cast(Stable*, Stub_Cell(patch));
     assert(Is_Kind(datatype));
     return datatype;
@@ -225,25 +225,25 @@ const Stable* Datatype_From_Type(Type type)
 
 
 //
-//  Datatype_From_Heart: C
+//  Kind_Cell_From_Heart: C
 //
-const Stable* Datatype_From_Heart(Heart heart)
+const Stable* Kind_Cell_From_Heart(Heart heart)
 {
-    return Datatype_From_Type(unwrap Type_From_Heart(heart));
+    return Kind_Cell_From_Kind(unwrap Type_From_Heart(heart));
 }
 
 
 //
-//  Datatype_Of_Possibly_Unstable: C
+//  Kind_Cell_Of_Possibly_Unstable: C
 //
 // Returns the datatype value for the given value.
 // The datatypes are all at the head of the context.
 //
-const Stable* Datatype_Of_Possibly_Unstable(const Value* v)
+const Stable* Kind_Cell_Of_Possibly_Unstable(const Value* v)
 {
-    Option(Type) type = Type_Of_Possibly_Unstable(v);
-    if (type)
-        return Datatype_From_Type(unwrap type);
+    Option(Kind) kind = Kind_Of_Possibly_Unstable(v);
+    if (kind)
+        return Kind_Cell_From_Kind(unwrap kind);
 
     const ExtraHeart* ext_heart = Cell_Extra_Heart(v);
     assert(Is_Stub_Patch(ext_heart));
@@ -255,37 +255,37 @@ const Stable* Datatype_Of_Possibly_Unstable(const Value* v)
 
 
 //
-//  Datatype_Of_Fundamental: C
+//  Kind_Cell_Of_Fundamental: C
 //
-const Stable* Datatype_Of_Fundamental(const Element* value)
+const Stable* Kind_Cell_Of_Fundamental(const Element* value)
 {
     assert(Any_Fundamental(value));
-    return Datatype_Of(value);
+    return Kind_Cell_Of(value);
 }
 
 
 //
-//  Datatype_Of_Builtin_Fundamental: C
+//  Kind_Cell_Of_Builtin_Fundamental: C
 //
-const Stable* Datatype_Of_Builtin_Fundamental(const Element* value)
+const Stable* Kind_Cell_Of_Builtin_Fundamental(const Element* value)
 {
     assert(Any_Fundamental(value));
 
-    Option(Type) type = Type_Of(value);
-    assert(type);
-    return Datatype_From_Type(unwrap type);
+    Option(Kind) kind = Kind_Of(value);
+    assert(kind);
+    return Kind_Cell_From_Kind(unwrap kind);
 }
 
 //
-//  Type_Of_Builtin_Fundamental: C
+//  Kind_Of_Builtin_Fundamental: C
 //
-Type Type_Of_Builtin_Fundamental(const Element* value)
+Kind Kind_Of_Builtin_Fundamental(const Element* value)
 {
     assert(Any_Fundamental(value));
 
-    Option(Type) type = Type_Of(value);
-    assert(type);
-    return unwrap type;
+    Option(Kind) kind = Kind_Of(value);
+    assert(kind);
+    return unwrap kind;
 }
 
 
@@ -436,7 +436,7 @@ REBLEN Part_Len_May_Modify_Index(
     else {  // must be same series
         if (
             Is_Rune(part)  // !!! v-- allow AS alias?
-            or not Have_Same_Type(series, part)
+            or not Have_Same_Kind(series, part)
             or Cell_Flex(series) != Cell_Flex(part)
         ){
             panic (Error_Invalid_Part_Raw(part));
@@ -499,7 +499,7 @@ int64_t Add_Max(Option(Heart) heart, int64_t n, int64_t m, int64_t maxi)
     int64_t r = n + m;
     if (r < -maxi or r > maxi) {
         if (heart)
-            panic (Error_Type_Limit_Raw(Datatype_From_Heart(unwrap heart)));
+            panic (Error_Type_Limit_Raw(Kind_Cell_From_Heart(unwrap heart)));
         r = r > 0 ? maxi : -maxi;
     }
     return r;
@@ -513,7 +513,7 @@ int64_t Mul_Max(Heart heart, int64_t n, int64_t m, int64_t maxi)
 {
     int64_t r = n * m;
     if (r < -maxi or r > maxi)
-        panic (Error_Type_Limit_Raw(Datatype_From_Heart(heart)));
+        panic (Error_Type_Limit_Raw(Kind_Cell_From_Heart(heart)));
     return i_cast(int, r); // !!! (?) review this cast
 }
 
@@ -528,7 +528,7 @@ Result(Element*) Unsingleheart_Sequence(Element* seq)
 {
     assert(Has_Sequence_Heart(seq));
     assert(not Sigil_Of(seq));
-    assert(Type_Of_Raw(seq) <= MAX_TYPE_NOQUOTE_NOQUASI);
+    assert(Kind_Of_Raw(seq) <= MAX_KIND_NOQUOTE_NOQUASI);
 
     if (not Sequence_Has_Pointer(seq))
         goto report_error;  // compressed bytes don't encode blanks

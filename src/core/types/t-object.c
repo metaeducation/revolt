@@ -412,7 +412,7 @@ IMPLEMENT_GENERIC(MAKE, Is_Frame)
 {
     INCLUDE_PARAMS_OF_MAKE;
 
-    assert(Datatype_Type(ARG(TYPE)) == TYPE_FRAME);
+    assert(Kind_Cell_Kind(ARG(TYPE)) == KIND_FRAME);
 
     Element* arg = ARG(DEF);
 
@@ -484,7 +484,7 @@ IMPLEMENT_GENERIC(MAKE, Is_Module)
 {
     INCLUDE_PARAMS_OF_MAKE;
 
-    assert(Datatype_Builtin_Heart(ARG(TYPE)) == HEART_MODULE);
+    assert(Kind_Cell_Builtin_Heart(ARG(TYPE)) == HEART_MODULE);
 
     Element* arg = ARG(DEF);
 
@@ -541,7 +541,7 @@ IMPLEMENT_GENERIC(MAKE, Is_Object)
         return_fail (Error_Bad_Make(HEART_OBJECT, arg));
     }
 
-    assert(Datatype_Builtin_Heart(type) == HEART_OBJECT);
+    assert(Kind_Cell_Builtin_Heart(type) == HEART_OBJECT);
 
     if (Is_Block(arg)) {
         const Element* tail;
@@ -605,11 +605,11 @@ IMPLEMENT_GENERIC(AS, Any_Context)
     INCLUDE_PARAMS_OF_AS;
 
     Element* v = Element_ARG(VALUE);
-    Heart as = Datatype_Builtin_Heart(ARG(TYPE));
-    Option(Type) from = Type_Of(v);
+    Heart as = Kind_Cell_Builtin_Heart(ARG(TYPE));
+    Option(Kind) from = Kind_Of(v);
 
     if (
-        (from == TYPE_OBJECT or from == TYPE_URL)
+        (from == KIND_OBJECT or from == KIND_URL)
         and (as == HEART_OBJECT or as == HEART_URL)
     ){
         // we can alias it
@@ -1183,7 +1183,7 @@ IMPLEMENT_GENERIC(TO, Any_Context)
     Element* context = Element_ARG(VALUE);
     Context* c = Cell_Context(context);
     Heart heart = Heart_Of_Builtin_Fundamental(context);
-    Heart to = Datatype_Builtin_Heart(ARG(TYPE));
+    Heart to = Kind_Cell_Builtin_Heart(ARG(TYPE));
     assert(heart != to);  // TO should have called COPY in this case
 
     if (to == HEART_PORT) {
@@ -1922,7 +1922,7 @@ IMPLEMENT_GENERIC(MOLDIFY, Is_Frame)
     Element* v = Element_ARG(VALUE);
     Molder* mo = Cell_Handle_Pointer(Molder, ARG(MOLDER));
 
-    if (Type_Of_Raw(v) != TYPE_QUASIFORM) {
+    if (Kind_Of_Raw(v) != KIND_QUASIFORM) {
         return GENERIC_CFUNC(MOLDIFY, Any_Context)(LEVEL);  // heeds ARG(FORM)
     }
 

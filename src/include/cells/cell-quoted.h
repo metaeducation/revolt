@@ -56,33 +56,33 @@
 //
 
 INLINE Count Quotes_Of(const Element* v) {
-    assert(Type_Of_Raw(v) < MIN_TYPE_ANTIFORM);
-    if (Type_Of_Raw(v) <= MAX_TYPE_NOQUOTE_QUASI_OK)
+    assert(Kind_Of_Raw(v) < MIN_KIND_ANTIFORM);
+    if (Kind_Of_Raw(v) <= MAX_KIND_NOQUOTE_QUASI_OK)
         return 0;
-    return (Byte_From_Type(Type_Of_Raw(v)) - NOQUOTE_63) >> 1;
+    return (Byte_From_Kind(Kind_Of_Raw(v)) - NOQUOTE_63) >> 1;
 }
 
-INLINE Count Quotes_From_Lift_Byte(TypeEnum lift) {
-    assert(lift < MIN_TYPE_ANTIFORM);
-    if (lift <= MAX_TYPE_NOQUOTE_QUASI_OK)
+INLINE Count Quotes_From_Lift_Byte(KindEnum lift) {
+    assert(lift < MIN_KIND_ANTIFORM);
+    if (lift <= MAX_KIND_NOQUOTE_QUASI_OK)
         return 0;
-    return (Byte_From_Type(lift) - NOQUOTE_63) >> 1;
+    return (Byte_From_Kind(lift) - NOQUOTE_63) >> 1;
 }
 
 // Fast test for quotedness when you know the value can't be an antiform (e.g.
 // it's an Element).
 //
 #define Is_Quoted(v) \
-    (Type_Of_Raw(Readable_Cell(Known_Element(v))) > MAX_TYPE_NOQUOTE_QUASI_OK)
+    (Kind_Of_Raw(Readable_Cell(Known_Element(v))) > MAX_KIND_NOQUOTE_QUASI_OK)
 
 // Slower test for quotedness when you can't rule out antiforms (you have to
 // check a second range of the TYPE_BYTE).
 //
 INLINE bool Is_Cell_Quoted_Core(const Cell* cell) {
-    assert(Type_Of_Raw(cell) < MIN_TYPE_BEDROCK);
-    if (Type_Of_Raw(cell) <= MAX_TYPE_NOQUOTE_QUASI_OK)
+    assert(Kind_Of_Raw(cell) < MIN_KIND_BEDROCK);
+    if (Kind_Of_Raw(cell) <= MAX_KIND_NOQUOTE_QUASI_OK)
         return false;
-    if (Type_Of_Raw(cell) >= MIN_TYPE_ANTIFORM)
+    if (Kind_Of_Raw(cell) >= MIN_KIND_ANTIFORM)
         return false;
     return true;  // all "middle" values are quoted
 }
@@ -94,7 +94,7 @@ INLINE bool Is_Cell_Quoted_Core(const Cell* cell) {
     Is_Cell_Quoted_Core(Readable_Cell(Known_Stable(v)))
 
 #define Any_Fundamental(v) \
-    (Type_Of_Raw(Readable_Cell(Known_Stable(v))) <= MAX_TYPE_NOQUOTE_NOQUASI)
+    (Kind_Of_Raw(Readable_Cell(Known_Stable(v))) <= MAX_KIND_NOQUOTE_NOQUASI)
 
 #define Is_Quoted_Form_Of(heartname, v) \
     Cell_Has_Lift_Sigil_Heart(Known_Stable(v), \
@@ -104,7 +104,7 @@ INLINE bool Is_Cell_Quoted_Core(const Cell* cell) {
 // Turns X into 'X, or '''[1 + 2] into '''''(1 + 2), etc.
 //
 INLINE Element* Quotify_Depth(Element* v, Count depth) {
-    assert(Type_Of_Raw(v) < MIN_TYPE_ANTIFORM);
+    assert(Kind_Of_Raw(v) < MIN_KIND_ANTIFORM);
 
     if (depth == 0)
         return v;
@@ -112,10 +112,10 @@ INLINE Element* Quotify_Depth(Element* v, Count depth) {
     if (Quotes_Of(v) + depth >  MAX_QUOTE_DEPTH_64)
         panic ("Quoting Depth of 64 Exceeded");
 
-    if (Type_Of_Raw(v) <= MAX_TYPE_NOQUOTE_NOQUASI)
+    if (Kind_Of_Raw(v) <= MAX_KIND_NOQUOTE_NOQUASI)
         LIFT_BYTE(v) = NOQUOTE_63;
     else
-        possibly(Type_Of_Raw(v) == TYPE_QUASIFORM);  // want to keep quasi bit
+        possibly(Kind_Of_Raw(v) == KIND_QUASIFORM);  // want to keep quasi bit
 
     LIFT_BYTE(v) += Quote_Shift(depth);
 
@@ -125,14 +125,14 @@ INLINE Element* Quotify_Depth(Element* v, Count depth) {
 #define Quote_Cell(v)  Quotify_Depth((v), 1)
 
 INLINE Element* Unquote_Quoted_Cell(Element* v) {
-    assert(Type_Of_Raw(v) > MAX_TYPE_NOQUOTE_QUASI_OK);
+    assert(Kind_Of_Raw(v) > MAX_KIND_NOQUOTE_QUASI_OK);
 
     LIFT_BYTE(v) -= Quote_Shift(1);
-    possibly(Type_Of_Raw(v) == TYPE_QUASIFORM);
+    possibly(Kind_Of_Raw(v) == KIND_QUASIFORM);
     if (LIFT_BYTE(v) == NOQUOTE_63) {
         Sigil sigil = Sigil_From_Crumb(HEARTSIGIL_BYTE(v) >> BYTE_SIGIL_SHIFT);
         if (sigil)
-            Tweak_Cell_Lift_Byte(v, Type_From_Sigil(sigil));
+            Tweak_Cell_Lift_Byte(v, Kind_From_Sigil(sigil));
         else
             Tweak_Cell_Lift_Byte(v, Type_From_Heart(Heart_Of(v)));
     }
@@ -140,26 +140,26 @@ INLINE Element* Unquote_Quoted_Cell(Element* v) {
 }
 
 INLINE void Normalize_Cell(Cell* cell) {  // drop quoted/quasi/anti, keep sigil
-    possibly(Type_Of_Raw(cell) >= MIN_TYPE_BEDROCK);  // normalizes bedrock too
-    if (Type_Of_Raw(cell) < MIN_TYPE_HEART) {
-        possibly(Type_Of_Raw(cell) == TYPE_0_constexpr);  // extended, no Sigil
+    possibly(Kind_Of_Raw(cell) >= MIN_KIND_BEDROCK);  // normalizes bedrock too
+    if (Kind_Of_Raw(cell) < MIN_KIND_HEART) {
+        possibly(Kind_Of_Raw(cell) == KIND_0_constexpr);  // extended, no Sigil
         assert(
             (HEARTSIGIL_BYTE(cell) >> BYTE_SIGIL_SHIFT) == LIFT_BYTE(cell)
         );
     }
-    else if (Type_Of_Raw(cell) <= MAX_TYPE_HEART) {  // no Sigil, equal
+    else if (Kind_Of_Raw(cell) <= MAX_KIND_HEART) {  // no Sigil, equal
         assert(
-            Type_Of_Raw(cell)
-            == ii_cast(TypeEnum, Type_From_Heart(Heart_Of(cell)))
+            Kind_Of_Raw(cell)
+            == ii_cast(KindEnum, Type_From_Heart(Heart_Of(cell)))
         );
     }
     else {
-        possibly(Type_Of_Raw(cell) == TYPE_QUASIFORM);
-        Option(Type) sigiled_type = Type_From_Byte(
+        possibly(Kind_Of_Raw(cell) == KIND_QUASIFORM);
+        Option(Kind) sigiled_kind = Kind_From_Byte(
             HEARTSIGIL_BYTE(cell) >> BYTE_SIGIL_SHIFT
         );
-        if (sigiled_type)
-            Tweak_Cell_Lift_Byte(cell, sigiled_type);
+        if (sigiled_kind)
+            Tweak_Cell_Lift_Byte(cell, unwrap sigiled_kind);
         else
             Tweak_Cell_Lift_Byte(cell, Type_From_Heart(Heart_Of(cell)));
     }
@@ -172,20 +172,20 @@ INLINE Count Noquotify_Cell(Element* elem) {
     Count quotes = Quotes_Of(elem);
     if (quotes == 0)
         return 0;
-    if (Byte_From_Type(Type_Of_Raw(elem)) & NONQUASI_BIT)
+    if (Byte_From_Kind(Kind_Of_Raw(elem)) & NONQUASI_BIT)
         Clear_Cell_Quotes_And_Quasi(elem);  // no quasi to remove, so it's ok
     else
-        Tweak_Cell_Lift_Byte(elem, TYPE_QUASIFORM);  // already quasi
+        Tweak_Cell_Lift_Byte(elem, KIND_QUASIFORM);  // already quasi
     return quotes;
 }
 
 INLINE bool Have_Matching_Lift_Levels(const Stable* a, const Stable* b) {
-    if (Type_Of_Raw(a) <= MAX_TYPE_NOQUOTE_NOQUASI)
-        return Type_Of_Raw(b) <= MAX_TYPE_NOQUOTE_NOQUASI;
-    if (Type_Of_Raw(b) <= MAX_TYPE_NOQUOTE_NOQUASI)
+    if (Kind_Of_Raw(a) <= MAX_KIND_NOQUOTE_NOQUASI)
+        return Kind_Of_Raw(b) <= MAX_KIND_NOQUOTE_NOQUASI;
+    if (Kind_Of_Raw(b) <= MAX_KIND_NOQUOTE_NOQUASI)
         return false;
     return (
-        ii_cast(TypeEnum, Type_Of_Raw(a)) == ii_cast(TypeEnum, Type_Of_Raw(b))
+        ii_cast(KindEnum, Kind_Of_Raw(a)) == ii_cast(KindEnum, Kind_Of_Raw(b))
     );
 }
 
@@ -220,14 +220,14 @@ INLINE bool Have_Matching_Lift_Levels(const Stable* a, const Stable* b) {
 
 #if CHECK_CELL_SUBCLASSES
     INLINE bool Is_Antiform(const Value* v) {
-        assert(Type_Of_Raw(v) < MIN_TYPE_BEDROCK);
-        return Type_Of_Raw(Readable_Cell(v)) >= MIN_TYPE_ANTIFORM;
+        assert(Kind_Of_Raw(v) < MIN_KIND_BEDROCK);
+        return Kind_Of_Raw(Readable_Cell(v)) >= MIN_KIND_ANTIFORM;
     }
 
     INLINE bool Is_Antiform(const Element* v) = delete;
 #else
     #define Is_Antiform(v) \
-        (Type_Of_Raw(Readable_Cell(v)) >= MIN_TYPE_ANTIFORM)
+        (Kind_Of_Raw(Readable_Cell(v)) >= MIN_KIND_ANTIFORM)
 #endif
 
 #define Not_Antiform(v) (not Is_Antiform(v))
@@ -235,7 +235,7 @@ INLINE bool Have_Matching_Lift_Levels(const Stable* a, const Stable* b) {
 #undef Any_Antiform  // Is_Antiform() faster than auto-generated macro [1]
 
 #define Is_Lifted_Antiform(v) \
-    (Type_Of_Raw(Readable_Cell(v)) == TYPE_QUASIFORM)
+    (Kind_Of_Raw(Readable_Cell(v)) == KIND_QUASIFORM)
 
 
 //=//// UNSTABLE ANTIFORMS ////////////////////////////////////////////////=//
@@ -252,7 +252,7 @@ INLINE bool Have_Matching_Lift_Levels(const Stable* a, const Stable* b) {
 //
 // 1. When antiforms are created, they use two distinct lift states: one for
 //    stable and another for unstable.  This makes testing for antiforms
-//    "slower" (have to test >= MIN_TYPE_ANTIFORM v. simple equality), but
+//    "slower" (have to test >= MIN_KIND_ANTIFORM v. simple equality), but
 //    it makes testing for unstable antiforms very fast (which is nice, since
 //    that has to be done very often).
 //
@@ -268,7 +268,7 @@ INLINE bool Have_Matching_Lift_Levels(const Stable* a, const Stable* b) {
 
 #if NO_RUNTIME_CHECKS
     #define Is_Cell_Stable(v) \
-        (Type_Of_Raw(v) <= MAX_TYPE_STABLE)  // it's really fast! [1]
+        (Kind_Of_Raw(v) <= MAX_KIND_STABLE)  // it's really fast! [1]
 
     #define Is_Antiform_Stable  Is_Cell_Stable  // equivalent [2]
 #else
@@ -276,9 +276,9 @@ INLINE bool Have_Matching_Lift_Levels(const Stable* a, const Stable* b) {
         possibly(not Is_Antiform(v));  // general check for any Value
 
         Assert_Cell_Readable(v);
-        assert(Type_Of_Raw(v) < MIN_TYPE_BEDROCK);
+        assert(Kind_Of_Raw(v) < MIN_KIND_BEDROCK);
 
-        return Type_Of_Raw(v) <= MAX_TYPE_STABLE;
+        return Kind_Of_Raw(v) <= MAX_KIND_STABLE;
     }
 
     #define Is_Cell_Stable(v) \
@@ -286,7 +286,7 @@ INLINE bool Have_Matching_Lift_Levels(const Stable* a, const Stable* b) {
 
     INLINE bool Is_Antiform_Stable_Core(const Value* a) {  // narrow check [2]
         unnecessary(Readable_Cell(a));  // Is_Antiform() checked readable
-        assert(Type_Of_Raw(a) >= MIN_TYPE_ANTIFORM);
+        assert(Kind_Of_Raw(a) >= MIN_KIND_ANTIFORM);
         impossible(0 != (a->header.bits & CELL_MASK_SIGIL));
         return Is_Cell_Stable(a);
     }
@@ -301,7 +301,7 @@ INLINE bool Have_Matching_Lift_Levels(const Stable* a, const Stable* b) {
 INLINE bool Is_Lifted_Unstable_Antiform(const Value* v) {  // costs more [3]
     unnecessary(Readable_Cell(v));  // assume Is_Antiform() checked readable
 
-    if (Type_Of_Raw(v) != TYPE_QUASIFORM)
+    if (Kind_Of_Raw(v) != KIND_QUASIFORM)
         return false;  // not quasiform so not lifted unstable
 
     possibly(0 != (v->header.bits & CELL_MASK_SIGIL));  // quasi sigils ok
@@ -341,7 +341,7 @@ MUTABLE_IF_C(Option(Element*), INLINE) Try_As_Element(CONST_IF_C(Stable*) v_) {
 
 MUTABLE_IF_C(Element*, INLINE) Ensure_Element(CONST_IF_C(Value*) cell) {
     CONSTABLE(Value*) v = m_cast(Value*, cell);
-    if (Type_Of_Raw(v) >= MIN_TYPE_ANTIFORM)
+    if (Kind_Of_Raw(v) >= MIN_KIND_ANTIFORM)
         panic (Error_Bad_Antiform(v));
     return As_Element(v);
 }
@@ -361,25 +361,25 @@ INLINE Result(Value*) Coerce_Quasiform_To_Antiform(Exact(Value*) atom);
 INLINE Result(Element*) Coerce_To_Quasiform(Exact(Element*) v);
 
 #define Is_Quasiform(v) \
-    (Type_Of_Core(Readable_Cell(Known_Stable(v))) == TYPE_QUASIFORM)
+    (Kind_Of_Core(Readable_Cell(Known_Stable(v))) == KIND_QUASIFORM)
 
 INLINE Element* Unquasify(Element* elem) {
-    assert(Type_Of_Raw(elem) == TYPE_QUASIFORM);
+    assert(Kind_Of_Raw(elem) == KIND_QUASIFORM);
     Clear_Cell_Quotes_And_Quasi(elem);
     return elem;
 }
 
 INLINE Element* Quasify_Antiform(Exact(Stable*) v) {
     assert(Is_Antiform(v));
-    Tweak_Cell_Lift_Byte(v, TYPE_QUASIFORM);  // all antiforms can be quasi
+    Tweak_Cell_Lift_Byte(v, KIND_QUASIFORM);  // all antiforms can be quasi
     return raw_cast(Element*, v);
 }
 
 INLINE Element* Reify_If_Antiform(Value* v) {
-    if (Type_Of_Raw(v) < MIN_TYPE_ANTIFORM)
+    if (Kind_Of_Raw(v) < MIN_KIND_ANTIFORM)
         return As_Element(v);
-    assert(Type_Of_Raw(v) < MIN_TYPE_BEDROCK);
-    Tweak_Cell_Lift_Byte(v, TYPE_QUASIFORM);  // all antiforms can become quasi
+    assert(Kind_Of_Raw(v) < MIN_KIND_BEDROCK);
+    Tweak_Cell_Lift_Byte(v, KIND_QUASIFORM);  // all antiforms can become quasi
     return As_Element(v);
 }
 
@@ -400,9 +400,9 @@ INLINE Element* Reify_If_Antiform(Value* v) {
 
 INLINE bool Not_Lifted(const Value* v) {
     Assert_Cell_Readable(v);
-    if (Type_Of_Raw(v) <= MAX_TYPE_NOQUOTE_NOQUASI)
+    if (Kind_Of_Raw(v) <= MAX_KIND_NOQUOTE_NOQUASI)
         return true;  // fundamental
-    if (Type_Of_Raw(v) >= MIN_TYPE_ANTIFORM)
+    if (Kind_Of_Raw(v) >= MIN_KIND_ANTIFORM)
         return true;  // antiform
     return false;  // quoted or quasi
 }
@@ -411,16 +411,16 @@ INLINE bool Not_Lifted(const Value* v) {
     (not Not_Lifted(v))  // anti or fundamental
 
 INLINE Dual* Lift_Cell(Value* v) {
-    if (Type_Of_Raw(v) < MIN_TYPE_ANTIFORM)
+    if (Kind_Of_Raw(v) < MIN_KIND_ANTIFORM)
         return As_Dual(Quote_Cell(As_Element(v)));  // non-antiform -> quoted
 
-    assert(Type_Of_Raw(v) < MIN_TYPE_BEDROCK);
-    Tweak_Cell_Lift_Byte(v, TYPE_QUASIFORM);  // unstable+stable become quasi
+    assert(Kind_Of_Raw(v) < MIN_KIND_BEDROCK);
+    Tweak_Cell_Lift_Byte(v, KIND_QUASIFORM);  // unstable+stable become quasi
     return As_Dual(v);
 }
 
 INLINE Result(Value*) Unlift_Cell_No_Decay_Core(Value* v) {
-    if (Type_Of_Raw(v) == TYPE_QUASIFORM) {
+    if (Kind_Of_Raw(v) == KIND_QUASIFORM) {
         trap (
           Coerce_Quasiform_To_Antiform(v)
         );

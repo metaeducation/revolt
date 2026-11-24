@@ -179,10 +179,10 @@ bool Pushed_Continuation(
 
 } switch_on_sigil: {
 
-    Type type = opt Type_Of(branch);
+    Kind kind = opt Kind_Of(branch);
 
-    switch (type) {
-      case TYPE_BLOCK:  // plain execution
+    switch (kind) {
+      case KIND_BLOCK:  // plain execution
         binding = Derive_Binding(binding, branch);
         goto handle_list_with_adjusted_binding;
 
@@ -207,7 +207,7 @@ bool Pushed_Continuation(
 
         goto pushed_continuation; }
 
-      case TYPE_QUASIFORM: {
+      case KIND_QUASIFORM: {
         require (
           Level* dummy = Make_End_Level(
             &Just_Use_Out_Executor,
@@ -224,13 +224,13 @@ bool Pushed_Continuation(
             Force_Cell_Heavy(Level_Out(dummy));
         goto pushed_continuation; }  /* should be "just use out" */
 
-      case TYPE_METAFORM:
+      case KIND_METAFORM:
         break;  // define behavior!
 
-      case TYPE_PINNED:
+      case KIND_PINNED:
         break;
 
-      case TYPE_TIED: {  // note: bound (use 'quoted to avoid binding)
+      case KIND_TIED: {  // note: bound (use 'quoted to avoid binding)
         require (
           Level* dummy = Make_End_Level(
             &Just_Use_Out_Executor,
@@ -244,7 +244,7 @@ bool Pushed_Continuation(
         );
         goto pushed_continuation; }  /* should be "just use out" */
 
-      case TYPE_FENCE: {  // WRAP, then execute
+      case KIND_FENCE: {  // WRAP, then execute
         const Element* tail;
         const Element* at = List_At(&tail, branch);
         VarList* parent = nullptr;
@@ -263,7 +263,7 @@ bool Pushed_Continuation(
         binding = varlist;  // update binding
         goto handle_list_with_adjusted_binding; }
 
-      case TYPE_CHAIN: {  // effectively REDUCE
+      case KIND_CHAIN: {  // effectively REDUCE
         if (not Is_Get_Block(branch))
             panic ("GET-BLOCK! is only CHAIN branch currently working");
 
@@ -295,7 +295,7 @@ bool Pushed_Continuation(
         Push_Level(L);
         goto pushed_continuation; }}
 
-      case TYPE_PATH: {
+      case KIND_PATH: {
         DECLARE_VALUE (temp);
         Length len = Sequence_Len(branch);
         Element *last = Copy_Sequence_At(temp, branch, len - 1);
@@ -315,7 +315,7 @@ bool Pushed_Continuation(
         break;
     }
 
-    if (Is_Quoted_Type(type)) {  // not bound (use $tied to get a binding)
+    if (Is_Quoted_Kind(kind)) {  // not bound (use $tied to get a binding)
         require (
           Level* dummy = Make_End_Level(
             &Just_Use_Out_Executor, FLAG_STATE_BYTE(1)

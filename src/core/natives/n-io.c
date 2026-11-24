@@ -351,16 +351,16 @@ DECLARE_NATIVE(NEW_LINE_Q)
 REBLEN Milliseconds_From_Value(const Stable* v) {
     REBINT msec;
 
-    switch (opt Type_Of(v)) {
-    case TYPE_INTEGER:
+    switch (opt Kind_Of(v)) {
+    case KIND_INTEGER:
         msec = 1000 * Int32(v);
         break;
 
-    case TYPE_DECIMAL:
+    case KIND_DECIMAL:
         msec = cast(REBINT, 1000 * VAL_DECIMAL(v));
         break;
 
-    case TYPE_TIME:
+    case KIND_TIME:
         msec = cast(REBINT, VAL_NANO(v) / (SEC_SEC / 1000));
         break;
 

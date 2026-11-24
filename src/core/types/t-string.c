@@ -318,7 +318,7 @@ IMPLEMENT_GENERIC(MAKE, Any_String)
 {
     INCLUDE_PARAMS_OF_MAKE;
 
-    Heart heart = Datatype_Builtin_Heart(ARG(TYPE));
+    Heart heart = Kind_Cell_Builtin_Heart(ARG(TYPE));
     assert(Any_String_Heart(heart) or Any_Utf8_Heart(heart));  // rune uses [1]
 
     Element* def = ARG(DEF);
@@ -887,7 +887,7 @@ IMPLEMENT_GENERIC(OLDGENERIC, Any_String)
       case SYM_SWAP: {
         Stable* arg = ARG_N(2);
 
-        if (not Have_Same_Type(v, arg))
+        if (not Have_Same_Kind(v, arg))
             panic (Error_Not_Same_Type_Raw());
 
         Strand* v_str = Cell_Strand_Ensure_Mutable(v);
@@ -1015,7 +1015,7 @@ IMPLEMENT_GENERIC(AS, Any_String)
     INCLUDE_PARAMS_OF_AS;
 
     Element* string = Element_ARG(VALUE);
-    Heart as = Datatype_Builtin_Heart(ARG(TYPE));
+    Heart as = Kind_Cell_Builtin_Heart(ARG(TYPE));
 
     require (
       Alias_Any_String_As(OUT, string, as)

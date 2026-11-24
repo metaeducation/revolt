@@ -461,7 +461,7 @@ DECLARE_NATIVE(REVERSE_OF)
     if (Try_Dispatch_Generic(&bounce, REVERSE_OF, v, LEVEL))
         return bounce;
 
-    const Stable* datatype = Datatype_Of_Fundamental(v);
+    const Stable* datatype = Kind_Cell_Of_Fundamental(v);
     if (
         not Handles_Generic(REVERSE, datatype)
         or not Handles_Generic(COPY, datatype)

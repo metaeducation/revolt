@@ -328,11 +328,11 @@ void Assert_Cell_Marked_Correctly(const Cell* v)
         Assert_Flex_Term_If_Needed(a);
         assert(Is_Base_Marked(a));
 
-        if (Type_Of_Raw(v) == TYPE_KIND) {
+        if (Kind_Of_Raw(v) == KIND_KIND) {
             const Stable* value = cast(Stable*, v);
             assert(
-                ii_cast(TypeEnum, Datatype_Type(value))
-                == ii_cast(TypeEnum, Datatype_Type_Slow_Debug(value))
+                ii_cast(KindEnum, Kind_Cell_Kind(value))
+                == ii_cast(KindEnum, Kind_Cell_Kind_Slow_Debug(value))
             );
         }
         break; }
@@ -420,7 +420,7 @@ void Assert_Array_Marked_Correctly(const Array* a) {
         assert(Any_Context(archetype));
         assert(
             archetype->extra.base == nullptr
-            or Type_Of(archetype) == TYPE_FRAME
+            or Kind_Of(archetype) == KIND_FRAME
         );
 
         // These queueings cannot be done in Queue_Mark_Context_Deep

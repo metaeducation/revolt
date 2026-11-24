@@ -136,7 +136,7 @@ INLINE bool Scanner_Mode_Matches(Level* L, Byte mode) {
 }
 
 INLINE Sigil Sigil_From_Token(Token t) {
-    Sigil sigil = Sigil_From_Type(Type_From_Byte_Or_0(t));
+    Sigil sigil = Sigil_From_Kind(Kind_From_Byte_Or_0(t));
     assert(sigil != SIGIL_0);
     assert(sigil <= MAX_SIGIL);
     return sigil;
@@ -3118,13 +3118,13 @@ static Bounce Scanner_Executor_Core(Level* const L) {
     sigil_before = Cell_Underlying_Sigil(head);
 
     if (quotes_before != 0) {
-        if (Byte_From_Type(Type_Of_Raw(head)) & NONQUASI_BIT)
+        if (Byte_From_Kind(Kind_Of_Raw(head)) & NONQUASI_BIT)
             Clear_Cell_Quotes_And_Quasi(head);
         else
-            Tweak_Cell_Lift_Byte(head, TYPE_QUASIFORM);
+            Tweak_Cell_Lift_Byte(head, KIND_QUASIFORM);
     }
 
-    if (Type_Of_Raw(head) != TYPE_QUASIFORM)
+    if (Kind_Of_Raw(head) != KIND_QUASIFORM)
         Clear_Cell_Sigil(head);
 
 } trap_pop: {
@@ -3164,7 +3164,7 @@ static Bounce Scanner_Executor_Core(Level* const L) {
         Add_Cell_Sigil(TOP_ELEMENT, unwrap sigil_before);
 
     if (quotes_before != 0)
-        Tweak_Cell_Lift_Byte(TOP_ELEMENT, Type_From_Byte(
+        Tweak_Cell_Lift_Byte(TOP_ELEMENT, Kind_From_Byte(
             NOQUOTE_63 + Quote_Shift(quotes_before)
         ));
 

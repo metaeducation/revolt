@@ -58,9 +58,9 @@ INLINE Result(Value*) Coerce_Quasiform_To_Antiform(Exact(Value*) v){  // [1]
 
     if (
         (elem->header.bits & (FLAG_LIFT_BYTE(255) | CELL_MASK_SIGIL))
-            != FLAG_TYPE(TYPE_QUASIFORM)
+            != FLAG_TYPE(KIND_QUASIFORM)
     ){
-        if (Type_Of(elem) != TYPE_QUASIFORM)
+        if (Kind_Of(elem) != KIND_QUASIFORM)
             return_fail (
                 Error_User("Can only coerce quasiforms to antiforms")
             );
@@ -88,21 +88,21 @@ INLINE Result(Value*) Coerce_Quasiform_To_Antiform(Exact(Value*) v){  // [1]
         if (Frame_Lens(elem))
             Tweak_Frame_Lens_Or_Label(elem, ANONYMOUS);  // show only inputs
         Force_Phase_Final(Frame_Phase(elem));
-        Tweak_Cell_Lift_Byte(v, TYPE_ACTION);
+        Tweak_Cell_Lift_Byte(v, KIND_ACTION);
         break; }
 
       case HEART_OBJECT_SIGNIFYING_CLASS: {
-        Tweak_Cell_Lift_Byte(v, TYPE_CLASS);
+        Tweak_Cell_Lift_Byte(v, KIND_CLASS);
         break; }
 
       case HEART_BLOCK_SIGNIFYING_SPLICE: {
         Tweak_Cell_Binding(elem, UNBOUND);  // [1]
-        Tweak_Cell_Lift_Byte(v, TYPE_SPLICE);
+        Tweak_Cell_Lift_Byte(v, KIND_SPLICE);
         break; }
 
       case HEART_GROUP_SIGNIFYING_PACK: {
         Tweak_Cell_Binding(elem, UNBOUND);  // [1]
-        Tweak_Cell_Lift_Byte(v, TYPE_PACK);
+        Tweak_Cell_Lift_Byte(v, KIND_PACK);
         break; }
 
       case HEART_FENCE_SIGNIFYING_KIND: {
@@ -120,18 +120,18 @@ INLINE Result(Value*) Coerce_Quasiform_To_Antiform(Exact(Value*) v){  // [1]
         }
         v->payload = Stub_Cell(unwrap patch)->payload;
         v->extra = Stub_Cell(unwrap patch)->extra;
-        Tweak_Cell_Lift_Byte(v, TYPE_KIND);
+        Tweak_Cell_Lift_Byte(v, KIND_KIND);
         break; }
 
       case HEART_WORD_SIGNIFYING_LOGIC: {
         Unbind_Any_Word(elem);  // [1]
         switch (opt Word_Id(elem)) {
           case SYM_OKAY:
-            Tweak_Cell_Lift_Byte(v, TYPE_LOGIC_OKAY);
+            Tweak_Cell_Lift_Byte(v, KIND_LOGIC_OKAY);
             break;
 
           case SYM_NULL:
-            Tweak_Cell_Lift_Byte(v, TYPE_LOGIC_NULL);
+            Tweak_Cell_Lift_Byte(v, KIND_LOGIC_NULL);
             break;
 
           default:
@@ -141,11 +141,11 @@ INLINE Result(Value*) Coerce_Quasiform_To_Antiform(Exact(Value*) v){  // [1]
 
       case HEART_TAG_SIGNIFYING_TRASH:
         Freeze_Flex(Cell_Strand(v));  // !!! intern if WORD-like! ?
-        Tweak_Cell_Lift_Byte(v, TYPE_TRASH);
+        Tweak_Cell_Lift_Byte(v, KIND_TRASH);
         break;
 
       case HEART_BLANK_SIGNIFYING_VOID:
-        Tweak_Cell_Lift_Byte(v, TYPE_VOID);
+        Tweak_Cell_Lift_Byte(v, KIND_VOID);
         break;
 
       default:
@@ -168,7 +168,7 @@ INLINE Result(Element*) Coerce_To_Quasiform(Element* v) {
         return_fail (Error_Non_Isotopic_Type_Raw(v));
     }
 
-    Tweak_Cell_Lift_Byte(v, TYPE_QUASIFORM);
+    Tweak_Cell_Lift_Byte(v, KIND_QUASIFORM);
     return v;
 }
 

@@ -128,7 +128,7 @@ void Begin_Non_Lexical_Mold(Molder* mo, const Element* v)
       Append_Ascii(mo->strand, "&[")
     );
 
-    const Stable* datatype = Datatype_Of(v);
+    const Stable* datatype = Kind_Cell_Of(v);
     const Element* word = List_Item_At(datatype);
     const Symbol* type_name = Word_Symbol(word);;
     Append_Spelling(mo->strand, type_name);  // includes the "!"
@@ -360,8 +360,8 @@ void Mold_Or_Form_Cell_Ignore_Quotes(
     Init_Logic(formval, form);
 
     bool tildes = NOT_MOLD_FLAG(mo, MOLD_FLAG_SPREAD)
-        and (Type_Of_Raw(cell) > MAX_TYPE_NOQUOTE_NOQUASI)
-        and (not (Byte_From_Type(Type_Of_Raw(cell)) & NONQUASI_BIT));
+        and (Kind_Of_Raw(cell) > MAX_KIND_NOQUOTE_NOQUASI)
+        and (not (Byte_From_Kind(Kind_Of_Raw(cell)) & NONQUASI_BIT));
 
     if (tildes)
         Append_Codepoint(mo->strand, '~');
@@ -466,7 +466,7 @@ void Mold_Or_Form_Element(Molder* mo, const Element* v, bool form)
         Quotes_Of(v) > 0
         and Is_Cell_Blank_With_Lift_Sigil(
             v,
-            unwrap Type_Of(v),  // pass actual type means irrelevant for test
+            unwrap Kind_Of(v),  // pass actual type means irrelevant for test
             SIGIL_0
         )
     ){

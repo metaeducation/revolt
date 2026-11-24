@@ -51,7 +51,7 @@ DECLARE_NATIVE(TYPE_OF)
     Stable* v = ARG(VALUE);
     possibly(Is_Null(v));  // returns LOGIC! [1]
 
-    return COPY_TO_OUT(Datatype_Of(v));
+    return COPY_TO_OUT(Kind_Cell_Of(v));
 }
 
 
@@ -72,7 +72,7 @@ DECLARE_NATIVE(HEART_OF)
 
     Option(Heart) heart = Heart_Of(v);
     if (heart)
-        return COPY_TO_OUT(Datatype_From_Heart(unwrap heart));
+        return COPY_TO_OUT(Kind_Cell_From_Heart(unwrap heart));
 
     panic ("HEART OF not supported for extension types...yet!");
 }
@@ -164,10 +164,10 @@ DECLARE_NATIVE(ANY_SIGILED_Q)  // !!! should %make-types.r produce this?
         if (ARG(TYPE)) {
             if (not Is_Kind(v))
                 return LOGIC_OUT(false);
-            return LOGIC_OUT(Any_Sigiled_Type(Datatype_Type(v)));
+            return LOGIC_OUT(Any_Sigiled_Kind(Kind_Cell_Kind(v)));
         }
     }
-    return LOGIC_OUT(Any_Sigiled_Type(Type_Of(v)));
+    return LOGIC_OUT(Any_Sigiled_Kind(Kind_Of(v)));
 }
 
 
@@ -236,7 +236,7 @@ DECLARE_NATIVE(SIZE_OF)
 DECLARE_NATIVE(INDEX_OF)
 //
 // !!! Should there be a generalized error catch all for ANY-ELEMENT? which
-// says `return_fail (Error_Type_Has_No_Index_Raw(Datatype_Of(elem)));`?  Review.
+// says `return_fail (Error_Type_Has_No_Index_Raw(Kind_Cell_Of(elem)));`?  Review.
 {
     INCLUDE_PARAMS_OF_INDEX_OF;
 
@@ -874,7 +874,7 @@ Option(const Byte*) Try_Scan_Date_To_Stack(const Byte* cp, REBLEN len) {
 
   end_date: {
 
-    // Overwriting scanned TYPE_TIME...
+    // Overwriting scanned KIND_TIME...
     // payload.time.nanoseconds set
     // may be NO_DATE_TIME, don't Freshen_Cell_Header()
 

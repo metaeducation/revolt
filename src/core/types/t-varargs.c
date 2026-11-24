@@ -20,7 +20,7 @@
 //=////////////////////////////////////////////////////////////////////////=//
 //
 // The VARARGS! data type implements an abstraction layer over an eval level
-// or arbitrary array of values.  All copied instances of a TYPE_VARARGS value
+// or arbitrary array of values.  All copied instances of a KIND_VARARGS value
 // remain in sync as values are TAKE-d out of them.  Once they report
 // reaching a TAIL? they will always report TAIL?...until the call that
 // spawned them is off the stack, at which point they will report an error.
@@ -392,7 +392,7 @@ IMPLEMENT_GENERIC(MAKE, Is_Varargs)
 {
     INCLUDE_PARAMS_OF_MAKE;
 
-    assert(Datatype_Builtin_Heart(ARG(TYPE)) == HEART_VARARGS);
+    assert(Kind_Cell_Builtin_Heart(ARG(TYPE)) == HEART_VARARGS);
 
     Element* arg = ARG(DEF);
 

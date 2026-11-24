@@ -50,7 +50,7 @@ DECLARE_NATIVE(MAKE)
         datatype = type;
     }
     else {
-        datatype = Datatype_Of_Fundamental(As_Element(type));
+        datatype = Kind_Cell_Of_Fundamental(As_Element(type));
     }
 
     return Dispatch_Generic_Core(
@@ -70,7 +70,7 @@ Bounce Copy_Quoter_Executor(Level* level_)
     Copy_Cell(OUT, SUBOUT);
     Drop_Level(SUBLEVEL);
 
-    Tweak_Cell_Lift_Byte(OUT, Type_From_Byte(STATE));
+    Tweak_Cell_Lift_Byte(OUT, Kind_From_Byte(STATE));
 
     return BOUNCE_OUT;
 }
@@ -105,12 +105,12 @@ DECLARE_NATIVE(COPY)
 
     Element* elem = ARG(VALUE);
 
-    TypeEnum lift = Type_Of_Raw(elem);
+    KindEnum lift = Kind_Of_Raw(elem);
     Clear_Cell_Quotes_And_Quasi(elem);  // dispatch requires unquoted items
 
     Option(Dispatcher*) dispatcher = Get_Generic_Dispatcher(
         &GENERIC_TABLE(COPY),
-        Datatype_Of(elem)
+        Kind_Cell_Of(elem)
     );
 
     if (not dispatcher) {  // trivial copy, is it good to do so? [1]
@@ -123,7 +123,7 @@ DECLARE_NATIVE(COPY)
         return COPY_TO_OUT(elem);
     }
 
-    if (lift <= MAX_TYPE_NOQUOTE_NOQUASI)  // don't need requote/quasi
+    if (lift <= MAX_KIND_NOQUOTE_NOQUASI)  // don't need requote/quasi
         return Apply_Cfunc(unwrap dispatcher, LEVEL);
 
     Option(const Symbol*) label = Level_Label(level_);
@@ -146,7 +146,7 @@ DECLARE_NATIVE(COPY)
     sub->u.action.original = Frame_Phase(LIB(COPY));
     Set_Action_Level_Label(sub, label);
 
-    STATE = Byte_From_Type(lift);
+    STATE = Byte_From_Kind(lift);
 
     return CONTINUE_SUBLEVEL;
 }
@@ -168,22 +168,22 @@ DECLARE_NATIVE(TO)
 
     if (Is_Kind(ARG(VALUE))) {  // do same coercions as WORD!
         Stable* datatype = ARG(VALUE);
-        Option(Type) type = Datatype_Type(datatype);
-        if (not type)
+        Option(Kind) kind = Kind_Cell_Kind(datatype);
+        if (not kind)
             panic ("TO doesn't work with extension types");
 
-        SymId id = Symbol_Id_From_Type(unwrap type);
+        SymId id = Symbol_Id_From_Kind(unwrap kind);
         Init_Word(ARG(VALUE), Canon_Symbol(id));
         Mark_Typechecked(upcast(Param*, ARG(VALUE)));
     }
 
     Element* value = Element_ARG(VALUE);
 
-    Option(Type) to = Datatype_Type(ARG(TYPE));
+    Option(Kind) to = Kind_Cell_Kind(ARG(TYPE));
     if (not to)
         panic ("TO doesn't work with extension types");
 
-    if ((unwrap to) > MAX_TYPE_FUNDAMENTAL)
+    if ((unwrap to) > MAX_KIND_FUNDAMENTAL)
         panic ("TO can't produce antiforms or quoteds");  // !!! handle quoted?
 
   handle_sigil_cases: {
@@ -219,7 +219,7 @@ DECLARE_NATIVE(TO)
         Clear_Cell_Sigil(value);
     }
 
-    if (Any_Sigiled_Type(to)) {  // limited handling for adding Sigils [2]
+    if (Any_Sigiled_Kind(to)) {  // limited handling for adding Sigils [2]
         switch (unwrap Heart_Of(value)) {
           case HEART_INTEGER:
           case HEART_WORD:
@@ -262,10 +262,10 @@ DECLARE_NATIVE(AS)
     INCLUDE_PARAMS_OF_AS;
 
     Element* e = Element_ARG(VALUE);
-    Option(Type) as = Datatype_Type(ARG(TYPE));
+    Option(Kind) as = Kind_Cell_Kind(ARG(TYPE));
     if (not as)
         panic ("TO doesn't work with extension types");
-    if ((unwrap as) > MAX_TYPE_HEART)
+    if ((unwrap as) > MAX_KIND_HEART)
         panic ("AS can't alias to quoted/quasiform/antiform");
 
     return Dispatch_Generic(AS, e, LEVEL);
@@ -295,7 +295,7 @@ DECLARE_NATIVE(CHECK_TO_OR_AS)
     ParamList* varlist = cast(ParamList*, phase);
     const Element* archetype = Varlist_Archetype(varlist);
 
-    Stable* type = As_Stable(Varlist_Slot(varlist, 1));  // we alter
+    Stable* kind_cell = As_Stable(Varlist_Slot(varlist, 1));  // we alter
     Stable* v = As_Stable(Varlist_Slot(varlist, 2));  // we alter
 
     enum {
@@ -329,10 +329,10 @@ DECLARE_NATIVE(CHECK_TO_OR_AS)
 
     Copy_Cell(SCRATCH, v);  // save original value being TO or AS'd from
 
-    Type to_or_as = unwrap Datatype_Type(type);
-    STATE = Byte_From_Type(to_or_as);  // save original TO/AS
+    Kind to_or_as = unwrap Kind_Cell_Kind(kind_cell);
+    STATE = Byte_From_Kind(to_or_as);  // save original TO/AS
 
-    Copy_Cell(type, Datatype_From_Type(unwrap Type_Of(v)));  // reverse
+    Copy_Cell(kind_cell, Kind_Cell_From_Kind(unwrap Kind_Of(v)));  // reverse
     Copy_Cell(v, As_Stable(OUT));
 
     return CONTINUE(frame);  // !!! could consume this frame (how?)
@@ -342,13 +342,13 @@ DECLARE_NATIVE(CHECK_TO_OR_AS)
     Copy_Cell(SPARE, SUBOUT);
     Drop_Level(SUBLEVEL);
 
-    TypeEnum to_or_as = Type_From_Byte_Or_0(STATE);
+    KindEnum to_or_as = Kind_From_Byte_Or_0(STATE);
     Stable* forward = As_Stable(SCRATCH);
-    TypeEnum from = unwrap Type_Of(forward);
+    KindEnum from = unwrap Kind_Of(forward);
     Stable* backward = As_Stable(SPARE);
 
-    if (to_or_as == TYPE_MAP) {  // doesn't preserve order requirement :-/
-        if (not Have_Same_Type(forward, backward))
+    if (to_or_as == KIND_MAP) {  // doesn't preserve order requirement :-/
+        if (not Have_Same_Kind(forward, backward))
             panic ("Reverse TO/AS of MAP! didn't produce original type");
         return BOUNCE_OUT;
     }
