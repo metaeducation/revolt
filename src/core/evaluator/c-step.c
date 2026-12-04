@@ -1568,9 +1568,10 @@ Bounce Stepper_Executor(Level* L)
 
     LEVEL_STATE_BYTE(SUBLEVEL) = ST_TWEAK_GETTING;
 
-    Get_Var_To_Out_Use_Toplevel(
-        CURRENT, GROUP_EVAL_YES
-    ) except (Error* e) {
+    Error* e = rescue (
+      Get_Var_To_Out_Use_Toplevel(CURRENT, GROUP_EVAL_YES)
+    );
+    if (e) {
         Init_Error_Cell(OUT, e);
         Failify_Cell_And_Force_Location(OUT);
     } else {

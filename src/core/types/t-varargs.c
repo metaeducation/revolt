@@ -78,11 +78,9 @@ INLINE bool Vararg_Op_If_No_Advance_Handled(
         // Look ahead, and if actively bound see if it's to an infix function
         // and the rules apply.
 
-        Meta_Get_Var(out, NO_STEPS, look, binding) except (Error* e) {
-            // !!! this code tolerated with `not e`, review right answer
-            UNUSED(e);
-        }
-        else if (Is_Action(out)) {
+        // !!! this code tolerated with `not e`, review right answer
+        Error* e = rescue (Meta_Get_Var(out, NO_STEPS, look, binding));
+        if (not e and Is_Action(out)) {
             Option(InfixMode) infix_mode = Frame_Infix_Mode(out);
             if (infix_mode) {
                 if (
