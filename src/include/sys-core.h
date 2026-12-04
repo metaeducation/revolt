@@ -75,7 +75,7 @@
 // This needs to be done before any assert() macros get expanded, otherwise
 // those expansions wouldn't get the tweaked assert.
 //
-#include "assert-fix.h"  // also points NEEDFUL_ASSERT() at assert_raw()
+#include "assert-fix.h"  // configures Needful assertion reporting
 
 
 //=//// INCLUDE EXTERNAL API /////////////////////////////////////////////=//

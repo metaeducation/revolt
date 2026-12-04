@@ -43,7 +43,7 @@
 
 #include <stdlib.h> // size_t and other types used in rebol.h
 
-#include "assert-fix.h"  // also points NEEDFUL_ASSERT() at assert_raw()
+#include "assert-fix.h"  // configures Needful assertion reporting
 #define NEEDFUL_DEFINE_ALL_SHORTHANDS  1
 #include "needful.h"
 #include "c-extras.h"  // for EXTERN_C, nullptr, etc.

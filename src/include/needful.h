@@ -30,7 +30,8 @@
 **         Use_Foo(unwrap foo);            // ok, and null-checked
 **
 ** (Those short names are opt-in, see step 2 below.  Out of the box, they're
-** `NeedfulOption(Foo*)` and `needful_unwrap`, so nothing collides.)
+** `NeedfulOption(Foo*)` and `needful_unwrap`: every name has `needful` in it,
+** bar a `nullptr` for pre-C23 C that NEEDFUL_NO_NULLPTR_SHIM turns off.)
 **
 ** Your C code stays C.  A C++ compiler can just *check* it harder.
 **
@@ -82,7 +83,7 @@
 **      Default mode is single-header: no companion files or build changes.
 **
 **   2. For `xxx` aliases of the `needful_xxx` names, define
-**      NEEDFUL_DEFINE_ALL_SHORTHANDS (or per-group NEEDFUL_*_SHORTHANDS)
+**      NEEDFUL_DEFINE_ALL_SHORTHANDS to 1 (or per-group NEEDFUL_*_SHORTHANDS)
 **      before including `needful.h`.
 **
 **   3. For the extra C++ checks, put needful-enhanced/ next to needful.h (it
@@ -90,7 +91,7 @@
 **
 **      https://github.com/metaeducation/needful-enhanced
 **
-**      Then `#define NEEDFUL_CPP_ENHANCED 1` and build as C++11+.  Same
+**      Then define NEEDFUL_CPP_ENHANCED to 1 and build as C++11+.  Same
 **      source, stricter checking.  Use `-Werror` / `/WX` there: must-use
 **      diagnostics (Fallible/Result) are otherwise only warnings.
 **
@@ -105,22 +106,25 @@
 **
 ****[[ BEFORE YOU INCLUDE ]]**************************************************
 **
-** [A] Define `NEEDFUL_ASSERT(expr)` and/or `NEEDFUL_ABORT()` to reroute them.
-**     Otherwise they default to `assert()` and `abort()`--and only then are
-**     <assert.h> and <stdlib.h> included.
+** [A] Override NEEDFUL_ASSERT_HOOK(expr, text) or NEEDFUL_ABORT_HOOK() before
+**     including to customize failure reporting.  The defaults use <assert.h>
+**     and <stdlib.h>.  (The NEEDFUL_CPP_ENHANCED version of NEEDFUL_ASSERT
+**     ensures you don't pass a C string literal accidentally w/o negation.)
 */
 
 #ifndef NEEDFUL_H_INCLUDED  /* "include guard" allows multiple #includes */
 #define NEEDFUL_H_INCLUDED
 
-#if !defined(NEEDFUL_ASSERT)  /* See [A] above */
+#if !defined(NEEDFUL_ASSERT_HOOK)  /* See [A] above */
     #include <assert.h>
-    #define NEEDFUL_ASSERT(expr)  assert(expr)
+    #define NEEDFUL_ASSERT_HOOK(expr,text)  assert(expr)
 #endif
+#define NEEDFUL_ASSERT(expr)     NEEDFUL_ASSERT_HOOK((expr), #expr)
+#define NEEDFUL_ASSERT_MSG(msg)  NEEDFUL_ASSERT_HOOK(!(msg), #msg)
 
-#if !defined(NEEDFUL_ABORT)  /* See [A] above */
+#if !defined(NEEDFUL_ABORT_HOOK)  /* See [A] above */
     #include <stdlib.h>
-    #define NEEDFUL_ABORT()  abort()
+    #define NEEDFUL_ABORT_HOOK()  abort()
 #endif
 
 
@@ -178,7 +182,7 @@ typedef enum {
 **
 **     char* buf = infallible Try_Allocate(size);  // asserts in debug
 **
-** Option(T) converts implicitly to Fallible(T); `fallible` converts back.
+** Option(T) converts implicitly to Fallible(T); `opt` gives back the raw T.
 ** FallibleVar(T) is the same type for non-return positions (the must-use
 ** annotation is only legal on return types).  Enforcement varies by
 ** compiler: /fallible#enforcement
@@ -218,7 +222,6 @@ typedef enum {
 #define NeedfulFallibleVar(T)  T  /* locals, parameters, members, typedefs */
 
 #define needful_infallible  /* no-op in C build */
-#define needful_fallible  /* no-op in C build; Fallible(T) => Option(T) */
 
 
 /****[[ NONE-REACTIVE MACROS: THE Fallible(T) DISCHARGE VOCABULARY ]]*********
@@ -245,7 +248,7 @@ typedef enum {
     do { if (needful_is_none(_expr_)) { return needful_none; } } while (0)
 
 #define needful_abort_if_none(_expr_) \
-    do { if (needful_is_none(_expr_)) { NEEDFUL_ABORT(); } } while (0)
+    do { if (needful_is_none(_expr_)) { NEEDFUL_ABORT_HOOK(); } } while (0)
 
 /* NDEBUG compiles asserts away, so _expr_ is evaluated into a local instead of
 ** sitting inside NEEDFUL_ASSERT()--callers write assignments in it.
@@ -291,7 +294,7 @@ typedef enum {
     } while (0)
 
 #define needful_abort_if_not_okay(_expr_) \
-    do { if (! needful_is_okay(_expr_)) { NEEDFUL_ABORT(); } } while (0)
+    do { if (! needful_is_okay(_expr_)) { NEEDFUL_ABORT_HOOK(); } } while (0)
 
 #define needful_assert_okay(_expr_) do { /* _expr_ runs even under NDEBUG */ \
     int _needful_was_okay_ = needful_is_okay(_expr_) ? 1 : 0; \
@@ -309,7 +312,8 @@ typedef enum {
 **
 ** Error propagation like Rust's `Result<T,E>`, in plain C (no exceptions or
 ** setjmp/longjmp).  return_if_failed() propagates; catch_if_failed() scopes
-** a catch variable and supports `else`.
+** a catch variable.  A dropped failure can survive into the next call when
+** assertions are disabled.  /result#dropped-result
 **
 ** Your project supplies the failure storage, as four hooks:
 **
@@ -332,11 +336,17 @@ typedef enum {
 /* Failing is a STATEMENT; there's deliberately no expression form (see
 ** /result#no-make-failure before writing one).
 */
-#define needful_return_fail(...) do { \
+#define NEEDFUL_RETURN_FAIL_WITH(_value_, ...) do { \
     Needful_Assert_Not_Failing(); \
     Needful_Set_Failure(__VA_ARGS__); \
-    return NEEDFUL_RESULT_0; \
+    return _value_; \
 } while (0)
+
+#define needful_return_fail(...) \
+    NEEDFUL_RETURN_FAIL_WITH(NEEDFUL_RESULT_0, __VA_ARGS__)
+
+#define needful_return_fail_struct(T, ...) \
+    NEEDFUL_RETURN_FAIL_WITH((T)needful_struct_0, __VA_ARGS__)
 
 #define needful_panic(...) do { \
     Needful_Assert_Not_Failing(); \
@@ -345,13 +355,19 @@ typedef enum {
 
 #define needful_postfix_extract_result  /* no-op in C build */
 
-#define needful_return_if_failed(_stmt_) \
+#define NEEDFUL_RETURN_IF_FAILED_WITH(_value_, ...) \
     NEEDFUL_SCOPE_GUARD; \
     Needful_Assert_Not_Failing(); \
-    _stmt_  needful_postfix_extract_result; \
+    __VA_ARGS__  needful_postfix_extract_result; \
     if (Needful_Get_Failure()) { \
-        return NEEDFUL_RESULT_0; \
+        return _value_; \
     } NEEDFUL_NOOP  /* force require semicolon at callsite */
+
+#define needful_return_if_failed(_stmt_) \
+    NEEDFUL_RETURN_IF_FAILED_WITH(NEEDFUL_RESULT_0, _stmt_)
+
+#define needful_return_if_failed_struct(T, _stmt_) \
+    NEEDFUL_RETURN_IF_FAILED_WITH((T)needful_struct_0, _stmt_)
 
 #define needful_panic_if_failed(_stmt_) /* reports the error, not abort() */ \
     NEEDFUL_SCOPE_GUARD; \
@@ -368,7 +384,10 @@ typedef enum {
     _stmt_ needful_postfix_extract_result; \
     Needful_Assert_Not_Failing()
 
-/* The `for` only scopes the declaration, and runs once.  But being a loop,
+/* Brace any enclosing branch or loop whose body uses this macro, as caller's
+** statement ends at the first semicolon.  /result#catch-needs-braces
+**
+** The `for` scopes the declaration and runs once on failure.  Being a loop,
 ** `break` or `continue` in the handler exit *it*, and not any loop of yours
 ** enclosing it: use `goto` or `return`.  /result#catch-is-a-loop
 */
@@ -377,8 +396,9 @@ typedef enum {
     for (_decl_ = Needful_Get_Failure(), \
             *_needful_slot_ = NEEDFUL_NULLPTR, \
             **_needful_once_ = NEEDFUL_NULLPTR; \
-            !_needful_once_; _needful_once_ = &_needful_slot_) \
-      if (Needful_Test_And_Clear_Failure()) /* allow else clause to attach */
+            !_needful_once_ \
+                && (_needful_once_ = &_needful_slot_, \
+                    Needful_Test_And_Clear_Failure()); ) \
         /* {body} implicitly picked up after macro by for, decl is scoped */
 
 #define needful_extract_failure(_expr_) \
@@ -738,7 +758,7 @@ typedef enum {
 
     #define Assert_Corrupted_If_Needful(var) do { \
         if (*(unsigned char*)(&(var)) != 0xBD)  /* cheap check vs. loop */ \
-            NEEDFUL_ASSERT(!"Expected variable to be corrupt and it was not"); \
+            NEEDFUL_ASSERT_MSG("Expected variable to be corrupt and it was not"); \
     } while (0)
 #endif
 
@@ -829,23 +849,24 @@ typedef enum {
     #define needful_builtin_unreachable  ((void)0)  /* fall back to a no-op */
 #endif
 
-#define needful_unreachable  do { \
-    NEEDFUL_ASSERT(!"unreachable"); \
-    needful_builtin_unreachable; \
-    return needful_nocast_0; \
+/* MSVC recognizes __assume(0) as a terminator and warns (C4702) about the
+** fallback return. Other compilers may need the explicit return.
+*/
+#if defined(_MSC_VER) && !defined(__clang__)
+    #define NEEDFUL_UNREACHABLE_RETURN(statement)  needful_builtin_unreachable
+#else
+    #define NEEDFUL_UNREACHABLE_RETURN(statement)  needful_builtin_unreachable; statement
+#endif
+
+#define NEEDFUL_UNREACHABLE_IMPL(statement)  do { \
+    NEEDFUL_ASSERT_MSG("unreachable"); \
+    NEEDFUL_UNREACHABLE_RETURN(statement); \
   } while (0)
 
-#define needful_unreachable_void  do { \
-    NEEDFUL_ASSERT(!"unreachable"); \
-    needful_builtin_unreachable; \
-    return; \
-  } while (0)
-
-#define needful_unreachable_struct(T)  do { \
-    NEEDFUL_ASSERT(!"unreachable"); \
-    needful_builtin_unreachable; \
-    return (T)needful_struct_0; \
-  } while (0)
+#define needful_unreachable  NEEDFUL_UNREACHABLE_IMPL(return needful_nocast_0)
+#define needful_unreachable_void  NEEDFUL_UNREACHABLE_IMPL(return)
+#define needful_unreachable_struct(T) \
+    NEEDFUL_UNREACHABLE_IMPL(return ((T)needful_struct_0))
 
 /* (No unreachable_array: C functions can't return arrays.) */
 
@@ -860,15 +881,17 @@ typedef enum {
  #if !defined(__cplusplus)
   #if defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 201112L)
     #define NEEDFUL_NORETURN  _Noreturn  /* C11 and higher */
+  #elif defined(__GNUC__) || defined(__clang__)
+    #define NEEDFUL_NORETURN  __attribute__((__noreturn__))
   #else
-    #define NEEDFUL_NORETURN  /* no-op in C pre-C11 */
+    #define NEEDFUL_NORETURN  /* fallback for other pre-C11 compilers */
   #endif
 #else
     #define NEEDFUL_NORETURN  [[noreturn]]  /* C++11 and higher */
 #endif
 
 NEEDFUL_NORETURN static inline void needful_dead_end_inline(void) {
-    NEEDFUL_ASSERT(!"dead_end");
+    NEEDFUL_ASSERT_MSG("dead_end");
     needful_builtin_unreachable;
 }
 
@@ -914,22 +937,6 @@ NEEDFUL_NORETURN static inline void needful_dead_end_inline(void) {
 #define NEEDFUL_STATIC_ASSERT_DECLTYPE_BOOL(expr)  NEEDFUL_NOOP
 
 #define NEEDFUL_STATIC_ASSERT_DECLTYPE_VALID(expr) NEEDFUL_NOOP
-
-
-/****[[ ENABLEABLE: ARGUMENT TYPE SUBSETTING ]]*******************************
-**
-** Hooks for enhanced builds to SFINAE-constrain which argument types a
-** function accepts.  All no-ops in C: a parameter declared with ENABLEABLE()
-** is just `T name`, and the ENABLE_IF/DISABLE_IF markers vanish.
-*/
-
-#define ENABLE_IF_EXACT_ARG_TYPE(...)
-#define DISABLE_IF_EXACT_ARG_TYPE(...)
-
-#define ENABLE_IF_ARG_CONVERTIBLE_TO(...)   /* C++ override in needful-known */
-#define DISABLE_IF_ARG_CONVERTIBLE_TO(...)  /* C++ override in needful-known */
-
-#define ENABLEABLE(T, name)  T name
 
 
 /****[[ NODISCARD and ALWAYS_INLINE shims ]]**********************************
@@ -1018,9 +1025,12 @@ NEEDFUL_NORETURN static inline void needful_dead_end_inline(void) {
     #define Result /* (T) */             NeedfulResult
 
     #define return_fail /* (...) */      needful_return_fail
+    #define return_fail_struct /* (T, ...) */ needful_return_fail_struct
     #define panic /* (...) */            needful_panic
 
     #define return_if_failed /* (stmt) */    needful_return_if_failed
+    #define return_if_failed_struct /* (T, stmt) */ \
+        needful_return_if_failed_struct
     #define panic_if_failed /* (stmt) */     needful_panic_if_failed
     #define assert_not_failed /* (stmt) */   needful_assert_not_failed
     #define catch_if_failed /* (decl) {} */  needful_catch_if_failed
@@ -1034,7 +1044,6 @@ NEEDFUL_NORETURN static inline void needful_dead_end_inline(void) {
     #define Fallible /* (T) */              NeedfulFallible
     #define FallibleVar /* (T) */           NeedfulFallibleVar
     #define infallible /* ... */            needful_infallible
-    #define fallible /* ... */              needful_fallible
 
     #define is_none /* (expr) */            needful_is_none
     #define return_if_none /* (expr) */     needful_return_if_none
@@ -1166,13 +1175,12 @@ NEEDFUL_NORETURN static inline void needful_dead_end_inline(void) {
 
 /*****************************************************************************
 **
-**  PART 4: OPTIONALLY HAVE NEEDFUL_CPP_ENHANCED #undef AND re-#define MACROS
+**  PART 4: VERSIONING CONTRACT BETWEEN needful.h AND needful-enhanced/
+**
+**  Note: Version 1.0.0 will be declared when an external client commits
+**        to using the Needful project, after all amendments are finalized.
 **
 *****************************************************************************/
-
-#if !defined(NEEDFUL_CPP_ENHANCED)
-    #define NEEDFUL_CPP_ENHANCED  0  /* Note: can still be compiled as C++ */
-#endif
 
 #define NEEDFUL_VERSION_MAJOR  0
 #define NEEDFUL_VERSION_MINOR  0
@@ -1187,6 +1195,17 @@ NEEDFUL_NORETURN static inline void needful_dead_end_inline(void) {
         NEEDFUL_VERSION_MINOR, \
         NEEDFUL_VERSION_PATCH \
     )
+
+
+/*****************************************************************************
+**
+**  PART 5: OPTIONALLY HAVE NEEDFUL_CPP_ENHANCED #undef AND re-#define MACROS
+**
+*****************************************************************************/
+
+#if !defined(NEEDFUL_CPP_ENHANCED)
+    #define NEEDFUL_CPP_ENHANCED  0  /* Note: can still be compiled as C++ */
+#endif
 
 #if !defined(NEEDFUL_NEED_USES_WRAPPER)
   #define NEEDFUL_NEED_USES_WRAPPER  NEEDFUL_CPP_ENHANCED

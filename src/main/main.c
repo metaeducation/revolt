@@ -38,7 +38,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 
-#include "assert-fix.h"  // also points NEEDFUL_ASSERT() at assert_raw()
+#include "assert-fix.h"  // configures Needful assertion reporting
 
 #if TO_WINDOWS
     #undef _WIN32_WINNT  // https://forum.rebol.info/t/326/4
