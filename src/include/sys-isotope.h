@@ -278,7 +278,7 @@ INLINE Result(Stable*) Decay_Or_Elide_Core(
         }
 
         if (Is_Lifted_Failure(at))
-            return_fail (Cell_Error(at));
+            return_fail (Error_Of_Lifted_Failure(at));
 
         if (not Is_Lifted_Pack(at))
             continue;

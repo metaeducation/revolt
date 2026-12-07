@@ -27,6 +27,30 @@
 
 
 //
+//  /error!: native:intrinsic [  ; Note: /error! will be overwritten...
+//
+//  "Determine if a value is derived from the ERROR! class"
+//
+//    return: [logic!]
+//    value '[any-stable?]
+//  ]
+//
+DECLARE_NATIVE(ERROR_X)
+//
+// !!! This is a hack and a trick: the bootstrap process makes ERROR! a type
+// constraint, but it is swapped out later by Startup_Errors() to where
+// ERROR? takes the ERROR! and ERROR! is turned into the schematized version
+// of system.standard.error.
+{
+    INCLUDE_PARAMS_OF_ERROR_X;
+
+    Stable* v = ARG(VALUE);
+
+    return LOGIC_OUT(Is_Error(v));
+}
+
+
+//
 //  /try: native:intrinsic [
 //
 //  "Suppress PANIC escalation from PANIC!s and 'hot potatoes', return NULL"

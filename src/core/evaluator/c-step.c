@@ -1908,7 +1908,6 @@ Bounce Stepper_Executor(Level* L)
   case KIND_OBJECT:
   case KIND_URL:
   case KIND_MODULE:
-  case KIND_ERROR:
   case KIND_PORT:
   case KIND_LET:
   case KIND_INTEGER:

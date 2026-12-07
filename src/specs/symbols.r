@@ -61,7 +61,7 @@ description
 
 ; PARAMETER! FIELDS AND VALUES
 
-class  ; parameter.fields
+#class  ; parameter.fields
 escapable
 #optional
 #spec

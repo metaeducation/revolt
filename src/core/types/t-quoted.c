@@ -619,6 +619,48 @@ DECLARE_NATIVE(DISARM)
 
 
 //
+//  /schematize: native [
+//
+//  "Give back a CLASS! for OBJECT! input"
+//
+//      return: [class!]
+//      object [object!]
+//  ]
+//
+DECLARE_NATIVE(SCHEMATIZE)
+{
+    INCLUDE_PARAMS_OF_SCHEMATIZE;
+
+    Value* v = ARG(OBJECT);
+
+    Copy_Cell(OUT, v);
+    Schematize_Object(As_Stable(OUT));
+    return BOUNCE_OUT;
+}
+
+
+//
+//  /objectify: native [
+//
+//  "Give back an OBJECT! for CLASS! input"
+//
+//      return: [object!]
+//      class [class!]
+//  ]
+//
+DECLARE_NATIVE(OBJECTIFY)
+{
+    INCLUDE_PARAMS_OF_OBJECTIFY;
+
+    Value* v = ARG(CLASS);
+
+    Copy_Cell(OUT, v);
+    Objectify_Class(As_Stable(OUT));
+    return BOUNCE_OUT;
+}
+
+
+//
 //  /unsplice: native [
 //
 //  "Give back a block! for splice! input"

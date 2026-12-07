@@ -77,7 +77,7 @@ static Result(bool) Return_Out_For_Conditional_Or_Optional(Level* level_)
     Value* v = Possibly_Unstable(ARG(VALUE));
 
     if (Is_Failure(v))
-        return_fail (Cell_Error(v));
+        return_fail (Error_Of_Failure(v));
 
     if (Is_Void(v))  // [1]
         return false;  // [2]
@@ -1072,8 +1072,13 @@ DECLARE_NATIVE(SWITCH)
     );
 
     if (ARG(TYPE)) {
-        if (not Is_Kind(subout) and not Is_Frame(subout))
-            panic ("switch:type conditions must be DATATYPE! or FRAME!");
+        if (
+            not Is_Kind(subout)
+            and not Is_Frame(subout)
+            and not Is_Class(subout)
+        ){
+            panic ("switch:type conditions must be [DATATYPE! FRAME! CLASS!]");
+        }
 
         if (not Typecheck_Use_Toplevel(  // *sublevel*'s SPARE!
             SUBLEVEL, left, subout, SPECIFIED  // ...so passing L->spare ok

@@ -102,7 +102,7 @@ static Result(None) Push_Keys_And_Params_For_Fence(const Element* fence)
 
         if (meta or Is_Non_Meta_Assignable_Unstable_Antiform(Level_Out(sub))) {
             if (Is_Failure(Level_Out(sub)))  // don't quietly store errors
-                return_fail (Cell_Error(Level_Out(sub)));
+                return_fail (Error_Of_Failure(Level_Out(sub)));
 
             Move_Cell(PUSH(), Level_Out(sub));
         }

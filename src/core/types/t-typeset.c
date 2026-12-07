@@ -428,6 +428,11 @@ Result(None) Set_Spec_Of_Parameter_In_Top(
         goto spoken_for;
     }
 
+} handle_class: {
+
+    if (Is_Cell_Stable(OUT) and Is_Class(As_Stable(OUT)))
+        goto cant_optimize;  // !!! add optimization for ERROR! and ERROR?
+
 } handle_action: {
 
     if (Is_Action(OUT)) {

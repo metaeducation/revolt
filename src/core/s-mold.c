@@ -376,6 +376,9 @@ void Mold_Or_Form_Cell_Ignore_Quotes(
         if (tildes and sigil)
             Append_Codepoint(mo->strand, '~');
     }
+    else if (Is_Error(element) and form) {  // !!! Hack!  non-form does OBJECT!
+        Form_Error_Generic(mo, element);
+    }
     else {
       // We want to do an equivalent of:
       //

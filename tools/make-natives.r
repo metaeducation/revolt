@@ -143,6 +143,8 @@ leaders: [
     any-value?
     any-stable?  ; uses ANY-VALUE?
 
+    error!  ; starts life as a native, overwritten...
+
     native  ; REAL native (overwrites bootstrap)
 
     moldify  ; early so PROBE() works as early as it can

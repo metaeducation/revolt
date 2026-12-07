@@ -1517,8 +1517,8 @@ RebolValue* API_rebEnrescue(
     Lift_Cell(v);
     assert(not Is_Light_Null(v));  // lift operations cannot produce NULL
 
-    if (Cell_Has_Lift_Heart_No_Sigil(v, KIND_QUASIFORM, HEART_ERROR))  // lift
-        Tweak_Cell_Lift_Byte(v, KIND_ERROR);  // plain error
+    if (Is_Quasiform(As_Element(v)) and Is_Error_Cell(v))  // lifted
+        Tweak_Cell_Lift_Byte(v, KIND_OBJECT);  // plain error
     else
         assert(Kind_Of_Raw(v) > MAX_KIND_NOQUOTE_NOQUASI);
 
@@ -1551,8 +1551,8 @@ RebolValue* API_rebRescue2(
 
     Lift_Cell(v);
 
-    if (Cell_Has_Lift_Heart_No_Sigil(v, KIND_QUASIFORM, HEART_ERROR)) { // lift
-        Tweak_Cell_Lift_Byte(v, KIND_ERROR);  // plain error
+    if (Is_Quasiform(As_Element(v)) and Is_Error_Cell(v)) { // lifted
+        Tweak_Cell_Lift_Byte(v, KIND_OBJECT);  // plain error
         return v;  // caller must rebRelease();
     }
 

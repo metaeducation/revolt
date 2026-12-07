@@ -69,7 +69,7 @@ Error* Derive_Error_From_Pointer_Core(const void* p) {
         Flex* f = m_cast(Flex*, cast(Flex*, p));  // don't mutate
         if (not Is_Stub_Varlist(f))
             crash (f);  // only kind of Flex allowed are Error* varlists
-        if (CTX_TYPE(cast(VarList*, f)) != HEART_ERROR)
+        if (not Is_Varlist_Of_Error(cast(VarList*, f)))
             crash (f);
         return cast(Error*, f); }
 
@@ -81,7 +81,7 @@ Error* Derive_Error_From_Pointer_Core(const void* p) {
             if (Is_Failure(v)) {
                 error = Error_Of_Failure(v);
             }
-            else if (Kind_Of_Raw(v) == KIND_ERROR) {
+            else if (Is_Error(As_Stable(v))) {
                 error = Cell_Error(v);
             }
             else {
@@ -153,7 +153,7 @@ Error* Derive_Error_From_Pointer_Core(const void* p) {
 Error* Panic_Abruptly_Helper(Error* error)
 {
     Assert_Varlist(error);
-    assert(CTX_TYPE(error) == HEART_ERROR);
+    assert(Is_Varlist_Of_Error(error));
 
     // You can't abruptly panic during the handling of an abrupt panic.
     //
@@ -423,6 +423,16 @@ void Set_Location_Of_Error(
 }
 
 
+//
+//  Make_Error_Generic: C
+//
+// ERROR! is no longer a fundamental type, but a CLASS! which is the antiform
+// of the system standard error OBJECT!.  The generic dispatch machinery is
+// not currently written to know how to work with MAKE ERROR! when ERROR! is
+// a CLASS! antiform.  So it's hacked in.
+//
+// Old notes:
+//
 // Most often system errors from %errors.r are thrown by C code using
 // Make_Error(), but this routine accommodates verification of errors created
 // through user code...which may be mezzanine Rebol itself.  A goal is to not
@@ -432,18 +442,17 @@ void Set_Location_Of_Error(
 // existing landscape so that if it is to be changed then it can be seen
 // exactly what is changing.
 //
-IMPLEMENT_GENERIC(MAKE, Is_Error)
+Bounce Make_Error_Generic(Level* level_)
 {
     INCLUDE_PARAMS_OF_MAKE;
 
-    assert(Kind_Cell_Kind(ARG(TYPE)) == KIND_ERROR);
     UNUSED(ARG(TYPE));
 
     Element* arg = ARG(DEF);
 
     // Frame from the error object template defined in %sysobj.r
     //
-    VarList* root_error = Cell_Varlist(Get_System(SYS_STANDARD, STD_ERROR));
+    VarList* root_error = Cell_Varlist(LIB(ERROR_X));
 
     VarList* varlist;
     ERROR_VARS *vars; // C struct mirroring fixed portion of error fields
@@ -454,7 +463,7 @@ IMPLEMENT_GENERIC(MAKE, Is_Error)
 
         varlist = Make_Varlist_Detect_Managed(
             COLLECT_ONLY_SET_WORDS,
-            HEART_ERROR, // type
+            HEART_OBJECT, // type
             head, // values to scan for toplevel set-words
             tail,
             root_error // parent
@@ -656,7 +665,7 @@ Error* Make_Error_From_Vaptr_Managed(
         crash (id_value);
     }
 
-    VarList* root_varlist = Cell_Varlist(Get_System(SYS_STANDARD, STD_ERROR));
+    VarList* root_varlist = Cell_Varlist(LIB(ERROR_X));
 
     DECLARE_STABLE (id_value);
     DECLARE_STABLE (type);
@@ -752,8 +761,6 @@ Error* Make_Error_From_Vaptr_Managed(
     }
 
     assert(Varlist_Len(varlist) == Varlist_Len(root_varlist) + expected_args);
-
-    Tweak_Cell_Type_Matching_Heart(Rootvar_Of_Varlist(varlist), HEART_ERROR);
 
     // C struct mirroring fixed portion of error fields
     //
@@ -1111,7 +1118,7 @@ Error* Error_Arg_Type(
     const Value* arg
 ){
     if (Is_Failure(arg))  // if the argument was an error, report it directly
-        return Cell_Error(arg);
+        return Error_Of_Failure(arg);
 
     const Symbol* param_symbol = Key_Symbol(key);
 
@@ -1317,6 +1324,7 @@ VarList* Startup_Errors(const Element* boot_errors)
     }
 
     rebRelease(catalog_val);  // API handle kept it alive for GC
+
     return catalog;
 }
 
@@ -1411,27 +1419,17 @@ void Shutdown_Utf8_Errors(void)
 }
 
 
+//
+//  Form_Error_Generic: C
+//
 // Historical FORM of an ERROR! was very verbose and included formatting
 // aspects, such as the inclusion of `**` in the message, and multiple lines
 // with the WHERE and NEAR information, etc.  The FORM has been reduced to
 // just handling the message portion, with the rest done in usermode by
 // the console (PRINT-PANIC, PRINT-ERROR)
 //
-IMPLEMENT_GENERIC(MOLDIFY, Is_Error)
+void Form_Error_Generic(Molder* mo, Element* v)
 {
-    INCLUDE_PARAMS_OF_MOLDIFY;
-
-    Element* v = Element_ARG(VALUE);
-    Molder* mo = Cell_Handle_Pointer(Molder, ARG(MOLDER));
-    bool form = ARG(FORM);
-
-    // Protect against recursion. !!!!
-    //
-    if (not form) {
-        Init_Null_Signifying_Unspecialized(LOCAL(FORM));  // form = false;
-        return GENERIC_CFUNC(MOLDIFY, Any_Context)(LEVEL);
-    }
-
     Error* error = Cell_Error(v);
     ERROR_VARS *vars = ERR_VARS(error);
     DECLARE_STABLE (message);
@@ -1439,12 +1437,12 @@ IMPLEMENT_GENERIC(MOLDIFY, Is_Error)
 
     if (Is_Text(message)) {
         Form_Element(mo, cast(Element*, message));
-        return TRASH_OUT;
+        return;
     }
 
     if (not Is_Block(message)) {
         require (Append_Ascii(mo->strand, "(improperly formatted error)"));
-        return TRASH_OUT;
+        return;
     }
 
     const Source* array = Cell_Array(message);
@@ -1491,6 +1489,4 @@ IMPLEMENT_GENERIC(MOLDIFY, Is_Error)
             }
         }
     }
-
-    return TRASH_OUT;
 }

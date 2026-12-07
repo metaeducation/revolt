@@ -275,7 +275,6 @@ uint32_t Hash_Cell(const Cell* cell)
       hash_object:
       case HEART_OBJECT:
       case HEART_URL:
-      case HEART_ERROR:
       case HEART_PORT:
         //
         // !!! ANY-CONTEXT has a uniquely identifying context pointer for that

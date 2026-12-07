@@ -31,6 +31,52 @@
 //
 
 
+INLINE bool Is_Varlist_Of_Error(VarList* varlist) {
+    KeyList* keylist = Bonus_Keylist(varlist);
+    VarList* err_varlist = Cell_Varlist(LIB(ERROR_X));
+    KeyList* err_keylist = Bonus_Keylist(err_varlist);
+
+    if (
+        (err_keylist == keylist and varlist != err_varlist)
+        or LINK_KEYLIST_ANCESTOR(keylist) == err_keylist
+    ){
+        return true;
+    }
+    return false;
+}
+
+INLINE bool Is_Error_Cell(const Cell* v) {
+    if (Heart_Of(v) != HEART_OBJECT)
+        return false;
+    return Is_Varlist_Of_Error(Cell_Varlist(v));
+}
+
+INLINE bool Is_Error(const Stable* v) {
+    if (Kind_Of(v) == KIND_OBJECT)
+        return Is_Error_Cell(v);
+    return false;
+}
+
+#define Is_Possibly_Unstable_Value_Error(v) \
+    Is_Error(As_Stable(Possibly_Unstable(v)))
+
+INLINE bool Is_Class_Error(const Stable* v) {
+    assert(Is_Class(v));
+    VarList* eclass = Cell_Varlist(LIB(ERROR_X));
+    return Cell_Varlist(v) == eclass;
+}
+
+INLINE Error* Cell_Error(const Cell* c) {
+    assert(Is_Error_Cell(c));
+    return cast(Error*, Cell_Varlist(c));
+}
+
+INLINE Element* Init_Error_Cell(Init(Dual) out, VarList* c) {
+    assert(Is_Varlist_Of_Error(c));
+    return TRACK(Init_Varlist_Cell_Untracked((out), HEART_OBJECT, (c)));
+}
+
+
 //=//// ERROR FIELD ACCESS ////////////////////////////////////////////////=//
 //
 // Errors are a subtype of ANY-CONTEXT? which follow a standard layout.
@@ -96,6 +142,17 @@ INLINE Element* Disarm_Failure(Exact(Value*) v) {  // FAILURE! => ERROR!
 
 INLINE Error* Error_Of_Failure(const Value* v) {
     assert(Is_Pack(v));
+
+    const Element* tail;
+    const Element* first = List_At(&tail, v);
+    assert(tail == first + 1);  // length 1 pack, unlifted object, is FAILURE
+    assert(Is_Error(first));
+
+    return Cell_Error(first);
+}
+
+INLINE Error* Error_Of_Lifted_Failure(const Element* v) {
+    assert(Is_Lifted_Pack(v));
 
     const Element* tail;
     const Element* first = List_At(&tail, v);

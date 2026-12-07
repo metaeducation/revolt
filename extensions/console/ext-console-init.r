@@ -237,7 +237,7 @@ export console!: make object! [
       ;     == ~something~
 
         if antiform? ^v [
-            let name: switch type of unanti ^v [
+            let name: switch kind of unanti ^v [
                 block! ['splice!]
                 fence! ['kind!]
                 frame! ['action!]

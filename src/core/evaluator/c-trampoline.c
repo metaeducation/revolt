@@ -393,7 +393,7 @@ Bounce Trampoline_From_Top_Maybe_Root(void)
     Level* L = TOP_LEVEL;  // may not be same as L whose executor() called [1]
 
     Assert_Varlist(e);
-    assert(CTX_TYPE(e) == HEART_ERROR);
+    assert(Is_Varlist_Of_Error(e));
 
     Clear_Lingering_Out_Cell_Shield_If_Debug(L);  // abrupt skips cleanup [2]
     Init_Thrown_Panic(L, e);

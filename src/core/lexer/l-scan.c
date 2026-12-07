@@ -865,7 +865,7 @@ Result(const Byte*) Scan_Utf8_Item_Into_Mold(
 
             Option(Error*) failure = SUCCESS;  // e.g. "#a{" has no `}` [2]
             if (not threw and Is_Failure(Level_Out(scan)))
-                failure = Cell_Error(Level_Out(scan));
+                failure = Error_Of_Failure(Level_Out(scan));
 
             Drop_Data_Stack_To(scan->baseline.stack_base);  // !!! new mode?
             Drop_Level(scan);

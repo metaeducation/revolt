@@ -306,3 +306,19 @@ INLINE bool Builtin_Typeset_Check(
 
     return did (g_sparse_memberships[Byte_From_Kind(kind)] & typeset);
 }
+
+
+
+// !!! This should also make sure the object no longer can expand its keylist.
+//
+INLINE Stable* Schematize_Object(Stable* v) {  // OBJECT! => CLASS!
+    assert(Is_Object(v));
+    Tweak_Cell_Lift_Byte(v, KIND_CLASS);
+    return v;
+}
+
+INLINE Element* Objectify_Class(Stable* v) {  // CLASS! => OBJECT!
+    assert(Is_Class(v));
+    Tweak_Cell_Lift_Byte(v, KIND_OBJECT);
+    return As_Element(v);
+}

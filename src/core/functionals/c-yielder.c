@@ -206,8 +206,8 @@ Bounce Yielder_Dispatcher(Level* const L)
         if (Is_Cell_A_Done_Hot_Potato(yielded_lifted)) {
             // don't elevate to a panic, just consider it finished
         }
-        else {  // all other error antiforms elevated to panics
-            Init_Thrown_Panic(L, Cell_Error(yielded_lifted));
+        else {  // all other failures elevated to panics
+            Init_Thrown_Panic(L, Error_Of_Failure(yielded_lifted));
         }
         goto body_finished_or_threw;
     }
@@ -380,7 +380,7 @@ Bounce Yielder_Dispatcher(Level* const L)
         }
         if (Is_Hot_Potato(OUT) or Is_Failure(OUT)) {
             Init_Quasar(original_frame);
-            Init_Thrown_Panic(L, Cell_Error(OUT));
+            Init_Thrown_Panic(L, Error_Of_Failure(OUT));
             return THROWN;
         }
         Init_Space(original_frame);

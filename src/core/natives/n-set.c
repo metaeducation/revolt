@@ -93,7 +93,7 @@ Result(None) Set_Var_To_Out_Use_Toplevel(
             }
         }
         else if (Is_Failure(SCRATCH)) {
-            return_fail (Cell_Error(SCRATCH));
+            return_fail (Error_Of_Failure(SCRATCH));
         }
         else {
             // we leave ACTION!, TRASH!, VOID! despite instability

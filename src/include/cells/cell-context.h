@@ -37,12 +37,6 @@ INLINE SeaOfVars* Cell_Module_Sea(const Cell* c) {
 }
 
 
-INLINE Error* Cell_Error(const Cell* c) {
-    assert(Heart_Of(c) == HEART_ERROR);
-    return cast(Error*, Cell_Varlist(c));
-}
-
-
 // Historically, VarLists stored an "archetype" cell in their 0 slot, which
 // was a match for the context itself.  This degraded into where the 0 slot
 // was only trustworthy as a value for the context's type, but not necessarily
@@ -91,9 +85,6 @@ INLINE Dual* Init_Context_Cell_Untracked(Init(Dual) out, VarList* vlist) {
 
 #define Init_Object(out,c) \
     TRACK(Init_Varlist_Cell_Untracked((out), HEART_OBJECT, (c)))
-
-#define Init_Error_Cell(out,c) \
-    TRACK(Init_Varlist_Cell_Untracked((out), HEART_ERROR, (c)))
 
 
 INLINE Element* Init_Let(Init(Element) out, Let* let) {

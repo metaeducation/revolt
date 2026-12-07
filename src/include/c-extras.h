@@ -604,6 +604,60 @@
     #define CONSTABLE(param_type)  param_type  // use m_cast() on assignment
 #endif
 
+
+//=//// ENABLEABLE: ARGUMENT TYPE SUBSETTING //////////////////////////////=//
+//
+// This is useful for SFINAE (Substitution Failure Is Not An Error), as a
+// very common pattern.  It's variadic, so you can use it like:
+//
+//   ENABLE_IF_EXACT_ARG_TYPE(TypeOne, TypeTwo)
+//   INLINE bool operator==(const TypeThree& three, T&& t) = delete;
+//
+// Written out long form that would look like:
+//
+//    template <
+//        typename T,
+//        typename std::enable_if<
+//            std::is_same<T, TypeOne>::value
+//            or std::is_same<T, TypeTwo>::value
+//        >::type* = nullptr
+//     >
+//     INLINE bool operator==(const TypeThree& three, T&& t) = delete;
+//
+// You can use this with code that runs in C or C++.
+//
+// Deemed to be too fringe for Needful.
+//
+#if (! NEEDFUL_CPP_ENHANCED)
+    #define ENABLE_IF_EXACT_ARG_TYPE(...)
+    #define DISABLE_IF_EXACT_ARG_TYPE(...)
+
+    #define ENABLE_IF_ARG_CONVERTIBLE_TO(...)
+    #define DISABLE_IF_ARG_CONVERTIBLE_TO(...)
+
+    #define ENABLEABLE(T, name)  T name
+#else
+    #define ENABLE_IF_EXACT_ARG_TYPE(...) \
+        template <typename T, needful::enable_if_t< \
+            needful::IsSameAny<T, __VA_ARGS__>::value>* = nullptr>
+
+    #define DISABLE_IF_EXACT_ARG_TYPE(...) \
+        template <typename T, typename needful::enable_if_t< \
+            not needful::IsSameAny<T, __VA_ARGS__>::value>* = nullptr>
+
+    #define ENABLEABLE(T, name)  T name
+
+
+    #define ENABLE_IF_ARG_CONVERTIBLE_TO(...) \
+        template <typename T, needful::enable_if_t< \
+            needful::IsConvertibleAny<T, __VA_ARGS__>::value>* = nullptr>
+
+    #define DISABLE_IF_ARG_CONVERTIBLE_TO(...) \
+        template <typename T, needful::enable_if_t< \
+            not needful::IsConvertibleAny<T, __VA_ARGS__>::value>* = nullptr>
+#endif
+
+
 /***[[ attempt, until, whilst: ENHANCED LOOP MACROS ]]************************
 **
 ** NOTE: This was cut from needful.h, due to being a bit tangential to the

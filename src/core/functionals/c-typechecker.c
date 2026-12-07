@@ -778,6 +778,15 @@ static bool Typecheck_Unoptimized_Use_Toplevel(
             goto test_succeeded;
         goto test_failed; }
 
+      case KIND_CLASS: {
+        if (
+            Is_Class_Error(stable_test)
+            and (Is_Cell_Stable(SPARE) and Is_Error(As_Stable(SPARE)))
+        ){
+            goto test_succeeded;
+        }
+        goto test_failed; }
+
       default:
         break;
     }
@@ -923,7 +932,7 @@ bool Typecheck_Use_Toplevel(
             return true;  // ELEMENT?/FUNDAMENTAL? test KIND_0 types
     }
 
-} no_parameter_optimizations_applied: {
+} no_parameter_optimizations_applicable: {
 
     if (Not_Parameter_Flag(param, INCOMPLETE_OPTIMIZATION))
         return false;  // all tests accounted for by optimizations, so fail
@@ -954,6 +963,11 @@ bool Typecheck_Use_Toplevel(
         if (k)
             return false;  // non-builtin type can't match builtin type
         return Kind_Cell_Extra_Heart(As_Stable(tests)) == Cell_Extra_Heart(v); }
+
+      case KIND_CLASS:
+        if (not Is_Class_Error(As_Stable(tests)))
+            panic ("Only current CLASS! in operation is ERROR!");
+        return Is_Error_Cell(v);
 
       case KIND_BLOCK:
         at = List_At(&tail, tests);
@@ -1227,7 +1241,7 @@ DECLARE_NATIVE(TYPECHECKER)
 //  "Same typechecking as function arguments"
 //
 //      return: [logic! failure?]  ; returns error vs. panic [1]
-//      test [block! kind! splice! parameter! frame!]
+//      test [block! kind! class! splice! parameter! frame!]
 //      ^value [any-value?]
 //      :meta "Don't pre-decay argument (match ^META argument mode)"
 //  ]
@@ -1270,7 +1284,7 @@ DECLARE_NATIVE(TYPECHECK)
 //
 //      return: [<null> any-stable?]
 //      test [
-//          kind! "simple datatype check"
+//          kind! class! "simple datatype check"
 //          block! "same dialect as type specs for functions"
 //          splice! "items to test against literally"
 //          parameter! "as used in function specs"

@@ -411,23 +411,19 @@ static void Init_System_Object(
         Alloc_Varlist_Core(BASE_FLAG_MANAGED, HEART_OBJECT, 10)
     );
 
-  fix_standard_error: {
+    // !!! Hack!  We need ERROR! to be working for the purposes of native
+    // bootstraps.  We bootstrap ERROR! as the ERROR? function so that all
+    // the type check blocks in natives resolve, and it is equivalent so the
+    // system object can be initialized.  This prevents us from having to
+    // build the ERROR! schema with C code.
+    //
+    Copy_Cell(Sink_LIB(ERROR_Q), LIB(ERROR_X));
+    rebElide(
+        "unprotect $error!",
+        "error!: schematize system.standard.error"
+    );
 
-  // The "standard error" template was created as an OBJECT!, because the
-  // `make error!` functionality is not ready when %sysobj.r runs.  Fix
-  // up its archetype so that it is an actual ERROR!.
-
-    Slot* std_error_slot = Get_System(SYS_STANDARD, STD_ERROR);
-    assert(Is_Object(raw_cast(Element*, std_error_slot)));
-    VarList* varlist = Cell_Varlist(raw_cast(Element*, std_error_slot));
-    Tweak_Cell_Type_Matching_Heart(raw_cast(Element*, std_error_slot), HEART_ERROR);
-
-    Element* rootvar = Rootvar_Of_Varlist(varlist);
-    assert(Is_Object(rootvar));
-    Unshield_Rootvar_If_Tracking(rootvar);
-    Tweak_Cell_Type_Matching_Heart(rootvar, HEART_ERROR);
-    Shield_Rootvar_If_Tracking(rootvar);
-}}
+}
 
 
 //

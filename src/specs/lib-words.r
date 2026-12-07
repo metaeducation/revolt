@@ -97,6 +97,8 @@ sys
 system
 lib
 
+error?  ; TRICK! See native definition for ERROR! for how they are swapped
+
 
 <MIN_SYM_DEFINITIONAL_FORMS>
 

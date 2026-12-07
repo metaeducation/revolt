@@ -30,9 +30,12 @@
 //
 //  /type-of: pure native [
 //
-//  "Type of a stable value (all quoted values return QUOTED!)"
+//  "The KIND! or CLASS! of a value (all quoted values return QUOTED!)"
 //
-//      return: [kind!]  ; !!! propagate FAILURE! if input is FAILURE! ?
+//      return: [  ; !!! propagate FAILURE! if input is FAILURE! ?
+//          class! "If an OBJECT! that has a schema"
+//          kind! "Fundamental type if not an OBJECT! or no schema"
+//      ]
 //      value [any-stable?]
 //  ]
 //
@@ -47,6 +50,33 @@ DECLARE_NATIVE(TYPE_OF)
 //    used for NULL-in-NULL-out if that is desired.
 {
     INCLUDE_PARAMS_OF_TYPE_OF;
+
+    Stable* v = ARG(VALUE);
+    possibly(Is_Null(v));  // returns LOGIC! [1]
+
+    if (Is_Error(v)) {
+        Copy_Cell(OUT, LIB(ERROR_X));
+        return BOUNCE_OUT;
+    }
+
+    return COPY_TO_OUT(Kind_Cell_Of(v));
+}
+
+
+//
+//  /kind-of: pure native [
+//
+//  "Fundamental type of a stable value (all quoted values return QUOTED!)"
+//
+//      return: [kind!]  ; !!! propagate FAILURE! if input is FAILURE! ?
+//      value [any-stable?]
+//  ]
+//
+DECLARE_NATIVE(KIND_OF)
+//
+// 1. See notes in TYPE OF.
+{
+    INCLUDE_PARAMS_OF_KIND_OF;
 
     Stable* v = ARG(VALUE);
     possibly(Is_Null(v));  // returns LOGIC! [1]

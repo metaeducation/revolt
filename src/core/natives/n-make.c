@@ -33,7 +33,7 @@
 //
 //      return: [element?]
 //      type "The datatype or parent context to construct from"
-//          [kind! any-context?]
+//          [kind! class! any-context?]
 //      def "Definition or size of the new value (binding may be modified)"
 //          [element?]  ; !!! ACTION! decays to FRAME!, should it?
 //  ]
@@ -50,6 +50,12 @@ DECLARE_NATIVE(MAKE)
         datatype = type;
     }
     else {
+        if (Is_Class(type)) {
+            if (Is_Class_Error(type))
+                return Make_Error_Generic(level_);
+            panic ("Only CLASS! supported by MAKE is ERROR! for now");
+        }
+
         datatype = Kind_Cell_Of_Fundamental(As_Element(type));
     }
 

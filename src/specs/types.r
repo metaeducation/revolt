@@ -189,10 +189,6 @@ parameter!  "function parameter description"
                 (payload1)
                 [any-inert?]
 
-    error!      "context with id, arguments, and stack origin"
-                (payload1 payload2)
-                [any-inert?]
-
     port!       "external series, an I/O channel"
                 (payload1 payload2)
                 [any-inert?]

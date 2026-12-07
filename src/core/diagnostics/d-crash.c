@@ -321,7 +321,7 @@ ATTRIBUTE_NO_RETURN void Crash_Core(
         Printf_Stderr("Stub detected...\n");
         if (Stub_Flavor(s) == FLAVOR_VARLIST) {
             Printf_Stderr("...and it's a varlist...\n");
-            if (CTX_TYPE(cast(VarList*, m_cast(Stub*, s))) == HEART_ERROR) {
+            if (Is_Varlist_Of_Error(cast(VarList*, m_cast(Stub*, s)))) {
                 Printf_Stderr("...and it's an Error, trying to PROBE...\n");
                 PROBE(s);  // this may crash recursively if it's corrupt
             }
@@ -336,7 +336,7 @@ ATTRIBUTE_NO_RETURN void Crash_Core(
       case DETECTED_AS_END: {
       #if DEBUG_FANCY_CRASH
         const Cell* c = cast(Cell*, unwrap p);
-        if (Heart_Of(c) == HEART_ERROR) {
+        if (Is_Error_Cell(c)) {
             Printf_Stderr("...crash() on ERROR! Cell, trying to PROBE...");
             PROBE(c);
         }

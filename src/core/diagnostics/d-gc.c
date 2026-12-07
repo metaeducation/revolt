@@ -257,7 +257,6 @@ void Assert_Cell_Marked_Correctly(const Cell* v)
       mark_object:
       case HEART_OBJECT:
       case HEART_URL:
-      case HEART_ERROR:
       case HEART_PORT: {
         Base* base = CELL_CONTEXT_VARLIST(v);
         if (Not_Base_Accessible_Canon(base))
