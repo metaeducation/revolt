@@ -1274,6 +1274,58 @@ void Free_Unmanaged_Flex(Flex* f)
 
 #if RUNTIME_CHECKS
 
+// Run every possible first byte through Detect_Rebol_Pointer().  A legal
+// UTF-8 leading byte must always be detected as UTF-8 (or the API would
+// misinterpret some strings as Cells or Stubs), and every other byte must
+// be detected as the Revolt state that is assigned to it.
+//
+// 1. The bytes after the first are UTF-8 continuation bytes, so that the
+//    buffer is plausible UTF-8 when the first byte is a 4-byte lead.  Only
+//    BASE_BYTE_WILD looks at the second byte (a 0 there would mean END).
+//
+static void Assert_Every_First_Byte_Detects_Right(void)
+{
+    Byte buf[4] = { 0, 0x80, 0x80, 0x80 };  // continuation bytes [1]
+
+    int i;
+    for (i = 0; i <= 255; ++i) {
+        Byte b = i_cast(Byte, i);
+        buf[0] = b;
+        PointerDetect detect = Detect_Rebol_Pointer(buf);
+
+        bool utf8_lead = (b <= 0x7F) or (b >= 0xC2 and b <= 0xF4);
+        if (utf8_lead) {
+            assert(detect == DETECTED_AS_UTF8);
+            continue;
+        }
+
+        if (b <= 0xBF)  // 10xxxxxx: never starts UTF-8, cell bit decides
+            assert(
+                detect == ((b & BASE_BYTEMASK_0x08_CELL)
+                    ? DETECTED_AS_CELL
+                    : DETECTED_AS_STUB)
+            );
+        else if (b == BASE_BYTE_DIMINISHING or b == BASE_BYTE_DIMINISHED)
+            assert(detect == DETECTED_AS_FREE);
+        else if (b == BASE_BYTE_LEVEL)
+            assert(detect == DETECTED_AS_LEVEL);
+        else if (b == BASE_BYTE_FREE)
+            assert(detect == DETECTED_AS_FREE);
+        else if (b == BASE_BYTE_WILD)
+            assert(detect == DETECTED_AS_WILD);  // not END: 2nd byte not 0
+        else {
+            assert(b >= 0xF8);  // 11111xxx: unreadable cells
+            assert(detect == DETECTED_AS_CELL);
+        }
+        UNUSED(detect);
+    }
+
+    buf[0] = BASE_BYTE_WILD;
+    buf[1] = 0;
+    assert(Detect_Rebol_Pointer(buf) == DETECTED_AS_END);
+}
+
+
 //
 //  Assert_Pointer_Detection_Working: C
 //
@@ -1299,6 +1351,8 @@ void Assert_Pointer_Detection_Working(void)
     UNUSED(stub);
 
     assert(Detect_Rebol_Pointer(rebEND) == DETECTED_AS_END);
+
+    Assert_Every_First_Byte_Detects_Right();
 }
 
 

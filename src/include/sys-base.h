@@ -147,7 +147,13 @@ typedef Byte BaseByte;
 // string, as well as from each other.  This is taken advantage of in the API.
 //
 // During startup, Assert_Pointer_Detection_Working() checks invariants that
-// make this routine able to work.
+// make this routine able to work, and runs every possible first byte through
+// it to check that legal UTF-8 lead bytes are never mistaken for anything
+// else.
+//
+// 1. An erased cell (CELL_MASK_ERASED_0) has a first byte of 0, and so it
+//    is indistinguishable from an empty string.  A poisoned cell has a first
+//    byte of 0x40, an ASCII '@'.  Neither should ever be passed to the API.
 //
 
 typedef enum {
@@ -165,7 +171,7 @@ INLINE PointerDetect Detect_Rebol_Pointer(const void *p)
     Byte b = FIRST_BYTE(p);
 
     if (not (b & BASE_BYTEMASK_0x80_BASE))  // test for 1xxxxxxx
-        return DETECTED_AS_UTF8;  // < 0x80 is string w/1st char in ASCII range
+        return DETECTED_AS_UTF8;  // ASCII range (erased cells too [1])
 
     if (not (b & BASE_BYTEMASK_0x40_UNREADABLE)) {  // test for 10xxxxxx
         if (b & BASE_BYTEMASK_0x08_CELL)  // 10xxxxxx never starts UTF-8
@@ -180,13 +186,14 @@ INLINE PointerDetect Detect_Rebol_Pointer(const void *p)
         if (b & BASE_BYTEMASK_0x08_CELL)  // ...now test for 11111xxx
             return DETECTED_AS_CELL;  // 11111xxx never starts UTF-8!
 
-        // There are 3 patterns of 0b11110xxx that are illegal in UTF-8:
+        // Of the 0b11110xxx patterns, 0xF0 through 0xF4 are legal leading
+        // bytes of 4-byte UTF-8 sequences.  Only these 3 are illegal:
         //
         //     0xF5 (11110101), 0xF6 (11110110), 0xF7 (11110111)
         //
-        // Hence if the sixth bit is clear (0b111100xx) detect it as UTF-8.
+        // (Note 0xF4 is 11110100: testing just the sixth bit isn't enough.)
         //
-        if (not (b & BASE_BYTEMASK_0x04_MANAGED))
+        if (b <= 0xF4)
             return DETECTED_AS_UTF8;
 
         if (b == BASE_BYTE_WILD) {  // 0xF7
@@ -200,10 +207,8 @@ INLINE PointerDetect Detect_Rebol_Pointer(const void *p)
         if (b == BASE_BYTE_FREE)  // 0xF6
             return DETECTED_AS_FREE;
 
-        if (b == BASE_BYTE_LEVEL)  // 0xF5
-            return DETECTED_AS_LEVEL;
-
-        return DETECTED_AS_STUB;
+        assert(b == BASE_BYTE_LEVEL);  // 0xF5, the only one left
+        return DETECTED_AS_LEVEL;
     }
 
     if (b == BASE_BYTE_DIMINISHING or b == BASE_BYTE_DIMINISHED)
