@@ -1021,6 +1021,58 @@ Count Sweep_Stubs(void)
 #if RUNTIME_CHECKS
 
 //
+//  Fill_Sweeplist_From_Pool: C
+//
+// Does what Sweep_Stubs() does to the units of a pool, except where it would
+// free a unit, it adds the unit to the sweeplist.  The tests have to be the
+// same as Sweep_Stubs(), or RECYCLE:VERBOSE won't agree with RECYCLE on the
+// count (and stale marks left behind will throw off the next GC).
+//
+// 1. Stubs and Pairings are both listed.  Unmanaged units (including an
+//    unmanaged BASE_BYTE_DIMINISHING Stub, which Sweep_Stubs() frees without
+//    counting it) are left alone, as the next real sweep will handle them.
+//
+static Count Fill_Sweeplist_From_Pool(
+    Flex* sweeplist,
+    PoolId pool_id,
+    Count sweep_count
+){
+    Size wide = g_mem.pools[pool_id].wide;
+    Segment* seg = g_mem.pools[pool_id].segments;
+
+    for (; seg != nullptr; seg = seg->next) {
+        Count n = g_mem.pools[pool_id].num_units_per_segment;
+        Byte* unit = cast(Byte*, seg + 1);  // byte beats strict alias
+
+        for (; n > 0; --n, unit += wide) {
+            if (unit[0] == BASE_BYTE_FREE)
+                continue;
+
+            assert(unit[0] & BASE_0x80_BASE);
+
+            if (not (unit[0] & BASE_0x04_MANAGED))
+                continue;  // not the GC's to free [1]
+
+            Base* base = raw_cast(Base*, upcast(void*, unit));
+
+            if (unit[0] & BASE_0x01_MARKED) {
+                Remove_GC_Mark(base);
+                continue;
+            }
+
+            assume (
+              Expand_Flex_Tail_And_Update_Used(sweeplist, 1)
+            );
+            *Flex_At(Base*, sweeplist, sweep_count) = base;
+            ++sweep_count;
+        }
+    }
+
+    return sweep_count;
+}
+
+
+//
 //  Fill_Sweeplist: C
 //
 REBLEN Fill_Sweeplist(Flex* sweeplist)
@@ -1028,54 +1080,11 @@ REBLEN Fill_Sweeplist(Flex* sweeplist)
     assert(Flex_Wide(sweeplist) == sizeof(Base*));
     assert(Flex_Used(sweeplist) == 0);
 
-    Count sweep_count = 0;
+    Count sweep_count = Fill_Sweeplist_From_Pool(sweeplist, STUB_POOL, 0);
 
-    Segment* seg = g_mem.pools[STUB_POOL].segments;
-
-    for (; seg != nullptr; seg = seg->next) {
-        Count n = g_mem.pools[STUB_POOL].num_units_per_segment;
-        Byte* unit = cast(Byte*, seg + 1);
-
-        for (; n > 0; --n, unit += sizeof(Stub)) {
-            switch (*unit >> 4) {  // note: SHIFTING the base byte...
-              case 0x8 + 0x1: {
-                Stub* s = raw_cast(Stub*, upcast(void*, unit));
-                assert(Is_Base_Managed(s));
-                if (Is_Base_Marked(s)) {
-                    Remove_GC_Mark(s);
-                }
-                else {
-                    assume (
-                      Expand_Flex_Tail_And_Update_Used(sweeplist, 1)
-                    );
-                    *Flex_At(Base*, sweeplist, sweep_count) = s;
-                    ++sweep_count;
-                }
-                break; }
-
-              case 0x8 + 0x2 + 0x1: {
-                //
-                // It's a cell which is managed where the value is not an END.
-                // This is a managed Pairing, so mark bit should be heeded.
-                //
-                // !!! It is (usually) in the STUB_POOL, but *not* a "Stub".
-                //
-                Pairing* pairing = raw_cast(Pairing*, unit);
-                assert(Is_Base_Managed(pairing));
-                if (Is_Base_Marked(pairing)) {
-                    Remove_GC_Mark(pairing);
-                }
-                else {
-                    assume (
-                      Expand_Flex_Tail_And_Update_Used(sweeplist, 1)
-                    );
-                    *Flex_At(Base*, sweeplist, sweep_count) = pairing;
-                    ++sweep_count;
-                }
-                break; }
-            }
-        }
-    }
+  #if UNUSUAL_CELL_SIZE  // pairing pool is separate in this case
+    sweep_count = Fill_Sweeplist_From_Pool(sweeplist, PAIR_POOL, sweep_count);
+  #endif
 
     return sweep_count;
 }
@@ -1141,7 +1150,7 @@ void Emergency_Shutdown_Gc_Debug(void)
 //  Recycle_Core: C
 //
 // Recycle memory no longer needed.  If sweeplist is not NULL, then it needs
-// to be a Flex whose width is sizeof(Stub), and it will be filled with
+// to be a Flex whose width is sizeof(Base*), and it will be filled with
 // the list of Stubs that *would* be recycled.
 //
 Count Recycle_Core(Flex* sweeplist)
