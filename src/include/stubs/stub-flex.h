@@ -424,7 +424,7 @@ MUTABLE_IF_C(void*, INLINE) Flex_Data_Last(
     #define Poison_Flex_Tail_If_Debug(f) \
         Poison_Or_Unpoison_Tail_Debug((f), true)
 
-    #define Unpoison_Flex_Tail_If_Debug(s) \
+    #define Unpoison_Flex_Tail_If_Debug(f) \
         Poison_Or_Unpoison_Tail_Debug((f), false)
 #else
     #define ONE_IF_POISON_TAILS 0
