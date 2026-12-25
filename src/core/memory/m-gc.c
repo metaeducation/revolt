@@ -832,6 +832,13 @@ static void Mark_Level(Level* L) {
   //    It's thus only legal for frames that are fulfilling, and only in the
   //    slot that is being fulfilled at the present moment (skipped arguments
   //    picked up later are set to CELL_MASK_UNREADABLE).
+  //
+  // 4. The varlist was marked without being queued [1], so anything else that
+  //    reaches it later will see it as marked and skip it.  The args are
+  //    marked below, but the rootvar (holding the current phase and the
+  //    coupling) is not among them...so it has to be marked here, or what
+  //    it refers to would only survive if something else happened to
+  //    reach the varlist first.
 
     Queue_Mark_Base_Deep(  // L->u.action.original is never nullptr
         cast(Base**, m_cast(Phase**, &L->u.action.original))
@@ -863,6 +870,8 @@ static void Mark_Level(Level* L) {
         ));
         Add_GC_Mark_If_Not_Already_Marked(L->varlist);
     }
+
+    Queue_Mark_Cell_Deep(L->rootvar);  // phase and coupling [4]
 
     Phase* phase = Level_Phase(L);
     const Key* key_tail;
