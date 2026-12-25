@@ -60,13 +60,11 @@
 // When the GC runs, it canonizes all inaccessible Flexes to a single canon
 // inaccessible stub.  This compacts memory of references that have expired.
 //
-// 1. We can't just set BASE_FLAG_UNREADABLE, because if the only flag that
-//    was set in the Stub header was BASE_FLAG_BASE then this would give us a
-//    bit pattern of 11000000, which is BASE_BYTE_FREE.  We want the decayed
-//    state to be distinct and potentially encode more info, so we push it out
-//    of the valid leading UTF-8 byte range...the patterns we have are:
-//
-//        0xF5 (11110101), 0xF6 (11110110), 0xF7 (11110111)
+// 1. Setting the header to just BASE and UNREADABLE (plus the taste byte)
+//    gives a first byte of 11000000, which is BASE_BYTE_DIMINISHING (0xC0).
+//    That's illegal as UTF-8, and distinct from BASE_BYTE_FREE (0xF6).  The
+//    canon inaccessible Stub also has the MARKED bit, making it 0xC1, which
+//    is BASE_BYTE_DIMINISHED.  See %struct-base.h.
 //
 
 INLINE bool Not_Stub_Readable(const Stub* s) {
@@ -91,7 +89,7 @@ INLINE bool Not_Stub_Readable(const Stub* s) {
 INLINE Stub* Set_Stub_Unreadable(Stub* s) {
     assert(Is_Base_Readable(s));
     s->header.bits = STUB_MASK_DIMINISHING;
-    assert(BASE_BYTE(s) == BASE_BYTE_DIMINISHING);
+    assert(BASE_BYTE(s) == BASE_BYTE_DIMINISHING);  // [1]
 
     Corrupt_If_Needful(s->link.corrupt);
     Corrupt_If_Needful(s->misc.corrupt);
