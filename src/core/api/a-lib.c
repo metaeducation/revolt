@@ -3355,7 +3355,7 @@ DECLARE_NATIVE(API_TRANSIENT)
 //
 Bounce Api_Function_Dispatcher(Level* const L)
 {
-    DONT(USE_LEVEL_SHORTHANDS (L));  // don't compete with windows.h
+    // no USE_LEVEL_SHORTHANDS (L), so as not to compete with windows.h
 
     Details* details = Ensure_Level_Details(L);
 

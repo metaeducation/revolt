@@ -47,7 +47,7 @@ STATIC_ASSERT(LET_FLAG_PURE == STUB_FLAG_CONTEXT_PURE);
 #define INFO_LET_SYMBOL(let)    STUB_INFO(let)
 #define MISC_LET_RESERVED(let)  STUB_MISC(let)
 
-UNNECESSARY(#define LINK_LET_INHERIT_BIND(let));  // context defines it
+// LINK_LET_INHERIT_BIND(let) is unnecessary: the context defines it
 
 
 //=//// "USE" FOR VIRTUAL BINDING TO OBJECTS //////////////////////////////=//
@@ -62,4 +62,4 @@ UNNECESSARY(#define LINK_LET_INHERIT_BIND(let));  // context defines it
 #define INFO_USE_RESERVED(let)    STUB_INFO(let)
 #define MISC_USE_RESERVED(let)    STUB_MISC(let)
 
-UNNECESSARY(#define LINK_USE_INHERIT_BIND(use));  // context defines it
+// LINK_USE_INHERIT_BIND(use) is unnecessary: the context defines it

@@ -164,7 +164,7 @@ STATIC_ASSERT(NEEDFUL_CPP_ENHANCED == CHECK_CELL_SUBCLASSES);  // [1]
 
   #if DEBUG_TRACK_EXTEND_CELLS  // add TRACK_FLAG_SHIELD_FROM_WRITES check
     #define Assert_Cell_Writable_Evil_Macro(c) do { \
-        DONT(STATIC_ASSERT_LVALUE(out));  /* evil on purpose [B] */ \
+        /* no STATIC_ASSERT_LVALUE(c), evil on purpose [B] */ \
         if ( \
             ((((c)->header.bits) & (BASE_FLAG_BASE | BASE_FLAG_CELL)) \
                 != (BASE_FLAG_BASE | BASE_FLAG_CELL)) \
@@ -175,7 +175,7 @@ STATIC_ASSERT(NEEDFUL_CPP_ENHANCED == CHECK_CELL_SUBCLASSES);  // [1]
     } while (0)
   #else
     #define Assert_Cell_Writable_Evil_Macro(c) do { \
-        DONT(STATIC_ASSERT_LVALUE(out));  /* evil on purpose [B] */ \
+        /* no STATIC_ASSERT_LVALUE(c), evil on purpose [B] */ \
         if ( \
             (((c)->header.bits) & (BASE_FLAG_BASE | BASE_FLAG_CELL)) \
                 != (BASE_FLAG_BASE | BASE_FLAG_CELL) \
@@ -191,7 +191,7 @@ STATIC_ASSERT(NEEDFUL_CPP_ENHANCED == CHECK_CELL_SUBCLASSES);  // [1]
     } while (0)
 
     #define Assert_Cell_Initable_Evil_Macro(c) do { \
-        DONT(STATIC_ASSERT_LVALUE(out));  /* evil on purpose [B] */ \
+        /* no STATIC_ASSERT_LVALUE(c), evil on purpose [B] */ \
         if ((c)->header.bits != CELL_MASK_ERASED_0)  /* 0 is initable */ \
             Assert_Cell_Writable_Evil_Macro(c);  /* else need NODE and CELL */ \
     } while (0)
@@ -408,13 +408,13 @@ INLINE Cell* Force_Erase_Cell_Untracked(Cell* c) {
 
 #if CORRUPT_CELL_HEADERS_ONLY
     #define Init_Unreadable_Untracked_Evil_Macro(out) do { \
-        DONT(STATIC_ASSERT_LVALUE(out));  /* evil on purpose [B] */ \
+        /* no STATIC_ASSERT_LVALUE(out), evil on purpose [B] */ \
         Assert_Cell_Initable_Evil_Macro(out); \
         (out)->header.bits |= CELL_MASK_UNREADABLE;  /* bitwise OR [1] */ \
     } while (0)
 #else
     #define Init_Unreadable_Untracked_Evil_Macro(out) do { \
-        DONT(STATIC_ASSERT_LVALUE(out));  /* evil on purpose [B]*/ \
+        /* no STATIC_ASSERT_LVALUE(out), evil on purpose [B] */ \
         Assert_Cell_Initable_Evil_Macro(out); \
         (out)->header.bits |= CELL_MASK_UNREADABLE;  /* bitwise OR [1] */ \
         Corrupt_If_Needful((out)->extra.corrupt); \

@@ -92,7 +92,7 @@ INLINE Cell* Blit_Word_Untracked(
     );
     CELL_WORD_INDEX_I32(out) = 0;  // !!! hint used in special cases
     WORDLIKE_PAYLOAD_1_SYMBOL_BASE(out) = m_cast(Symbol*, sym);
-    UNNECESSARY(Tweak_Cell_Binding(out, UNBOUND));  // don't need checks...
+    UNNECESSARY(Tweak_Cell_Binding(As_Element(out), UNBOUND));  // don't need checks...
     out->extra.base = UNBOUND;  // ...just assign directly, always valid
     return out;
 }
