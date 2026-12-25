@@ -41,21 +41,25 @@
 
 typedef Byte BaseByte;
 
-#if !defined(HEAVY_BASE_BYTE_CHECK)  // [1]
+#if !defined(HEAVY_BASE_BYTE_CHECK)
+    #define HEAVY_BASE_BYTE_CHECK  0
+#endif
+
+#if (! HEAVY_BASE_BYTE_CHECK)  // [1]
     #define BASE_BYTE(p) \
         FIRST_BYTE(m_cast(Base*, (p)))  // m_cast [2]
 
 #else
     INLINE Byte& BASE_BYTE(const Base* base) {
-        assert(raw_cast(Byte*, base)[0] & BASE_BYTEMASK_0x80_BASE);
-        return m_cast(Byte*, base)[0];   // cast away constness [2]
+        assert(FIRST_BYTE(base) & BASE_BYTEMASK_0x80_BASE);
+        return FIRST_BYTE(m_cast(Base*, base));  // cast away constness [2]
     }
 #endif
 
 #define FLAG_BASE_BYTE(byte)    FLAG_FIRST_BYTE(byte)
 
 #define Is_Base(p) \
-    (cast(Byte*, (p))[0] & BASE_BYTEMASK_0x80_BASE)
+    (logical (FIRST_BYTE(p) & BASE_BYTEMASK_0x80_BASE))
 
 
 #define Is_Base_A_Cell(b) \
