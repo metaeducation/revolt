@@ -507,7 +507,7 @@ Base* Try_Find_Containing_Base_Debug(const void *p)
             if (unit[0] == BASE_BYTE_FREE)
                 continue;
 
-            if (unit[0] & BASE_BYTEMASK_0x08_CELL) {  // a "pairing"
+            if (unit[0] & BASE_0x08_CELL) {  // a "pairing"
                 Pairing* pairing = raw_cast(Pairing*, unit);
                 if (
                     p >= cast(void*, Pairing_Head(pairing))
@@ -1301,7 +1301,7 @@ static void Assert_Every_First_Byte_Detects_Right(void)
 
         if (b <= 0xBF)  // 10xxxxxx: never starts UTF-8, cell bit decides
             assert(
-                detect == ((b & BASE_BYTEMASK_0x08_CELL)
+                detect == ((b & BASE_0x08_CELL)
                     ? DETECTED_AS_CELL
                     : DETECTED_AS_STUB)
             );
@@ -1335,7 +1335,7 @@ static void Assert_Every_First_Byte_Detects_Right(void)
 void Assert_Pointer_Detection_Working(void)
 {
     uintptr_t cell_flag = BASE_FLAG_CELL;
-    assert(FIRST_BYTE(&cell_flag) == BASE_BYTEMASK_0x08_CELL);
+    assert(FIRST_BYTE(&cell_flag) == BASE_0x08_CELL);
     uintptr_t type_specific_b = CELL_FLAG_TYPE_SPECIFIC_B;
     assert(FOURTH_BYTE(&type_specific_b) == 0x01);
 
@@ -1380,7 +1380,7 @@ REBLEN Check_Memory_Debug(void)
             if (unit[0] == BASE_BYTE_FREE)
                 continue;
 
-            if (unit[0] & BASE_BYTEMASK_0x08_CELL)
+            if (unit[0] & BASE_0x08_CELL)
                 continue; // a pairing
 
             Flex* f = raw_cast(Flex*, upcast(void*, unit));
@@ -1517,7 +1517,7 @@ void Dump_All_Series_Of_Width(Size wide)
             if (unit[0] == BASE_BYTE_FREE)
                 continue;
 
-            if (unit[0] & BASE_BYTEMASK_0x08_CELL)  // a pairing
+            if (unit[0] & BASE_0x08_CELL)  // a pairing
                 continue;
 
             Flex* f = raw_cast(Flex*, upcast(void*, unit));
@@ -1553,7 +1553,7 @@ void Dump_All_Flex_In_Pool(PoolId pool_id)
             if (unit[0] == BASE_BYTE_FREE)
                 continue;
 
-            if (unit[0] & BASE_BYTEMASK_0x08_CELL)
+            if (unit[0] & BASE_0x08_CELL)
                 continue;  // pairing
 
             Flex* f = raw_cast(Flex*, upcast(void*, unit));
@@ -1661,7 +1661,7 @@ REBU64 Inspect_Flex(bool show)
 
             ++tot;
 
-            if (unit[0] & BASE_BYTEMASK_0x08_CELL)
+            if (unit[0] & BASE_0x08_CELL)
                 continue;
 
             Flex* f = raw_cast(Flex*, upcast(void*, unit));

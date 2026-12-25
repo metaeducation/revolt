@@ -355,7 +355,7 @@ void API_rebFreeOpt(void *ptr)
 
     assert(Stub_Flavor(f) == FLAVOR_API_ALLOC);
 
-    if (Is_Base_A_Cell(f) or not (BASE_BYTE(f) & BASE_BYTEMASK_0x02_ROOT)) {
+    if (Is_Base_A_Cell(f) or not (BASE_BYTE(f) & BASE_0x02_ROOT)) {
         rebJumps(
             "crash [",
                 "-[rebFree() mismatched with allocator!]-"

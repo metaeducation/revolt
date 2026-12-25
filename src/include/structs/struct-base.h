@@ -70,7 +70,7 @@
 //
 #define BASE_FLAG_BASE \
     FLAG_LEFT_BIT(0)
-#define BASE_BYTEMASK_0x80_BASE  0x80
+#define BASE_0x80_BASE  0x80
 
 
 //=//// BASE_FLAG_UNREADABLE (second-leftmost bit) ////////////////////////=//
@@ -86,7 +86,7 @@
 //
 #define BASE_FLAG_UNREADABLE \
     FLAG_LEFT_BIT(1)
-#define BASE_BYTEMASK_0x40_UNREADABLE  0x40
+#define BASE_0x40_UNREADABLE  0x40
 
 
 //=//// BASE_FLAG_GC_ONE / BASE_FLAG_GC_TWO (3rd/4th-leftmost bits) ///////=//
@@ -102,11 +102,11 @@
 //
 #define BASE_FLAG_GC_ONE \
     FLAG_LEFT_BIT(2)
-#define BASE_BYTEMASK_0x20_GC_ONE  0x20
+#define BASE_0x20_GC_ONE  0x20
 
 #define BASE_FLAG_GC_TWO \
     FLAG_LEFT_BIT(3)
-#define BASE_BYTEMASK_0x10_GC_TWO  0x10
+#define BASE_0x10_GC_TWO  0x10
 
 
 //=//// BASE_FLAG_CELL (fifth-leftmost bit) //////////////////////////////=//
@@ -131,7 +131,7 @@
 //
 #define BASE_FLAG_CELL \
     FLAG_LEFT_BIT(4)
-#define BASE_BYTEMASK_0x08_CELL  0x08
+#define BASE_0x08_CELL  0x08
 
 
 //=//// BASE_FLAG_MANAGED (sixth-leftmost bit) ////////////////////////////=//
@@ -152,7 +152,7 @@
 //
 #define BASE_FLAG_MANAGED \
     FLAG_LEFT_BIT(5)
-#define BASE_BYTEMASK_0x04_MANAGED  0x04
+#define BASE_0x04_MANAGED  0x04
 
 
 //=//// BASE_FLAG_ROOT (seventh-leftmost bit) /////////////////////////////=//
@@ -172,7 +172,7 @@
 //
 #define BASE_FLAG_ROOT \
     FLAG_LEFT_BIT(6)
-#define BASE_BYTEMASK_0x02_ROOT  0x02
+#define BASE_0x02_ROOT  0x02
 
 
 //=//// BASE_FLAG_MARKED (eighth-leftmost bit) ////////////////////////////=//
@@ -194,7 +194,7 @@
 //
 #define BASE_FLAG_MARKED \
     FLAG_LEFT_BIT(7)
-#define BASE_BYTEMASK_0x01_MARKED  0x01
+#define BASE_0x01_MARKED  0x01
 
 
 // A "Diminished" Stub is one which may have references to it in GC-reachable
@@ -228,13 +228,13 @@
 //    and so it was merged with BASE_BYTE_WILD.)
 
 #define BASE_BYTE_WILD  0xF7  // END if followed by a zero byte [1]
-STATIC_ASSERT(not (BASE_BYTE_WILD & BASE_BYTEMASK_0x08_CELL));
+STATIC_ASSERT(not (BASE_BYTE_WILD & BASE_0x08_CELL));
 
 #define BASE_BYTE_FREE  0xF6
-STATIC_ASSERT(not (BASE_BYTE_FREE & BASE_BYTEMASK_0x08_CELL));
+STATIC_ASSERT(not (BASE_BYTE_FREE & BASE_0x08_CELL));
 
 #define BASE_BYTE_LEVEL  0xF5
-STATIC_ASSERT(not (BASE_BYTE_LEVEL & BASE_BYTEMASK_0x08_CELL));
+STATIC_ASSERT(not (BASE_BYTE_LEVEL & BASE_0x08_CELL));
 
 
 //=//// Empty Base Class (or minimal C struct) ////////////////////////////=//

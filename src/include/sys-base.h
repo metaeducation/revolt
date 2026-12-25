@@ -51,7 +51,7 @@ typedef Byte BaseByte;
 
 #else
     INLINE Byte& BASE_BYTE(const Base* base) {
-        assert(FIRST_BYTE(base) & BASE_BYTEMASK_0x80_BASE);
+        assert(FIRST_BYTE(base) & BASE_0x80_BASE);
         return FIRST_BYTE(m_cast(Base*, base));  // cast away constness [2]
     }
 #endif
@@ -59,32 +59,32 @@ typedef Byte BaseByte;
 #define FLAG_BASE_BYTE(byte)    FLAG_FIRST_BYTE(byte)
 
 #define Is_Base(p) \
-    (logical (FIRST_BYTE(p) & BASE_BYTEMASK_0x80_BASE))
+    (logical (FIRST_BYTE(p) & BASE_0x80_BASE))
 
 
 #define Is_Base_A_Cell(b) \
-    (logical (BASE_BYTE(b) & BASE_BYTEMASK_0x08_CELL))
+    (logical (BASE_BYTE(b) & BASE_0x08_CELL))
 
 #define Is_Base_A_Stub(b) \
     (not Is_Base_A_Cell(b))
 
 
 #define Is_Base_Marked(b) \
-    (logical (BASE_BYTE(b) & BASE_BYTEMASK_0x01_MARKED))
+    (logical (BASE_BYTE(b) & BASE_0x01_MARKED))
 
 #define Not_Base_Marked(b) \
     (not Is_Base_Marked(b))
 
 
 #define Is_Base_Managed(b) \
-    (logical (BASE_BYTE(b) & BASE_BYTEMASK_0x04_MANAGED))
+    (logical (BASE_BYTE(b) & BASE_0x04_MANAGED))
 
 #define Not_Base_Managed(b) \
     (not Is_Base_Managed(b))
 
 
 #define Is_Base_Readable(b) \
-    (not (BASE_BYTE(b) & BASE_BYTEMASK_0x40_UNREADABLE))  // negative logic!
+    (not (BASE_BYTE(b) & BASE_0x40_UNREADABLE))  // negative logic!
 
 #define Not_Base_Readable(b) \
     (not Is_Base_Readable(b))
@@ -94,10 +94,10 @@ typedef Byte BaseByte;
 // Is_Base_A_Root() sounds like a third category vs Is_Base_A_Cell()/Stub()
 
 #define Is_Base_Root_Bit_Set(b) \
-    (logical (BASE_BYTE(b) & BASE_BYTEMASK_0x02_ROOT))
+    (logical (BASE_BYTE(b) & BASE_0x02_ROOT))
 
 #define Not_Base_Root_Bit_Set(b) \
-    (not (BASE_BYTE(b) & BASE_BYTEMASK_0x02_ROOT))
+    (not (BASE_BYTE(b) & BASE_0x02_ROOT))
 
 
 // Add "_Bit" suffix to reinforce lack of higher level function.  (A macro
@@ -105,31 +105,31 @@ typedef Byte BaseByte;
 // removing from the manuals list the way Manage_Stub() etc. do)
 
 #define Set_Base_Root_Bit(b) \
-    BASE_BYTE(b) |= BASE_BYTEMASK_0x02_ROOT
+    BASE_BYTE(b) |= BASE_0x02_ROOT
 
 #define Clear_Base_Root_Bit(b) \
-    BASE_BYTE(b) &= (~ BASE_BYTEMASK_0x02_ROOT)
+    BASE_BYTE(b) &= (~ BASE_0x02_ROOT)
 
 
 #define Set_Base_Marked_Bit(b) \
-    BASE_BYTE(b) |= BASE_BYTEMASK_0x01_MARKED
+    BASE_BYTE(b) |= BASE_0x01_MARKED
 
 #define Clear_Base_Marked_Bit(b) \
-    BASE_BYTE(b) &= (~ BASE_BYTEMASK_0x01_MARKED)
+    BASE_BYTE(b) &= (~ BASE_0x01_MARKED)
 
 
 #define Set_Base_Managed_Bit(b) \
-    BASE_BYTE(b) |= BASE_BYTEMASK_0x04_MANAGED
+    BASE_BYTE(b) |= BASE_0x04_MANAGED
 
 #define Clear_Base_Managed_Bit(b) \
-    BASE_BYTE(b) &= (~ BASE_BYTEMASK_0x04_MANAGED)
+    BASE_BYTE(b) &= (~ BASE_0x04_MANAGED)
 
 
 #define Set_Base_Unreadable_Bit(b) \
-    BASE_BYTE(b) |= BASE_BYTEMASK_0x40_UNREADABLE
+    BASE_BYTE(b) |= BASE_0x40_UNREADABLE
 
 #define Clear_Base_Unreadable_Bit(b) \
-    BASE_BYTE(b) &= (~ BASE_BYTEMASK_0x40_UNREADABLE)
+    BASE_BYTE(b) &= (~ BASE_0x40_UNREADABLE)
 
 
 #define Is_Base_A_Level(b) \
@@ -170,20 +170,20 @@ INLINE PointerDetect Detect_Rebol_Pointer(const void *p)
 {
     Byte b = FIRST_BYTE(p);
 
-    if (not (b & BASE_BYTEMASK_0x80_BASE))  // test for 1xxxxxxx
+    if (not (b & BASE_0x80_BASE))  // test for 1xxxxxxx
         return DETECTED_AS_UTF8;  // ASCII range (erased cells too [1])
 
-    if (not (b & BASE_BYTEMASK_0x40_UNREADABLE)) {  // test for 10xxxxxx
-        if (b & BASE_BYTEMASK_0x08_CELL)  // 10xxxxxx never starts UTF-8
+    if (not (b & BASE_0x40_UNREADABLE)) {  // test for 10xxxxxx
+        if (b & BASE_0x08_CELL)  // 10xxxxxx never starts UTF-8
             return DETECTED_AS_CELL;
         return DETECTED_AS_STUB;
     }
 
     if (  // we know it's 11xxxxxx... now test for 1111xxxx
-        (b & (BASE_BYTEMASK_0x20_GC_ONE | BASE_BYTEMASK_0x10_GC_TWO))
-            == (BASE_BYTEMASK_0x20_GC_ONE | BASE_BYTEMASK_0x10_GC_TWO)
+        (b & (BASE_0x20_GC_ONE | BASE_0x10_GC_TWO))
+            == (BASE_0x20_GC_ONE | BASE_0x10_GC_TWO)
     ){
-        if (b & BASE_BYTEMASK_0x08_CELL)  // ...now test for 11111xxx
+        if (b & BASE_0x08_CELL)  // ...now test for 11111xxx
             return DETECTED_AS_CELL;  // 11111xxx never starts UTF-8!
 
         // Of the 0b11110xxx patterns, 0xF0 through 0xF4 are legal leading

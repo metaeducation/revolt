@@ -63,7 +63,7 @@
         );
         const Byte* bp = cast(Byte*, p);
         if (bp[0] != BASE_BYTE_WILD) {
-            assert(*bp & BASE_BYTEMASK_0x08_CELL);
+            assert(*bp & BASE_0x08_CELL);
             return false;
         }
         if (bp[1] != '\0')

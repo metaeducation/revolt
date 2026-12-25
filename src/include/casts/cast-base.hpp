@@ -54,7 +54,7 @@ struct CastHook<const F*, const Base*> {  // both must be const [B]
     if (not p)
         return;
 
-    if (not (*c_cast(const Byte*, p) & BASE_BYTEMASK_0x80_BASE))
+    if (not (*c_cast(const Byte*, p) & BASE_0x80_BASE))
         crash (p);
   }
 };

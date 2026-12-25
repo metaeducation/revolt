@@ -188,10 +188,10 @@ static void Queue_Unmarked_Accessible_Stub_Deep(const Stub*);
 //
 static void Queue_Mark_Base_Deep(Base** npp) {  // ** for canonizing
     BaseByte base_byte = BASE_BYTE(*npp);
-    if (base_byte & BASE_BYTEMASK_0x01_MARKED)  // incl. canon diminished Stub
+    if (base_byte & BASE_0x01_MARKED)  // incl. canon diminished Stub
         return;  // may not be finished marking yet, but has been queued
 
-    if (base_byte & BASE_BYTEMASK_0x08_CELL) {  // e.g. a pairing
+    if (base_byte & BASE_0x08_CELL) {  // e.g. a pairing
         Pairing* p = cast(Pairing*, *npp);
         if (Is_Base_Managed(p))
             Queue_Mark_Pairing_Deep(p);
@@ -579,7 +579,7 @@ void Run_All_Handle_Cleaners(void) {
             if (unit[0] == BASE_BYTE_FREE)
                 continue;
 
-            if (unit[0] & BASE_BYTEMASK_0x08_CELL)
+            if (unit[0] & BASE_0x08_CELL)
                 continue;  // not a stub
 
             if (unit[0] == BASE_BYTE_DIMINISHING)
@@ -632,12 +632,12 @@ static void Mark_Root_Stubs(void)
             if (unit[0] == BASE_BYTE_FREE)
                 continue;
 
-            assert(unit[0] & BASE_BYTEMASK_0x80_BASE);
+            assert(unit[0] & BASE_0x80_BASE);
 
-            if (not (unit[0] & BASE_BYTEMASK_0x02_ROOT))
+            if (not (unit[0] & BASE_0x02_ROOT))
                 continue;
 
-            assert(not (unit[0] & BASE_BYTEMASK_0x08_CELL));  // no root pairs
+            assert(not (unit[0] & BASE_0x08_CELL));  // no root pairs
 
             Stub* s = cast(Stub*, upcast(void*, unit));
             assert(Is_Base_Readable(s));
@@ -911,7 +911,7 @@ static REBLEN Sweep_Distinct_Pairing_Pool(void)
             if (unit[0] == BASE_BYTE_FREE)
                 continue;
 
-            assert(unit[0] & BASE_BYTEMASK_0x08_CELL);
+            assert(unit[0] & BASE_0x08_CELL);
 
             Cell* c = raw_cast(Cell*, unit);
             if (c->header.bits & BASE_FLAG_MANAGED) {
@@ -968,34 +968,34 @@ Count Sweep_Stubs(void)
             if (unit[0] == BASE_BYTE_FREE)
                 continue;  // only unit without BASE_FLAG_BASE (in ASCII range)
 
-            assert(unit[0] & BASE_BYTEMASK_0x80_BASE);
+            assert(unit[0] & BASE_0x80_BASE);
 
-            if (not (unit[0] & BASE_BYTEMASK_0x04_MANAGED)) {
-                assert(not (unit[0] & BASE_BYTEMASK_0x01_MARKED));
+            if (not (unit[0] & BASE_0x04_MANAGED)) {
+                assert(not (unit[0] & BASE_0x01_MARKED));
 
                 if (unit[0] == BASE_BYTE_DIMINISHING) {
                     Raw_Pooled_Free(STUB_POOL, unit);
                     continue;
                 }
-                assert(not (unit[0] & BASE_BYTEMASK_0x40_UNREADABLE));
+                assert(not (unit[0] & BASE_0x40_UNREADABLE));
                 continue;  // ignore all unmanaged Stubs/Pairings
             }
 
-            if (unit[0] & BASE_BYTEMASK_0x01_MARKED) {  // managed and marked
+            if (unit[0] & BASE_0x01_MARKED) {  // managed and marked
                 Remove_GC_Mark(raw_cast(Base*, upcast(void*, unit)));
                 continue;  // only need to remove mark
             }
 
-            assert(not (unit[0] & BASE_BYTEMASK_0x02_ROOT));  // roots marked
+            assert(not (unit[0] & BASE_0x02_ROOT));  // roots marked
 
             ++sweep_count;  // managed but not marked => free it!
 
-            if (unit[0] & BASE_BYTEMASK_0x08_CELL) {  // managed pairing
+            if (unit[0] & BASE_0x08_CELL) {  // managed pairing
                 Raw_Pooled_Free(STUB_POOL, unit);  // manuals use Free_Pairing()
                 continue;
             }
 
-            if (unit[0] & BASE_BYTEMASK_0x40_UNREADABLE) {
+            if (unit[0] & BASE_0x40_UNREADABLE) {
                 //
                 // Stubs that have been marked freed may have outstanding
                 // references at the moment of being marked free...but the GC
@@ -1111,7 +1111,7 @@ void Emergency_Shutdown_Gc_Debug(void)
             if (*stub == BASE_BYTE_FREE)
                 continue;
 
-            if (*stub & BASE_BYTEMASK_0x01_MARKED)
+            if (*stub & BASE_0x01_MARKED)
                 Remove_GC_Mark(raw_cast(Base*, upcast(void*, stub)));
         }
     }
@@ -1127,7 +1127,7 @@ void Emergency_Shutdown_Gc_Debug(void)
             if (*unit == BASE_BYTE_FREE)
                 continue;
 
-            if (*unit & BASE_BYTEMASK_0x01_MARKED)
+            if (*unit & BASE_0x01_MARKED)
                 Remove_GC_Mark(raw_cast(Pairing*, unit));
         }
     }
