@@ -142,15 +142,18 @@ INLINE void Queue_Mark_Maybe_Erased_Cell_Deep(const Cell* c) {
 //
 // !!! Marking a Pairing has the same recursive problems than an array does,
 // while not being an array.  So technically we should queue it, but we
-// don't have any real world examples of "deeply nested pairings", as they
-// are used only in optimized internal structures...the PAIR! datatype only
-// allows INTEGER! and DECIMAL! so you can't overflow the stack with it.
+// don't have any real world examples of "deeply nested pairings".  They're
+// used for PAIR! (which only holds INTEGER! and DECIMAL!) and for two-element
+// sequences (whose elements can't themselves be sequences in pairings deep
+// enough to overflow the stack).
 //
 // Hence we cheat and don't actually queue, for now.
 //
 static void Queue_Mark_Pairing_Deep(const Pairing* p)
 {
     // !!! Hack doesn't work generically, review
+
+    Add_GC_Mark(p);  // mark pairing before contents, stops recursion
 
   #if RUNTIME_CHECKS
     bool was_in_mark = in_mark;
@@ -159,8 +162,6 @@ static void Queue_Mark_Pairing_Deep(const Pairing* p)
 
     Queue_Mark_Cell_Deep(Pairing_First(p));
     Queue_Mark_Cell_Deep(Pairing_Second(p));  // QUOTED? uses void
-
-    Add_GC_Mark(p);
 
   #if RUNTIME_CHECKS
     in_mark = was_in_mark;
