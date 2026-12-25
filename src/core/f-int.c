@@ -27,7 +27,7 @@
 #include "sys-core.h"
 #include "sys-int-funcs.h"
 
-bool shim_i32_add_overflow(int32_t x, int32_t y, int *sum)
+bool shim_i32_add_overflow(int32_t x, int32_t y, int32_t *sum)
 {
     int64_t sum64 = i_cast(int64_t, x) + i_cast(int64_t, y);
     if (sum64 > INT32_MAX || sum64 < INT32_MIN)
@@ -36,7 +36,7 @@ bool shim_i32_add_overflow(int32_t x, int32_t y, int *sum)
     return false;
 }
 
-bool shim_u32_add_overflow(uint32_t x, uint32_t y, unsigned int *sum)
+bool shim_u32_add_overflow(uint32_t x, uint32_t y, uint32_t *sum)
 {
     uint64_t s = i_cast(uint64_t, x) + i_cast(uint64_t, y);
     if (s > INT32_MAX)

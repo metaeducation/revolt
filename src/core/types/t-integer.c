@@ -467,7 +467,7 @@ IMPLEMENT_GENERIC(MULTIPLY, Is_Integer)
     REBI64 num2 = VAL_INT64(ARG(VALUE2));
 
     REBI64 result;
-    if (Multipy_I64_Overflows(&result, num1, num2))
+    if (Multiply_I64_Overflows(&result, num1, num2))
         return_fail (Error_Overflow_Raw());
     Init_Integer(OUT, result);
     return BOUNCE_OUT;
