@@ -428,8 +428,8 @@ static void Queue_Mark_Cell_Deep(const Cell* c)
 //  Propagate_All_GC_Marks: C
 //
 // The Mark Stack is a Flex containing Flex pointers.  They have already
-// had their FLEX_FLAG_MARK set to prevent being added to the stack multiple
-// times, but the items they can reach are not necessarily marked yet.
+// had their BASE_0x01_MARKED bit set to prevent being added to the stack
+// multiple times, but the items they can reach are not necessarily marked yet.
 //
 // Processing continues until all reachable items from the mark stack are
 // known to be marked.
@@ -988,7 +988,7 @@ Count Sweep_Stubs(void)
 
         for (; n > 0; --n, unit += sizeof(Stub)) {
             if (unit[0] == BASE_BYTE_FREE)
-                continue;  // only unit without BASE_FLAG_BASE (in ASCII range)
+                continue;  // reserved byte, not a Stub or Pairing
 
             assert(unit[0] & BASE_0x80_BASE);
 
