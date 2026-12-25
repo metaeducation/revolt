@@ -220,6 +220,8 @@ INLINE Result(Stable*) Decay_Or_Elide_Core(
     Value* v,
     bool want_value  // ELIDE is more permissive, doesn't want the value
 ){
+    bool outermost = true;
+
     if (want_value)  // eval required in general case (getters, alias) [2]
         assert(TOP_LEVEL->executor != &Intrinsic_Executor);
 
@@ -243,8 +245,6 @@ INLINE Result(Stable*) Decay_Or_Elide_Core(
 
         goto finished;
     }
-
-    bool outermost = true;
 
   handle_pack: {  // iterate until result is not a pack
 
