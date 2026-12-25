@@ -10,15 +10,15 @@
 ~bad-make-arg~ !! (make url! "http://example.com")
 ~scan-invalid~ !! (to url! "")
 
-("http://" = mold http://)
-("http://a%2520b" = mold http://a%2520b)
+("<http://>" = mold <http://>)
+("<http://a%2520b>" = mold <http://a%2520b>)
 
 ; Revolt consideres URL!s to be literal/decoded forms
 ; https://trello.com/c/F59eH4MQ
 ; #2011
 (
-    url1: transcode:one "http://a.b.c/d?e=f%26"
-    url2: transcode:one "http://a.b.c/d?e=f&"
+    url1: transcode:one "<http://a.b.c/d?e=f%26>"
+    url2: transcode:one "<http://a.b.c/d?e=f&>"
     all [
         not equal? url1 url2
         url1 = <http://a.b.c/d?e=f%26>

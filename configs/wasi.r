@@ -46,7 +46,7 @@ os-id: default [0.16.4]
 wasi-sdk-dir: to file! (get-env 'WASI_SDK_DIR else [
     panic [
         "WASI_SDK_DIR not set, should be to SDK directory installed e.g. from"
-        https://github.com/WebAssembly/wasi-sdk/releases
+        "https://github.com/WebAssembly/wasi-sdk/releases"
     ]
 ])
 if #"/" != last wasi-sdk-dir [
@@ -56,7 +56,7 @@ if #"/" != last wasi-sdk-dir [
 wasi-sysroot-dir: to file! (get-env 'WASI_SYSROOT_DIR else [
     panic [
         "WASI_SYSROOT_DIR not set, should be to path installed e.g. from"
-        https://github.com/WebAssembly/wasi-sdk/releases
+        "https://github.com/WebAssembly/wasi-sdk/releases"
     ]
 ])
 if #"/" != last wasi-sysroot-dir [

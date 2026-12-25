@@ -2,9 +2,9 @@
 
 ; === CALL:OUTPUT tests ===
 
-https://github.com/metaeducation/ren-c/issues/537
-https://github.com/metaeducation/ren-c/commit/298409f485420ecd03f0be4b465111be4ad829cd
-https://github.com/metaeducation/ren-c/commit/e57c147465f3ed47f297e7a3ce3bb0319635f81f
+; https://github.com/metaeducation/ren-c/issues/537
+; https://github.com/metaeducation/ren-c/commit/298409f485420ecd03f0be4b465111be4ad829cd
+; https://github.com/metaeducation/ren-c/commit/e57c147465f3ed47f297e7a3ce3bb0319635f81f
 
 (
     data: ""

@@ -64,7 +64,7 @@
 )
 
 [
-    https://github.com/metaeducation/ren-c/issues/581
+    <https://github.com/metaeducation/ren-c/issues/581>
 
     (
         foo: func [] [
