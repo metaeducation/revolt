@@ -542,6 +542,12 @@ INLINE Result(None) Expand_Flex_Tail_And_Update_Used(Flex* f, REBLEN delta) {
 //   create it in the managed state.  But be sure no evaluations are called
 //   before it's made reachable by the GC, or use Push_Lifeguard().
 //
+// 2. A size too big to allocate always needs dynamic memory (it can't fit in
+//    the Stub), so Flex_Data_Alloc() is where it gets refused.  (The fit test
+//    is done in 64 bits so a huge capacity can't wrap around on 32-bit
+//    platforms and look small enough to fit in the Stub.)  Its failure
+//    is handled below by freeing the Stub that was already prepared.
+//
 INLINE Result(Flex*) Make_Flex_Into(
     Flags flags,
     Result(void*) preallocated,
@@ -554,12 +560,7 @@ INLINE Result(Flex*) Make_Flex_Into(
     Flavor flavor = Flavor_From_Flags(flags);
     assert(flavor != FLAVOR_0 and flavor <= MAX_FLAVOR);
 
-    size_t wide = Wide_For_Flavor(flavor);
-    if (i_cast(REBU64, capacity) * wide > INT32_MAX) {
-        Size requested_size = i_cast(REBU64, capacity) * wide;
-        UNUSED(requested_size);  // can't alloc memory, how to report?
-        return_fail (Cell_Error(g_error_no_memory));
-    }
+    size_t wide = Wide_For_Flavor(flavor);  // too-big is checked by [2]
 
     assume (
       Flex* s = raw_downcast Prep_Stub(flags, pre)
@@ -567,11 +568,11 @@ INLINE Result(Flex*) Make_Flex_Into(
 
     if (
         (flags & STUB_FLAG_DYNAMIC)  // inlining will constant fold
-        or (capacity * wide > sizeof(s->content))  // data won't fit in stub
+        or (i_cast(REBU64, capacity) * wide > sizeof(s->content))  // [2]
     ){
         Set_Stub_Flag(s, DYNAMIC);
 
-        Flex_Data_Alloc(s, capacity) except (Error* e) {
+        Flex_Data_Alloc(s, capacity) except (Error* e) {  // e.g. too big [2]
             Clear_Base_Managed_Bit(s);
             Set_Stub_Unreadable(s);
             GC_Kill_Stub(s);
