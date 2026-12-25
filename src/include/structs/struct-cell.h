@@ -183,8 +183,10 @@ typedef struct StubStruct Stub;  // forward decl for DEBUG_USE_UNION_PUNS
 
 typedef Byte HeartsigilByte;  // help document when Byte is Heart + Sigil [1]
 
+#define BYTE_2_HEARTSIGIL  SECOND_BYTE
+
 #define HEARTSIGIL_BYTE(cell) /* don't go through KindHolder() [2] */ \
-    SECOND_BYTE(&(cell)->header.bits)
+    BYTE_2_HEARTSIGIL(&(cell)->header.bits)
 
 #define FLAG_HEARTSIGIL_BYTE(byte) \
     FLAG_SECOND_BYTE(exactly(int, (byte)))
@@ -258,8 +260,10 @@ typedef Byte HeartsigilByte;  // help document when Byte is Heart + Sigil [1]
 
 typedef Byte TypeByte;   // any byte value (but represents a Type/Lift)
 
+#define BYTE_3_LIFT  THIRD_BYTE
+
 #define LIFT_BYTE(cell) /* don't go through Tweak_Cell_Lift_Byte() [1] */ \
-    THIRD_BYTE(&(cell)->header.bits)  // third byte for g_cell_aligned_end [2]
+    BYTE_3_LIFT(&(cell)->header.bits)  // 3rd for g_cell_aligned_end [2]
 
 #define Kind_Of_Raw(v) \
     i_cast(Kind, LIFT_BYTE(v))

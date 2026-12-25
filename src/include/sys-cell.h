@@ -67,8 +67,10 @@
 // const-correct typechecks at compile-time, with no runtime cost.  This
 // helps make the callsites more readable.
 //
-// 1. These macros must be no-ops if CHECK_CELL_SUBCLASSES is not enabled,
-//    as all the types would be identical and break the checks.
+// 1. If CHECK_CELL_SUBCLASSES were off in an enhanced build, all the Cell
+//    types would be identical and known()/known_not() would give the wrong
+//    answers.  Rather than make these macros conditional, the two switches
+//    are required to agree (also needed by As_Xxx() below).
 
 STATIC_ASSERT(NEEDFUL_CPP_ENHANCED == CHECK_CELL_SUBCLASSES);  // [1]
 
@@ -92,10 +94,10 @@ STATIC_ASSERT(NEEDFUL_CPP_ENHANCED == CHECK_CELL_SUBCLASSES);  // [1]
 // validate that the bits actually match the type (e.g. that you don't cast
 // a Cell with an antiform LIFT_BYTE() to an Element*).
 //
-// 1. cast() must behave as plain C cast if CHECK_CELL_SUBCLASSES is off,
-//    since the types would be identical and break implicit casting checks.
-
-STATIC_ASSERT(NEEDFUL_CPP_ENHANCED == CHECK_CELL_SUBCLASSES);  // [1]
+// 1. cast() rejects casts that need no cast (NEEDFUL_CAST_REJECTS_IMPLICIT)
+//    so these would break if CHECK_CELL_SUBCLASSES were off in an enhanced
+//    build, since all the types would be identical.  The STATIC_ASSERT()
+//    above (in the known() section) rules that configuration out.
 
 #define As_Dual(v)      cast(Dual*, Known_Cell(v))
 #define As_Element(v)   cast(Element*, Known_Cell(v))
@@ -671,7 +673,7 @@ INLINE void Set_Cell_Crumb(Cell* c, Crumb crumb) {
     }
 #else
     #define Tweak_Cell_Heart_And_Sigil(cell,heart,sigil) \
-        Tweak_Cell_Heart_And_Sigil_Core(cell, heart, sigil);
+        Tweak_Cell_Heart_And_Sigil_Core(cell, heart, sigil)
 #endif
 
 #define Tweak_Cell_Heart(cell,heart) \
@@ -985,17 +987,9 @@ INLINE uintptr_t FLAG_HEART_AND_LIFT(Heart heart)
 
 INLINE void Reset_Cell_Header(Cell* c, uintptr_t flags)
 {
-    if (  // SECOND_BYTE is TYPE_BYTE, THIRD_BYTE is HEARTSIGIL_BYTE
-        (
-            (flags & FLAG_LIFT_BYTE(0xFF))
-                <= i_cast(uintptr_t, MAX_KIND_NOQUOTE_NOQUASI)
-        ) and (
-            (flags & FLAG_LIFT_BYTE(0xFF))
-                > i_cast(uintptr_t, MIN_KIND_HEART)
-        )
-    ){
-        assert(SECOND_BYTE(&flags) == THIRD_BYTE(&flags));
-    }
+    Kind lift = i_cast(Kind, BYTE_3_LIFT(&flags));
+    if (lift >= MIN_KIND_HEART and lift <= MAX_KIND_NOQUOTE_NOQUASI)
+        assert(BYTE_2_HEARTSIGIL(&flags) == BYTE_3_LIFT(&flags));
 
     Freshen_Cell_Header(c);  // if CELL_MASK_ERASED_0, node+cell flags not set
     c->header.bits |= (  // need to ensure node+cell flag get set
@@ -1008,7 +1002,7 @@ INLINE void Reset_Extended_Cell_Header_Noquote(
     const ExtraHeart* extra_heart,
     uintptr_t flags
 ){
-    assert(SECOND_BYTE(&flags) /* kind */ == THIRD_BYTE(&flags) /* lift */);
+    assert(BYTE_2_HEARTSIGIL(&flags) == BYTE_3_LIFT(&flags));
 
     Freshen_Cell_Header(c);  // if CELL_MASK_ERASED_0, node+cell flags not set
     c->header.bits |= (  // need to ensure node+cell flag get set
