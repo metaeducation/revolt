@@ -344,11 +344,13 @@ DECLARE_NATIVE(HIJACK)
             : &Unimplemented_Dispatcher,
         opt_hijacker
             ? MAX_IDX_HIJACKER  // tried just archetype, it was messed up [2]
-            : 0  // no data used (stub is still dynamic)
+            : 1  // no data used (stub is still dynamic)
     );
 
     if (opt_hijacker)
         Copy_Cell(Details_At(proxy, IDX_HIJACKER_FRAME), unwrap opt_hijacker);
+    else
+        Init_Unreadable(Details_At(proxy, 1));  // unused, but GC visits it
 
     Tweak_Misc_Phase_Adjunct(proxy, adjunct);  // shared reference [3]
 
