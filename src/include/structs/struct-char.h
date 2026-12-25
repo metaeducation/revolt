@@ -51,6 +51,10 @@
 
     #define Utf8(star_or_const_star) \
         Byte star_or_const_star
+
+    #define Utf8_As_Bytes(utf8)  known(Byte*, (utf8))
+    #define Utf8_As_Chars(utf8)  cast(char*, known(Byte*, (utf8)))
+    #define Bytes_As_Utf8(bytes)  known(Byte*, (bytes))
 #else
   // Debug mode uses templates to expand Utf8(*) and Utf8(const*) into pointer
   // classes.  This technique allows the simple C compilation too:
@@ -180,4 +184,7 @@
           { return raw_cast(char*, const_cast<Utf8Byte*>(p)); }
     };
 
+    #define Utf8_As_Bytes(utf8)  cast(Utf8Byte*, (utf8))
+    #define Utf8_As_Chars(utf8)  cast(char*, (utf8))
+    #define Bytes_As_Utf8(bytes)  cast(Utf8(*), (bytes))
 #endif

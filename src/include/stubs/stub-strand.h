@@ -85,7 +85,7 @@ MUTABLE_IF_C(Utf8(*), INLINE) Skip_Codepoint(
     do {
         ++bp;
     } while (Is_Continuation_Byte(*bp));
-    return cast(Utf8(*), bp);
+    return Bytes_As_Utf8(bp);
 }
 
 MUTABLE_IF_C(Utf8(*), INLINE) Step_Back_Codepoint(
@@ -95,7 +95,7 @@ MUTABLE_IF_C(Utf8(*), INLINE) Step_Back_Codepoint(
     do {
         --bp;
     } while (Is_Continuation_Byte(*bp));
-    return cast(Utf8(*), bp);
+    return Bytes_As_Utf8(bp);
 }
 
 MUTABLE_IF_C(Utf8(*), INLINE) Utf8_Next(
@@ -107,7 +107,7 @@ MUTABLE_IF_C(Utf8(*), INLINE) Utf8_Next(
         *codepoint_out = *bp;
     else
         bp = m_cast(Byte*, Back_Scan_Utf8_Char_Unchecked(codepoint_out, bp));
-    return cast(Utf8(*), bp + 1);  // see Back_Scan() for why +1
+    return Bytes_As_Utf8(bp + 1);  // see Back_Scan() for why +1
 }
 
 MUTABLE_IF_C(Utf8(*), INLINE) Utf8_Back(
@@ -124,7 +124,7 @@ MUTABLE_IF_C(Utf8(*), INLINE) Utf8_Back(
     else
         Back_Scan_Utf8_Char_Unchecked(codepoint_out, bp);
 
-    return cast(Utf8(*), bp);
+    return Bytes_As_Utf8(bp);
 }
 
 MUTABLE_IF_C(Utf8(*), INLINE) Utf8_Skip(
@@ -172,7 +172,7 @@ INLINE Codepoint Codepoint_At(Utf8(const*) utf8) {
 INLINE Utf8(*) Write_Codepoint(Utf8(*) utf8, Codepoint c) {
     Size size = Encoded_Size_For_Codepoint(c);
     Encode_UTF8_Char(utf8, c, size);
-    return cast(Utf8(*), cast(Byte*, utf8) + size);
+    return Bytes_As_Utf8(Utf8_As_Bytes(utf8) + size);
 }
 
 
@@ -196,8 +196,8 @@ INLINE bool Is_Strand_All_Ascii(const Strand* str) {
 }
 
 #define Strand_Utf8(s)      Flex_Head(char, known(Strand*, s))
-#define Strand_Head(s)      cast(Utf8(*), Flex_Head(Utf8Byte, s))
-#define Strand_Tail(s)      cast(Utf8(*), Flex_Tail(Utf8Byte, s))
+#define Strand_Head(s)      Bytes_As_Utf8(Flex_Head(Utf8Byte, s))
+#define Strand_Tail(s)      Bytes_As_Utf8(Flex_Tail(Utf8Byte, s))
 
 MUTABLE_IF_C(Utf8(*), INLINE) Strand_At(CONST_IF_C(Strand*) s_, REBLEN at)
 {
@@ -253,7 +253,7 @@ INLINE REBLEN Strand_Index_At(
     // they're not too long (since spaces and newlines are illegal.)
     //
     Index index = 0;
-    Utf8(const*) ep = cast(Utf8(const*), Binary_At(s, byteoffset));
+    Utf8(const*) ep = Bytes_As_Utf8(Binary_At(s, byteoffset));
     Utf8(const*) cp = Strand_Head(s);
     while (cp != ep) {
         cp = Skip_Codepoint(cp);
@@ -401,8 +401,8 @@ INLINE Result(None) Set_Char_At(Strand* s, REBLEN n, Codepoint c) {
         int delta = size - old_size;
         if (delta < 0) {  // shuffle forward, memmove() vs memcpy(), overlaps!
             memmove(
-                cast(Byte*, cp) + size,
-                cast(Byte*, old_next_cp),
+                Utf8_As_Bytes(cp) + size,
+                Utf8_As_Bytes(old_next_cp),
                 Strand_Tail(s) - old_next_cp
             );
 
@@ -412,18 +412,18 @@ INLINE Result(None) Set_Char_At(Strand* s, REBLEN n, Codepoint c) {
             trap (
               Expand_Flex_Tail_And_Update_Used(s, delta)
             );
-            cp = cast(Utf8(*),  // refresh `cp` (may've reallocated!)
-                cast(Byte*, Strand_Head(s)) + cp_offset
+            cp = Bytes_As_Utf8(  // refresh `cp` (may've reallocated!)
+                Utf8_As_Bytes(Strand_Head(s)) + cp_offset
             );
-            Byte* later = cast(Byte*, cp) + delta;
+            Byte* later = Utf8_As_Bytes(cp) + delta;
             memmove(
                 later,
-                cast(Byte*, cp),
-                cast(Byte*, Strand_Tail(s)) - later
+                Utf8_As_Bytes(cp),
+                Utf8_As_Bytes(Strand_Tail(s)) - later
             );  // Note: may not be terminated
         }
 
-        *cast(Byte*, Strand_Tail(s)) = '\0';  // add terminator
+        *Utf8_As_Bytes(Strand_Tail(s)) = '\0';  // add terminator
 
         // `cp` still is the start of the character for the index we were
         // dealing with.  Only update bookmark if it's an offset *after*
@@ -449,7 +449,7 @@ INLINE REBLEN Num_Codepoints_For_Bytes(
 ){
     assert(end >= start);
     REBLEN num_chars = 0;
-    Utf8(const*) cp = cast(Utf8(const*), start);
+    Utf8(const*) cp = Bytes_As_Utf8(start);
     for (; cp != end; ++num_chars)
         cp = Skip_Codepoint(cp);
     return num_chars;
@@ -520,14 +520,14 @@ INLINE Error* Error_Illegal_Cr(const Byte* at, const Byte* start)
 {
     assert(*at == CR);
     REBLEN back_len = 0;
-    Utf8(const*) back = cast(Utf8(const*), at);
+    Utf8(const*) back = Bytes_As_Utf8(at);
     while (back_len < 41 and back != start) {
         back = Step_Back_Codepoint(back);
         ++back_len;
     }
     Api(Stable*) str = Known_Stable_Api(rebSizedText(
-        cast(char*, back),
-        at - cast(Byte*, back) + 1  // include CR (escaped, e.g. ^M)
+        Utf8_As_Chars(back),
+        at - Utf8_As_Bytes(back) + 1  // include CR (escaped, e.g. ^M)
     ));
     Error* error = Error_Illegal_Cr_Raw(str);
     rebRelease(str);

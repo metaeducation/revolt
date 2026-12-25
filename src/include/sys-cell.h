@@ -64,54 +64,43 @@
 //=/// known() AND known_not() WRAPPERS ///////////////////////////////////=//
 //
 // known() and known_not() are helpful tools for writing macros that can do
-// const-correct typechecks at compile-time, with no runtime cost.
+// const-correct typechecks at compile-time, with no runtime cost.  This
+// helps make the callsites more readable.
 //
-// e.g. you can block the passing of Element* to routines that expect Stable*
-// by using `known_not(Element*, v)` in a macro.  But that only works for when
-// CHECK_CELL_SUBCLASSES is on.  If it's not, then Value* will be the same as
-// Element*, and the check will fail.
-//
-// These wrappers can be no-ops in DONT_CHECK_CELL_SUBCLASSES builds.
-//
+// 1. These macros must be no-ops if CHECK_CELL_SUBCLASSES is not enabled,
+//    as all the types would be identical and break the checks.
 
-#if DONT_CHECK_CELL_SUBCLASSES
-    #define Known_Dual(v)         (v)
-    #define Known_Element(v)      (v)
-    #define Possibly_Antiform(v)  (v)
-    #define Known_Stable(v)       (v)
-    #define Possibly_Unstable(v)  (v)
-    #define Known_Value(v)        (v)
-    #define Possibly_Bedrock(v)   (v)
-#else
-    #define Known_Dual(v)         known(Dual*, (v))
-    #define Known_Element(v)      known(Element*, (v))
-    #define Possibly_Antiform(v)  known_not(Element*, (v))
-    #define Known_Stable(v)       known(Stable*, (v))
-    #define Possibly_Unstable(v)  known_not(Stable*, (v))
-    #define Known_Value(v)        known(Value*, (v))
-    #define Possibly_Bedrock(v)   known_not(Value*, (v))
-#endif
+STATIC_ASSERT(NEEDFUL_CPP_ENHANCED == CHECK_CELL_SUBCLASSES);  // [1]
+
+#define Known_Cell(v)         known(Cell*, (v))
+#define Known_Dual(v)         known(Dual*, (v))
+#define Known_Element(v)      known(Element*, (v))
+#define Possibly_Antiform(v)  known_not(Element*, (v))
+#define Known_Stable(v)       known(Stable*, (v))
+#define Possibly_Unstable(v)  known_not(Stable*, (v))
+#define Known_Value(v)        known(Value*, (v))
+#define Possibly_Bedrock(v)   known_not(Value*, (v))
 
 
-//=//// As_Xxx() SELF-CAST PROTECTED CASTS ////////////////////////////////=//
+//=//// As_Xxx() CELL<=>CELL IMPLICIT-BLOCKING CASTS //////////////////////=//
 //
-// Generally speaking, cast() has to allow casting from a type to itself... or
-// else higher-level macros become too unweildy.  But we'd like to catch any
-// case of people trying to cast Element* to Element* (for instance) because
-// that's noise in the code, and also may reprsent some misunderstanding.
-//
-// These macros provide the protection of making sure you're not doing a
-// self-cast.  They also look a little cleaner at the callsite.
+// cast() doesn't allow casting from a type to itself (or anything already
+// implicitly convertible).  These are tidier shorthands for that normal cast,
+// which will make the result const or non-const as appropriate.
 //
 // Note: due to the CastHook<> mechanism, some builds instrument cast() to
 // validate that the bits actually match the type (e.g. that you don't cast
 // a Cell with an antiform LIFT_BYTE() to an Element*).
 //
+// 1. cast() must behave as plain C cast if CHECK_CELL_SUBCLASSES is off,
+//    since the types would be identical and break implicit casting checks.
 
-#define As_Dual(v)      cast(Dual*, (v))
-#define As_Element(v)   cast(Element*, Possibly_Antiform(v))
-#define As_Stable(v)    cast(Stable*, Possibly_Unstable(v))
-#define As_Value(v)     cast(Value*, Possibly_Bedrock(v))
+STATIC_ASSERT(NEEDFUL_CPP_ENHANCED == CHECK_CELL_SUBCLASSES);  // [1]
+
+#define As_Dual(v)      cast(Dual*, Known_Cell(v))
+#define As_Element(v)   cast(Element*, Known_Cell(v))
+#define As_Stable(v)    cast(Stable*, Known_Cell(v))
+#define As_Value(v)     cast(Value*, Known_Cell(v))
 
 
 //=//// CELL READABLE + WRITABLE + INITABLE CHECKS ////////////////////////=//

@@ -266,11 +266,7 @@ static bool Subparse_Throws(
     USE_LEVEL_SHORTHANDS (L);
     INCLUDE_PARAMS_OF_SUBPARSE;
 
-    Copy_Cell_May_Bind(
-        Erase_ARG(INPUT),
-        cast(Element*, input),
-        input_binding
-    );
+    Copy_Cell_May_Bind(Erase_ARG(INPUT), input, input_binding);
 
     assert((flags & PF_STATE_MASK) == 0);  // no "parse state" flags allowed
     Init_Integer(Erase_ARG(FLAGS), flags);

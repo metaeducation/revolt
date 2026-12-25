@@ -1052,7 +1052,7 @@ Result(None) Remake_Flex(Flex* f, REBLEN units, Flags flags)
     Set_Stub_Flag(f, DYNAMIC);
     Flex_Data_Alloc(f, units + 1) except (Error* e) {
         // Put Flex back how it was (there may be extant references)
-        f->content.dynamic.data = cast(char*, data_old);
+        f->content.dynamic.data = data_old;
 
         Size requested_size = (units + 1) * wide;
         UNUSED(requested_size);  // can't alloc memory, how to report?

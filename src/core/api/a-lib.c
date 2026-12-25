@@ -2951,7 +2951,7 @@ RebolBaseInternal* API_rebRUN(const void* p)
     switch (Detect_Rebol_Pointer(p)) {
       case DETECTED_AS_STUB: {
         stub = m_cast(Stub*, cast(Stub*, p));
-        v = cast(Value*, Stub_Cell(stub));
+        v = Stub_Cell(stub);
         if (Not_Flavor_Flag(VALUE_HOLDER, stub, RELEASE))
             panic ("Can't quote instructions (besides rebR())");
         break; }

@@ -271,16 +271,16 @@
 // TOP is the most recently pushed item.
 //
 #define TOP_STABLE \
-    cast(OnStack(Stable*), As_Stable(g_ds.movable_top))
+    On_Stack(Stable*, As_Stable(g_ds.movable_top))
 
 #define TOP_ELEMENT \
-    cast(OnStack(Element*), As_Element(g_ds.movable_top))
+    On_Stack(Element*, As_Element(g_ds.movable_top))
 
 #define TOP \
-    cast(OnStack(Value*), g_ds.movable_top)  // assume valid
+    On_Stack(Value*, g_ds.movable_top)  // assume valid
 
 #define TOP_SLOT \
-    cast(OnStack(Slot*), g_ds.movable_top)  // assume valid
+    On_Stack(Slot*, g_ds.movable_top)  // assume valid
 
 
 // 1. Use the fact that the data stack is always dynamic to avoid having to
@@ -315,7 +315,7 @@ INLINE Cell* Data_Stack_Cell_At(StackIndex i) {
 }
 
 #define Data_Stack_At(T,i)  /* may be erased cell */ \
-    cast(OnStack(T*), raw_cast(T*, Data_Stack_Cell_At(i)))  // raw_cast() needed
+    On_Stack(T*, raw_cast(T*, Data_Stack_Cell_At(i)))  // raw_cast() needed
 
 #if RUNTIME_CHECKS
     #define IN_DATA_STACK_DEBUG(v) \

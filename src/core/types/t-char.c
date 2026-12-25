@@ -665,7 +665,7 @@ IMPLEMENT_GENERIC(TO, Any_Utf8)
         require (
           Strand* s = Make_Strand(size)
         );
-        memcpy(cast(Byte*, Strand_Head(s)), cast(Byte*, utf8), size);
+        memcpy(Utf8_As_Bytes(Strand_Head(s)), Utf8_As_Bytes(utf8), size);
         Term_Strand_Len_Size(s, len, size);
         Init_String(OUT, to, s);
         return BOUNCE_OUT;
@@ -709,7 +709,7 @@ IMPLEMENT_GENERIC(TO, Any_Utf8)
             require (
               const Byte* ep = Scan_Email_To_Stack(utf8, size)
             );
-            if (ep != cast(const Byte*, utf8) + size)
+            if (ep != Utf8_As_Bytes(utf8) + size)
                 return_fail (Error_Scan_Invalid_Raw(ARG(TYPE), v));
 
             Move_Cell(OUT, TOP_ELEMENT);
@@ -814,7 +814,7 @@ Result(Element*) Alias_Any_Utf8_As(
         ));
         memcpy(
             Flex_Bytes(str),
-            cast(Byte*, utf8),
+            Utf8_As_Bytes(utf8),
             size + 1  // +1 to include '\0'
         );
         Term_Strand_Len_Size(str, len, size);

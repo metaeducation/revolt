@@ -521,7 +521,7 @@ IMPLEMENT_GENERIC(TO, Is_Decimal)
         if (Try_Init_Small_Utf8(
             OUT,
             to,
-            cast(Utf8(const*), Binary_At(mo->strand, mo->base.size)),
+            Bytes_As_Utf8(Binary_At(mo->strand, mo->base.size)),
             Strand_Len(mo->strand) - mo->base.index,
             Strand_Size(mo->strand) - mo->base.size
         )){

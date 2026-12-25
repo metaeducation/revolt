@@ -204,7 +204,7 @@ IMPLEMENT_GENERIC(MAKE, Is_Blob)
         REBLEN len = Sequence_Len(arg);
         Binary* b = Make_Binary(len);
         Byte* head = Binary_Head(b);
-        if (Try_Get_Sequence_Bytes(head, cast(Element*, arg), len)) {
+        if (Try_Get_Sequence_Bytes(head, arg, len)) {
             Term_Binary_Len(b, len);
             Init_Blob(OUT, b);
             return BOUNCE_OUT;

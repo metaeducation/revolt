@@ -51,7 +51,7 @@
 
 INLINE const Value* Lib_Value(SymId id) {
     assert(id <= MAX_SYM_LIB_PREMADE);
-    Value* v = cast(Value*, Stub_Cell(&g_lib_patches[id]));
+    Value* v = Stub_Cell(&g_lib_patches[id]);
     if (id != SYM_VOID)
         assert(not Is_Void(v));
     cant(assert(Get_Cell_Flag(v, SLOT_AURA_PROTECTED)));  // not yet [A]
@@ -60,7 +60,7 @@ INLINE const Value* Lib_Value(SymId id) {
 
 INLINE Value* Mutable_Lib_Value(SymId id) {  // writing LIB is risky [A]
     assert(id <= MAX_SYM_LIB_PREMADE);
-    Value* v = cast(Value*, Stub_Cell(&g_lib_patches[id]));
+    Value* v = Stub_Cell(&g_lib_patches[id]);
     assert(Not_Cell_Flag(v, SLOT_AURA_PROTECTED));
     return v;
 }
@@ -69,7 +69,7 @@ INLINE Value* Mutable_Lib_Value(SymId id) {  // writing LIB is risky [A]
 
 INLINE Sink(Value) Sink_Lib_Value(SymId id) {
     assert(id <= MAX_SYM_LIB_PREMADE);
-    Value* v = cast(Value*, Stub_Cell(&g_lib_patches[id]));
+    Value* v = Stub_Cell(&g_lib_patches[id]);
     assert(Is_Void(v));
     assert(Not_Cell_Flag(v, SLOT_AURA_PROTECTED));
     return v;

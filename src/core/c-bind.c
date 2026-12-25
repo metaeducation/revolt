@@ -638,7 +638,7 @@ DECLARE_NATIVE(LET)
         goto handle_word_or_set_word;
     }
 
-    symbol = opt Try_Get_Settable_Word_Symbol(nullptr, cast(Element*, vars));
+    symbol = opt Try_Get_Settable_Word_Symbol(nullptr, vars);
     if (symbol) {
         Set_Level_Flag(L, LET_IS_SETTING);
         goto handle_word_or_set_word;
@@ -1305,8 +1305,8 @@ Result(VarList*) Create_Loop_Context_May_Bind_Body(
         binding = List_Binding(spec);
         item = List_At(&tail, spec);
     } else {
-        item = cast(Element*, spec);
-        tail = cast(Element*, spec) + 1;
+        item = spec;
+        tail = spec + 1;
         binding = SPECIFIED;
     }
 

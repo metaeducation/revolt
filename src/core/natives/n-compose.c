@@ -729,7 +729,7 @@ DECLARE_NATIVE(COMPOSE2)
         transcode,
         NO_FILENAME,  // %tmp-boot.r name in boot overwritten by this
         start_line,
-        cast(Byte*, head)
+        Utf8_As_Bytes(head)
     );
 
     transcode->saved_levels = nullptr;  // level reuse optimization
@@ -745,7 +745,7 @@ DECLARE_NATIVE(COMPOSE2)
     TranscodeState* transcode = Cell_Handle_Pointer(TranscodeState, handle);
 
     Utf8(const*) head = Cell_Utf8_At(input);
-    Utf8(const*) at = cast(Utf8(const*), transcode->at);
+    Utf8(const*) at = Bytes_As_Utf8(transcode->at);
 
   push_pattern_terminators_to_data_stack: {
 
@@ -827,7 +827,7 @@ DECLARE_NATIVE(COMPOSE2)
     transcode->at = at;  // scanner needs at, e.g. "a])", not "([a])", see [2]
 
     Count pattern_depth = TOP_INDEX - base;  // number of pattern levels pushed
-    Utf8(const*) start = cast(Utf8(*),
+    Utf8(const*) start = Bytes_As_Utf8(
         raw_cast(Byte*, at) - pattern_depth  // start replacement at "([a])"
     );
 
@@ -910,7 +910,7 @@ DECLARE_NATIVE(COMPOSE2)
     Element* elem_start_offset = As_Element(SPARE);
     assert(Is_Integer(elem_start_offset));
 
-    Utf8(const*) at = cast(Utf8(const*), transcode->at);  // valid UTF-8 [1]
+    Utf8(const*) at = Bytes_As_Utf8(transcode->at);  // valid UTF-8 [1]
     Utf8(const*) head = Cell_Utf8_At(input);
     Offset end_offset = at - head;
 
@@ -1046,7 +1046,7 @@ DECLARE_NATIVE(COMPOSE2)
             panic ("For the moment, COMPOSE string doesn't handle lift forms");
 
         if (Is_File(eval) and Is_File(input)) {  // "File calculus" [1]
-            const Byte* at = cast(Byte*, head) + at_offset;
+            const Byte* at = Utf8_As_Bytes(head) + at_offset;
             bool eval_slash_tail = (
                 Series_Len_At(eval) != 0
                 and Codepoint_Back_Is_Ascii_Value(Cell_Strand_Tail(eval), '/')

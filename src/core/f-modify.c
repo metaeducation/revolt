@@ -305,7 +305,7 @@ static void Join_Binary_In_Byte_Buf(
             require (
               Expand_Flex_Tail_And_Update_Used(buf, utf8_size)
             );
-            memcpy(Binary_At(buf, tail), cast(Byte*, utf8), utf8_size);
+            memcpy(Binary_At(buf, tail), Utf8_As_Bytes(utf8), utf8_size);
             Set_Flex_Len(buf, tail + utf8_size);
             break; }
 
@@ -725,11 +725,11 @@ Result(Length) Modify_String_Or_Blob(  // returns tail of insertions [1]
         }
         else {  // brute-force count how many codepoints are in the `part` [1]
             part_size = *(unwrap part);
-            Utf8(*) cp = cast(Utf8(*), Binary_At(binary, offset));
-            Utf8(*) pp = cast(Utf8(*),
+            Utf8(*) cp = Bytes_As_Utf8(Binary_At(binary, offset));
+            Utf8(*) pp = Bytes_As_Utf8(
                 Binary_At(binary, offset + part_size)
             );
-            if (Is_Continuation_Byte(*cast(Byte*, pp)))
+            if (Is_Continuation_Byte(*Utf8_As_Bytes(pp)))
                 panic (Error_Bad_Utf8_Bin_Edit_Raw());
 
             part_len = 0;

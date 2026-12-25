@@ -267,7 +267,7 @@ REBINT Find_Binstr_In_Binstr(
                 return NOT_FOUND;
 
             if (is_1_str)
-                cp1 = Utf8_Skip(&c1, cast(Utf8(const*), cp1), skip1);
+                cp1 = Utf8_Skip(&c1, Bytes_As_Utf8(cp1), skip1);
             else if (is_2_str) {  // have to treat binstr1 as a string anyway
                 cp1 += skip1;
                 size -= skip1;  // size grows by skip
@@ -287,7 +287,7 @@ REBINT Find_Binstr_In_Binstr(
             return NOT_FOUND;
 
         if (is_1_str)
-            c1 = Codepoint_At(cast(Utf8(const*), cp1));
+            c1 = Codepoint_At(Bytes_As_Utf8(cp1));
         else if (is_2_str) {  // have to treat binstr1 as a string anyway
             Size size_temp = size;
             c1 = Back_Scan_Utf8_Char(&cp1, &size_temp) except (Error* e) {
@@ -315,7 +315,7 @@ REBINT Find_Binstr_In_Binstr(
             // Binary-compatible to: [tp1 = Skip_Codepoint(cp1)]
             const Byte* tp1;
             if (is_1_str)  // binstr2 can't be binary
-                tp1 = Skip_Codepoint(cast(Utf8(const*), cp1));
+                tp1 = Skip_Codepoint(Bytes_As_Utf8(cp1));
             else if (is_2_str) {  // searching binary as if it's a string
                 Size encoded_c1_size = Encoded_Size_For_Codepoint(c1);
                 tp1 = cp1 + encoded_c1_size;
@@ -399,7 +399,7 @@ REBINT Find_Binstr_In_Binstr(
         // codepoints if string or bytes if not.
         //
         if (is_1_str)
-            cp1 = Utf8_Skip(&c1, cast(Utf8(const*), cp1), skip1);
+            cp1 = Utf8_Skip(&c1, Bytes_As_Utf8(cp1), skip1);
         else {
             // When binstr2 is a string and binstr1 isn't, we are treating
             // binstr1 as a string despite being unchecked bytes.  Reset the
@@ -454,13 +454,13 @@ REBINT Find_Bitset_In_Binstr(
     Codepoint c1;
     if (skip > 0) {  // skip 1 will pass over cp1, so leave as is
         if (is_str)
-            c1 = Codepoint_At(cast(Utf8(const*), cp1));
+            c1 = Codepoint_At(Bytes_As_Utf8(cp1));
         else
             c1 = *cp1;
     }
     else {
         if (is_str)
-            cp1 = Utf8_Back(&c1, cast(Utf8(const*), cp1));
+            cp1 = Utf8_Back(&c1, Bytes_As_Utf8(cp1));
         else {
             --cp1;
             c1 = *cp1;
@@ -482,7 +482,7 @@ REBINT Find_Bitset_In_Binstr(
             break;
 
         if (is_str)
-            cp1 = Utf8_Skip(&c1, cast(Utf8(const*), cp1), skip);
+            cp1 = Utf8_Skip(&c1, Bytes_As_Utf8(cp1), skip);
         else {
             cp1 += skip;
             c1 = *cp1;

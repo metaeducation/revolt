@@ -688,28 +688,25 @@ Special internal defines used by RT, not Host-Kit developers:
 #define NEEDFUL_DOES_CORRUPTIONS  RUNTIME_CHECKS
 
 #if (! NEEDFUL_CPP_ENHANCED)
-    #define CHECK_CELL_SUBCLASSES  0
     #define DEBUG_EXTRA_HEART_CHECKS  0
     #define DEBUG_EXTANT_STACK_POINTERS  0
     #define DEBUG_CHECK_CASTS  0
 #endif
 
 
-// The cell subclasses [Element Value Value] help to quarantine antiforms and
-// unstable antiforms into slots that should have them.  I couldn't figure
-// out a clean way to get the compile-time errors I wanted without adding
-// runtime cost via wrapper classes...so they are only used in checked builds
-// (and won't work in the C build at all).
+// The cell subclasses [Element Stable Value] help to quarantine antiforms and
+// unstable antiforms into slots that should have them.  These require wrapper
+// classes to enforce at compile-time that the correct types are used.
 //
-#if !defined(CHECK_CELL_SUBCLASSES)
-   #if RUNTIME_CHECKS && CPLUSPLUS_11
-    #define CHECK_CELL_SUBCLASSES  1
-  #else
-    #define CHECK_CELL_SUBCLASSES  0
-  #endif
-#endif
-
-#define DONT_CHECK_CELL_SUBCLASSES  (! CHECK_CELL_SUBCLASSES)
+// Since in non-CPP_ENHANCED builds all the types are the same, it becomes
+// tricky to deal with casts...because cast() prohibits implicit casting when
+// NEEDFUL_CAST_REJECTS_IMPLICIT is defined (and we want it to remain so, as
+// this catches misunderstandings).  Since it's too hard to support an
+// independent cast policy in non-CPP_ENHANCED builds, we just tie it directly
+// to NEEDFUL_CPP_ENHANCED.
+//
+#define CHECK_CELL_SUBCLASSES  NEEDFUL_CPP_ENHANCED
+#define DONT_CHECK_CELL_SUBCLASSES  (! NEEDFUL_CPP_ENHANCED)
 
 
 // Sinks are a feature which lets you mark a parameter as being output on an

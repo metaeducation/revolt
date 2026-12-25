@@ -85,7 +85,7 @@ Result(Strand*) Copy_String_At_Limit(
     trap (
       Strand* dst = Make_Strand(limited_size)
     );
-    memcpy(cast(Byte*, Strand_Head(dst)), cast(Byte*, utf8), limited_size);
+    memcpy(Utf8_As_Bytes(Strand_Head(dst)), Utf8_As_Bytes(utf8), limited_size);
     Term_Strand_Len_Size(dst, limited_length, limited_size);
 
     return dst;
@@ -217,7 +217,7 @@ void Append_Utf8(Strand* dst, Utf8(const*) utf8, Length len, Size size)
       Expand_Flex_At_Index_And_Update_Used(dst, tail, size)
     );
 
-    memcpy(Binary_At(dst, tail), cast(Byte*, utf8), size);
+    memcpy(Binary_At(dst, tail), Utf8_As_Bytes(utf8), size);
     Term_Strand_Len_Size(dst, old_len + len, old_used + size);
 }
 

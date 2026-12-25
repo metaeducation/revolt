@@ -45,7 +45,7 @@
 // time zone" would result in determinism problems for this comparison, so
 // date value literals on different machines would compare differently.
 //
-REBINT CT_Date(const Element* a_in, const Cell* b_in, bool strict)
+REBINT CT_Date(const Element* a_in, const Element* b_in, bool strict)
 //
 // 1. This comparison doesn't know if it's being asked on behalf of equality or
 //    not.  This is suboptimal, a redesign is needed:
@@ -577,7 +577,7 @@ IMPLEMENT_GENERIC(MAKE, Is_Date)
         Size size;
         Utf8(const*) utf8 = Cell_Utf8_Size_At(&size, arg);
         if (
-            cast(const Byte*, utf8) + size
+            Utf8_As_Bytes(utf8) + size
             != Try_Scan_Date_To_Stack(utf8, size)
         ){
             goto bad_make;

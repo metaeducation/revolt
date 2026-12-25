@@ -216,10 +216,12 @@ typedef Param Arg;  // !!! Args should be just Slot; review.
 //
 #if (! DEBUG_EXTANT_STACK_POINTERS)
     #define OnStack(T)  T
+    #define On_Stack(T, expr)  generic_cast(T, (expr))
 #else
     template<typename T>
     struct OnStackPointer;
     #define OnStack(T)  OnStackPointer<T>
+    #define On_Stack(T, expr)  cast(OnStack(T), (expr))
 #endif
 
 

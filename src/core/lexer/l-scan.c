@@ -1290,7 +1290,7 @@ static Result(Token) Locate_Token_May_Push_Mold(Molder* mo, Level* L)
             return TOKEN_END;
 
           case DETECTED_AS_CELL: {
-            const Value* v = As_Value(L->feed->p);
+            const Value* v = cast(Value*, L->feed->p);
             require (
               Push_Reified_Feed_Cell_May_Rewrite_Stack(  // see source
                 v, L->baseline.stack_base
@@ -2666,7 +2666,7 @@ static Bounce Scanner_Executor_Core(Level* const L) {
 
     Size mold_size = Strand_Size(mo->strand) - mo->base.size;
     Length mold_len = Strand_Len(mo->strand) - mo->base.index;
-    Utf8(const*) utf8 = cast(Utf8(*), Binary_At(mo->strand, mo->base.size));
+    Utf8(const*) utf8 = Bytes_As_Utf8(Binary_At(mo->strand, mo->base.size));
 
     if (mold_size == 0) {
         assert(mold_len == 0);
@@ -2682,7 +2682,7 @@ static Bounce Scanner_Executor_Core(Level* const L) {
 
   // !!! Review, this is now just "rune enclosed in quotes".
 
-    Utf8(const*) utf8 = cast(Utf8(const*),  // validated UTF-8 (it's a Strand)
+    Utf8(const*) utf8 = Bytes_As_Utf8(  // validated UTF-8 (it's a Strand)
         Binary_At(mo->strand, mo->base.size)
     );
     Size utf8_size = Strand_Size(mo->strand) - mo->base.size;
@@ -3460,7 +3460,7 @@ Option(const Byte*) Try_Scan_Rune_To_Stack(const Byte* cp, Size size)
         Init_Newline(PUSH());
     }
     else
-        Init_Rune(PUSH(), cast(Utf8(const*), cp), size, len);
+        Init_Rune(PUSH(), Bytes_As_Utf8(cp), size, len);
 
     return bp;
 }

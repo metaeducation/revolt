@@ -1053,7 +1053,7 @@ Element* Init_Loop_Each_May_Alias_Data(
     if (Any_Sequence(data)) {  // alias paths, chains, tuples as BLOCK!
         DECLARE_ELEMENT (temp);
         assume (  // all sequences can alias as block
-            Alias_Any_Sequence_As(temp, cast(Element*, data), HEART_BLOCK)
+            Alias_Any_Sequence_As(temp, data, HEART_BLOCK)
         );
         Copy_Cell(data, temp);
     }

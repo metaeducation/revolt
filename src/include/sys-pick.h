@@ -130,6 +130,6 @@ INLINE Bounce Old_Dispatch_Generic_Core(
 // the protected bit set to avoid accidents)
 //
 #define GROUPS_OK \
-    cast(Option(Element*), m_cast(Element*, g_tag_void))
+    generic_cast(Option(Element*), m_cast(Element*, g_tag_void))
 
 #define NO_STEPS  cast(Option(Element*), nullptr)

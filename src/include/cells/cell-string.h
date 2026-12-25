@@ -72,7 +72,7 @@ INLINE Utf8(const*) Cell_Strand_Tail(const Cell* c) {
 
     if (not Stringlike_Has_Stub(c)) {  // content in cell direct
         Size size = c->extra.at_least_4[IDX_EXTRA_USED];
-        return cast(Utf8(const*), c->payload.at_least_8 + size);
+        return Bytes_As_Utf8(c->payload.at_least_8 + size);
     }
 
     const Strand* str = cast(Strand*, SERIESLIKE_PAYLOAD_1_BASE(c));

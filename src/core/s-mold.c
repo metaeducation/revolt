@@ -337,7 +337,7 @@ void Mold_Array_At(
 //
 void Mold_Or_Form_Cell_Ignore_Quotes(
     Molder* mo,
-    const Cell* cell,
+    const Value* cell,
     bool form
 ){
     Strand* s = mo->strand;
@@ -498,7 +498,7 @@ Strand* Copy_Mold_Or_Form_Element(const Element* v, Flags opts, bool form)
 //  Copy_Mold_Or_Form_Cell_Ignore_Quotes: C
 //
 Strand* Copy_Mold_Or_Form_Cell_Ignore_Quotes(
-    const Cell* cell,
+    const Value* cell,
     Flags opts,
     bool form
 ){

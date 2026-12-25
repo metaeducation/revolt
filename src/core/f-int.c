@@ -166,7 +166,7 @@ bool shim_i64_mul_overflow(int64_t x, int64_t y, int64_t *prod)
     }
 
     if (
-        shim_u64_mul_overflow(x, y, cast(uint64_t*, &p))  // unsigned
+        shim_u64_mul_overflow(x, y, known(uint64_t*, &p))  // unsigned
         || (!sgn && p > INT64_MAX)
         || (sgn && p - 1 > INT64_MAX)
     ){

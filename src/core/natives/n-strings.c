@@ -646,9 +646,7 @@ DECLARE_NATIVE(JOIN)
 
     Drop_Data_Stack_To(STACK_BASE);  // can't be while OnStack() is in scope
 
-    Utf8(const*) utf8 = cast(
-        Utf8(const*), Binary_At(mo->strand, mo->base.size)
-    );
+    Utf8(const*) utf8 = Bytes_As_Utf8(Binary_At(mo->strand, mo->base.size));
     Size size = Strand_Size(mo->strand) - mo->base.size;
     Length len = Strand_Len(mo->strand) - mo->base.index;
 
@@ -668,7 +666,7 @@ DECLARE_NATIVE(JOIN)
         trap (
           const Byte* ep = Scan_Email_To_Stack(utf8, size)
         );
-        if (ep != cast(const Byte*, utf8) + size)
+        if (ep != Utf8_As_Bytes(utf8) + size)
             return_fail ("Invalid EMAIL!");
         Move_Cell(OUT, TOP_ELEMENT);
         DROP();
@@ -701,15 +699,15 @@ DECLARE_NATIVE(JOIN)
                 SET_MOLD_FLAG(mo, MOLD_FLAG_SPREAD);
             Mold_Or_Form_Cell_Ignore_Quotes(mo, at, false);
 
-            Utf8(const*) utf8 = cast(
-                Utf8(const*), Binary_At(mo->strand, mo->base.size)
+            Utf8(const*) utf8 = Bytes_As_Utf8(
+                Binary_At(mo->strand, mo->base.size)
             );
             Size size = Strand_Size(mo->strand) - mo->base.size;
 
             require (
               Expand_Flex_Tail_And_Update_Used(buf, size)
             );
-            memcpy(Binary_At(buf, used), cast(Byte*, utf8), size);
+            memcpy(Binary_At(buf, used), Utf8_As_Bytes(utf8), size);
 
             Drop_Mold(mo);
         }
@@ -741,7 +739,7 @@ DECLARE_NATIVE(JOIN)
             require (
               Expand_Flex_Tail_And_Update_Used(buf, utf8_size)
             );
-            memcpy(Binary_At(buf, used), cast(Byte*, utf8), utf8_size);
+            memcpy(Binary_At(buf, used), Utf8_As_Bytes(utf8), utf8_size);
             /*Set_Flex_Len(buf, used + utf8_size); */
             break; }
 
@@ -1037,7 +1035,7 @@ DECLARE_NATIVE(DEHEX)
                 cp = Step_Back_Codepoint(cp);
                 cp = Step_Back_Codepoint(cp);
                 cp = Step_Back_Codepoint(cp);
-                assert(*cast(Byte*, cp) == '%');
+                assert(*Utf8_As_Bytes(cp) == '%');
                 break;
             }
 
