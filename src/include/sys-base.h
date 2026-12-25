@@ -304,7 +304,7 @@ INLINE void Raw_Pooled_Free(PoolId pool_id, void* p)
 
     Pool* pool = &g_mem.pools[pool_id];
 
-  #if RUNTIME_CHECKS
+  #if NO_RUNTIME_CHECKS
     unit->next_if_free = pool->first;
     pool->first = unit;
   #else
