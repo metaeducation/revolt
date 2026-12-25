@@ -245,7 +245,7 @@ INLINE Cell* Arg_Of_Level_Inline(
         raw_cast(ArgMode, unchecked_argmode_##name##_)))
 
 #define Element_ARG(name) \
-    As_Element(ARG(name))
+    cast(Element*, ARG(name))
 
 #define ARG_N(n) \
     As_Stable(Required_Arg_Of_Level(level_, (n)))
@@ -289,16 +289,16 @@ INLINE Cell* Arg_Of_Level_Inline(
 // since SLOT() is more generically applicable to OBJECT! slots.)
 
 #define LOCAL(name) \
-    cast(Value*, Required_Arg_Of_Level(level_, PARAM_INDEX(name)))
+    As_Value(Required_Arg_Of_Level(level_, PARAM_INDEX(name)))
 
 #define Sink_LOCAL(name) \
     raw_cast(Sink(Value), Required_Arg_Of_Level(level_, PARAM_INDEX(name)))
 
 #define Element_LOCAL(name) \
-    cast(Element*, Required_Arg_Of_Level(level_, PARAM_INDEX(name)))
+    As_Element(Required_Arg_Of_Level(level_, PARAM_INDEX(name)))
 
 #define Stable_LOCAL(name) \
-    cast(Stable*, Required_Arg_Of_Level(level_, PARAM_INDEX(name)))
+    As_Stable(Required_Arg_Of_Level(level_, PARAM_INDEX(name)))
 
 
 //=//// HELPERS TO PROCESS UNPROCESSED ARGUMENTS //////////////////////////=//

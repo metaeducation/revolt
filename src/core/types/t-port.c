@@ -116,7 +116,7 @@ IMPLEMENT_GENERIC(OLDGENERIC, Is_Port)
     const Symbol* verb = Level_Verb(LEVEL);
     Option(SymId) id = Symbol_Id(verb);
 
-    Element* port = cast(Element*, ARG_N(1));
+    Element* port = As_Element(ARG_N(1));
     assert(Is_Port(port));
 
     enum {
@@ -261,7 +261,7 @@ IMPLEMENT_GENERIC(OLDGENERIC, Url)
     const Symbol* verb = Level_Verb(LEVEL);
     Option(SymId) id = Symbol_Id(verb);
 
-    Element* url = cast(Element*, ARG_N(1));
+    Element* url = As_Element(ARG_N(1));
     assert(Is_Url(url));
 
     switch (opt id) {

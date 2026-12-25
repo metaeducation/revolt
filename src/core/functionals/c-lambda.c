@@ -110,7 +110,7 @@ Bounce Lambda_Dispatcher(Level* const L)
         result_param = nullptr;
     else {
         assert(Details_Max(details) == MAX_IDX_LAMBDA);
-        result_param = cast(Element*,
+        result_param = As_Element(
             Details_At(details, IDX_LAMBDA_RESULT_PARAM)
         );
     }
@@ -125,7 +125,7 @@ Bounce Lambda_Dispatcher(Level* const L)
 
   initial_entry: {  //////////////////////////////////////////////////////////
 
-    const Element* block = cast(Element*, Details_At(details, IDX_LAMBDA_BODY));
+    const Element* block = As_Element(Details_At(details, IDX_LAMBDA_BODY));
     assert(Is_Block(block));
 
     assert(Link_Inherit_Bind(L->varlist) == nullptr);

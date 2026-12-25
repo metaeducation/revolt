@@ -507,7 +507,7 @@ DECLARE_NATIVE(SHUFFLE_OF)
 {
     INCLUDE_PARAMS_OF_SHUFFLE_OF;
 
-    Element* elem = cast(Element*, ARG(VALUE));
+    Element* elem = As_Element(ARG(VALUE));
     USED(ARG(SECURE));  // other args get passed via LEVEL
     USED(ARG(PART));
 

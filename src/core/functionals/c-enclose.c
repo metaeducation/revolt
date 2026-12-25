@@ -122,7 +122,7 @@ Bounce Encloser_Dispatcher(Level* const L)
 
     Element* inner = Phase_Archetype(details);
     assert(Is_Frame(inner));  // same args as f
-    Element* outer = cast(Element*, Details_At(details, IDX_ENCLOSER_OUTER));
+    Element* outer = As_Element(Details_At(details, IDX_ENCLOSER_OUTER));
     assert(Is_Frame(outer));  // takes 1 arg (a FRAME!)
 
     ParamList* varlist = Varlist_Of_Level_Maybe_Unmanaged(L);
@@ -191,7 +191,7 @@ bool Encloser_Details_Querier(
 
     switch (property) {
       case SYM_RETURN_OF: {
-        Element* outer = cast(Element*, Details_At(details, IDX_ENCLOSER_OUTER));
+        Element* outer = As_Element(Details_At(details, IDX_ENCLOSER_OUTER));
         assert(Is_Frame(outer));  // takes 1 arg (a FRAME!)
 
         Details* outer_details = unwrap Phase_Details(Frame_Phase(outer));

@@ -695,7 +695,7 @@ IMPLEMENT_GENERIC(OLDGENERIC, Is_Date)
 {
     Option(SymId) id = Symbol_Id(Level_Verb(LEVEL));
 
-    Element* v = cast(Element*, ARG_N(1));
+    Element* v = As_Element(ARG_N(1));
     assert(Is_Date(v));
 
     REBLEN day = VAL_DAY(v) - 1;

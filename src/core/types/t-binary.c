@@ -314,7 +314,7 @@ IMPLEMENT_GENERIC(OLDGENERIC, Is_Blob)
     const Symbol* verb = Level_Verb(LEVEL);
     Option(SymId) id = Symbol_Id(verb);
 
-    Element* v = cast(Element*, ARG_N(1));
+    Element* v = As_Element(ARG_N(1));
     assert(Is_Blob(v));
 
     switch (opt id) {

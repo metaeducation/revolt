@@ -134,7 +134,7 @@ Bounce Inliner_Dispatcher(Level* const L)
   initial_entry: {  //////////////////////////////////////////////////////////
 
     Details* details = Ensure_Level_Details(L);
-    Element* body = cast(Element*, Details_At(details, IDX_DETAILS_1));
+    Element* body = As_Element(Details_At(details, IDX_DETAILS_1));
     assert(Is_Block(body) and Series_Index(body) == 0);
 
     Add_Link_Inherit_Bind(L->varlist, List_Binding(body));

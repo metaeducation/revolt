@@ -571,7 +571,7 @@ IMPLEMENT_GENERIC(OLDGENERIC, Any_Utf8)
     const Symbol* verb = Level_Verb(LEVEL);
     Option(SymId) id = Symbol_Id(verb);
 
-    Element* rune = cast(Element*, ARG_N(1));
+    Element* rune = As_Element(ARG_N(1));
     assert(Any_Utf8(rune) and not Any_Word(rune));
     possibly(Any_String(rune));  // gets priority, but may delegate
 

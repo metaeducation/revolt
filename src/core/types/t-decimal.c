@@ -357,7 +357,7 @@ IMPLEMENT_GENERIC(OLDGENERIC, Is_Decimal)
     const Symbol* verb = Level_Verb(LEVEL);
     Option(SymId) id = Symbol_Id(verb);
 
-    Element* val = cast(Element*, ARG_N(1));
+    Element* val = As_Element(ARG_N(1));
     REBDEC d1 = VAL_DECIMAL(val);
 
     Element* arg;

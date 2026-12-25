@@ -1113,7 +1113,7 @@ IMPLEMENT_GENERIC(OLDGENERIC, Any_Context)
 {
     Option(SymId) id = Symbol_Id(Level_Verb(LEVEL));
 
-    Element* context = cast(Element*, ARG_N(1));
+    Element* context = As_Element(ARG_N(1));
     Context* c = Cell_Context(context);
 
     // !!! The PORT! datatype wants things like LENGTH OF to give answers

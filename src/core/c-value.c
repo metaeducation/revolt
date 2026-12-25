@@ -63,7 +63,7 @@ INLINE void Probe_Molded_Value(Molder* mo, const Stable* v)
         );
     }
     else {
-        Mold_Element(mo, cast(Element*, v));
+        Mold_Element(mo, As_Element(v));
     }
 }
 

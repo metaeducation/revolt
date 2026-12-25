@@ -96,7 +96,7 @@ IMPLEMENT_GENERIC(OLDGENERIC, Any_Sequence)
     const Symbol* verb = Level_Verb(LEVEL);
     Option(SymId) id = Symbol_Id(verb);
 
-    Element* sequence = cast(Element*, ARG_N(1));
+    Element* sequence = As_Element(ARG_N(1));
     Length len = Sequence_Len(sequence);
 
     switch (opt id) {

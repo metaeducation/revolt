@@ -113,7 +113,7 @@ INLINE RebolValue* Register_Kind_Cell(const char* name)  // return "holder" [1]
 
     Option(Patch*) patch = Sea_Patch(g_datatypes_context, symbol, true);
     if (patch) {
-        Stable* datatype = cast(Stable*, Stub_Cell(unwrap patch));
+        Stable* datatype = As_Stable(Stub_Cell(unwrap patch));
         assert(Is_Kind(datatype));
         Copy_Cell(result, datatype);
         return rebUnmanage(result);  // forward registrations [2]
@@ -270,7 +270,7 @@ INLINE Stable* Init_Extended_Kind_Cell_Untracked(
     const ExtraHeart* ext_heart
 ){
     assert(Is_Stub_Patch(ext_heart));
-    const Stable* datatype = cast(Stable*, Stub_Cell(ext_heart));
+    const Stable* datatype = As_Stable(Stub_Cell(ext_heart));
     assert(Is_Kind(datatype));
     return Copied_Cell(out, datatype);
 }

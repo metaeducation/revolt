@@ -197,7 +197,7 @@ IMPLEMENT_GENERIC(OLDGENERIC, Is_Pair)
 {
     Option(SymId) id = Symbol_Id(Level_Verb(LEVEL));
 
-    Element* v = cast(Element*, ARG_N(1));
+    Element* v = As_Element(ARG_N(1));
     Stable* x1 = Cell_Pair_First(v);
     Stable* y1 = Cell_Pair_Second(v);
 

@@ -636,10 +636,10 @@ DECLARE_NATIVE(JOIN)
         if (Any_Sequence(v))  // can have lists in them, dicey [1]
             panic ("JOIN requires @var to mold sequences");
 
-        if (Any_Lifted(cast(Element*, v)) or Sigil_Of(cast(Element*, v)))
+        if (Any_Lifted(As_Element(v)) or Sigil_Of(As_Element(v)))
             panic ("JOIN requires @var for elements with sigils");
 
-        Form_Element(mo, cast(Element*, v));
+        Form_Element(mo, As_Element(v));
     }
 
 } drop_utf8_stack_and_return: {
@@ -1091,7 +1091,7 @@ DECLARE_NATIVE(DELINE)
     Api(Stable*) input = rebStable("as text!", ARG(INPUT));
 
     if (ARG(LINES)) {
-        Init_Block(OUT, Split_Lines(cast(Element*, input)));
+        Init_Block(OUT, Split_Lines(As_Element(input)));
         rebRelease(input);
         return BOUNCE_OUT;
     }

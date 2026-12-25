@@ -82,9 +82,9 @@ DECLARE_NATIVE(TYPECHECKER_ARCHETYPE)
         }
         else {
             if (ARG(QUOTED)) {
-                if (Is_Antiform(v) or Quotes_Of(cast(Element*, v)) == 0)
+                if (Is_Antiform(v) or Quotes_Of(As_Element(v)) == 0)
                     return LOGIC_OUT(false);
-                Noquotify_Cell(cast(Element*, v));
+                Noquotify_Cell(As_Element(v));
             }
 
             kind = Kind_Of(v);
@@ -93,7 +93,7 @@ DECLARE_NATIVE(TYPECHECKER_ARCHETYPE)
                 if (kind != KIND_QUASIFORM)
                     return LOGIC_OUT(false);
 
-                Unquasify(cast(Element*, v));
+                Unquasify(As_Element(v));
                 kind = Kind_Of(v);
             }
 
@@ -460,7 +460,7 @@ bool Predicate_Check_Spare_Uses_Scratch(
 
     require (
       bool check = Typecheck_Coerce_Use_Toplevel(
-        sub, Known_Unspecialized(param), cast(Value*, arg)
+        sub, Known_Unspecialized(param), As_Value(arg)
       )
     );
     if (not check) {
@@ -949,8 +949,8 @@ bool Typecheck_Use_Toplevel(
     Kind kind = opt Kind_Of(As_Stable(tests));
 
     if (kind == KIND_WORD or kind == KIND_QUASIFORM or Is_Quoted_Kind(kind)) {
-        at = cast(Element*, tests);
-        tail = cast(Element*, tests) + 1;
+        at = As_Element(tests);
+        tail = As_Element(tests) + 1;
         derived = tests_binding;
         match_all = true;
     }

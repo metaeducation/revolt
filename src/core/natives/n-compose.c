@@ -1070,7 +1070,7 @@ DECLARE_NATIVE(COMPOSE2)
             }
         }
 
-        Form_Element(mo, cast(Element*, eval));
+        Form_Element(mo, As_Element(eval));
     }
     Append_UTF8_May_Panic(
         mo->strand,

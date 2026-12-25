@@ -212,7 +212,7 @@ typedef Param Arg;  // !!! Args should be just Slot; review.
 // DEBUG_EXTANT_STACK_POINTERS means there will be some cases where distinct
 // overloads of Stable* vs. Element* vs Cell* will wind up being ambiguous.
 // For instance, VAL_DECIMAL(OnStack(Stable*)) can't tell which checked overload
-// to use.  Then you have to cast, e.g. VAL_DECIMAL(cast(Stable*, stackval)).
+// to use.  Then you have to cast, e.g. VAL_DECIMAL(As_Stable(stackval)).
 //
 #if (! DEBUG_EXTANT_STACK_POINTERS)
     #define OnStack(T)  T

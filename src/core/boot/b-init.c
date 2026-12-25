@@ -220,7 +220,7 @@ static void Shutdown_Lib(void)
 
 
 static Element* Make_Locked_Tag(const char *utf8) { // helper
-    Element* t = cast(Element*, rebText(utf8));
+    Element* t = As_Element(rebText(utf8));
     Tweak_Cell_Type_Matching_Heart(t, HEART_TAG);
 
     Force_Value_Frozen_Deep(t);

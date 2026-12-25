@@ -251,7 +251,7 @@ bool Cascader_Details_Querier(
 
     switch (property) {
       case SYM_RETURN_OF: {
-        Element* pipeline = cast(Element*,
+        Element* pipeline = As_Element(
             Details_At(details, IDX_CASCADER_PIPELINE)
         );
         assert(Is_Block(pipeline));

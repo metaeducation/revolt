@@ -402,7 +402,7 @@ IMPLEMENT_GENERIC(OLDGENERIC, Is_Time)
     const Symbol* verb = Level_Verb(LEVEL);
     Option(SymId) id = Symbol_Id(verb);
 
-    Element* time = cast(Element*, ARG_N(1));
+    Element* time = As_Element(ARG_N(1));
     REBI64 secs = VAL_NANO(time);
 
     if (

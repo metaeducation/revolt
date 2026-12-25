@@ -468,7 +468,7 @@ static REBINT Try_Get_Array_Index_From_Picker(
         n = 1 + Find_In_Array_Simple(
             Cell_Array(v),
             Series_Index(v),
-            cast(Element*, picker)
+            As_Element(picker)
         );
     }
 
@@ -574,7 +574,7 @@ IMPLEMENT_GENERIC(OLDGENERIC, Any_List)
     const Symbol* verb = Level_Verb(LEVEL);
     Option(SymId) id = Symbol_Id(verb);
 
-    Element* list = cast(Element*, ARG_N(1));
+    Element* list = As_Element(ARG_N(1));
     Context* binding = List_Binding(list);
 
     switch (opt id) {

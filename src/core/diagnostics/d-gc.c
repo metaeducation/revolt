@@ -328,7 +328,7 @@ void Assert_Cell_Marked_Correctly(const Cell* v)
         assert(Is_Base_Marked(a));
 
         if (Kind_Of_Raw(v) == KIND_KIND) {
-            const Stable* value = cast(Stable*, v);
+            const Stable* value = As_Stable(v);
             assert(
                 ii_cast(KindEnum, Kind_Cell_Kind(value))
                 == ii_cast(KindEnum, Kind_Cell_Kind_Slow_Debug(value))

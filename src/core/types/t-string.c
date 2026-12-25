@@ -743,7 +743,7 @@ IMPLEMENT_GENERIC(OLDGENERIC, Any_String)
     const Symbol* verb = Level_Verb(LEVEL);
     Option(SymId) id = Symbol_Id(verb);
 
-    Element* v = cast(Element*, ARG_N(1));
+    Element* v = As_Element(ARG_N(1));
     assert(Any_String(v) or Any_Utf8(v));  // UTF-8 delegates, but immutable
 
     switch (opt id) {

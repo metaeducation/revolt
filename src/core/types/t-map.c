@@ -732,7 +732,7 @@ IMPLEMENT_GENERIC(OLDGENERIC, Is_Map)
 {
     Option(SymId) id = Symbol_Id(Level_Verb(LEVEL));
 
-    Element* map = cast(Element*, ARG_N(1));
+    Element* map = As_Element(ARG_N(1));
     assert(Is_Map(map));
 
     switch (opt id) {

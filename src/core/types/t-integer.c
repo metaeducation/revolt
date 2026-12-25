@@ -193,7 +193,7 @@ IMPLEMENT_GENERIC(OLDGENERIC, Is_Integer)
     const Symbol* verb = Level_Verb(LEVEL);
     Option(SymId) id = Symbol_Id(verb);
 
-    Element* val = cast(Element*, ARG_N(1));
+    Element* val = As_Element(ARG_N(1));
     REBI64 num = VAL_INT64(val);
 
     REBI64 arg;

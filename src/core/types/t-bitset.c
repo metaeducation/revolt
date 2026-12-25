@@ -567,7 +567,7 @@ IMPLEMENT_GENERIC(OLDGENERIC, Is_Bitset)
     const Symbol* verb = Level_Verb(LEVEL);
     Option(SymId) id = Symbol_Id(verb);
 
-    Element* v = cast(Element*, ARG_N(1));
+    Element* v = As_Element(ARG_N(1));
     assert(Is_Bitset(v));
 
     switch (opt id) {

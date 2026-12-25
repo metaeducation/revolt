@@ -1436,7 +1436,7 @@ void Form_Error_Generic(Molder* mo, Element* v)
     require (Read_Slot(message, &vars->message));
 
     if (Is_Text(message)) {
-        Form_Element(mo, cast(Element*, message));
+        Form_Element(mo, As_Element(message));
         return;
     }
 

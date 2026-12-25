@@ -286,7 +286,7 @@ INLINE Option(const Element*) Try_Reify_Variadic_Feed_At(
     switch (Stub_Flavor(f)) {
       case FLAVOR_INSTRUCTION_SPLICE: {
         Array* inst1 = raw_cast(Array*, f);
-        Element* single = cast(Element*, Stub_Cell(inst1));
+        Element* single = As_Element(Stub_Cell(inst1));
         if (Is_Space(single)) {
             GC_Kill_Flex(inst1);
             return nullptr;

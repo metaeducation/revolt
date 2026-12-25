@@ -1137,7 +1137,7 @@ Stub* Diminish_Stub(Stub* s)
         break; }
 
       case FLAVOR_HANDLE: {  // managed HANDLE! has FLAVOR_HANDLE Stub
-        Api(Stable*) v = cast(Stable*, Stub_Cell(s));
+        Api(Stable*) v = As_Stable(Stub_Cell(s));
         assert(Kind_Of(v) == KIND_HANDLE);
         Option(HandleCleaner*) cleaner = Handle_Cleaner(s);
         if (cleaner)  // can't call librebol API during GC [2]

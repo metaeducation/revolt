@@ -2046,7 +2046,7 @@ DECLARE_NATIVE(SUBPARSE)
                 else if (Any_Sequence(into)) {  // need position, alias BLOCK!
                     Copy_Cell_May_Bind(SPARE, into, P_INPUT_SPECIFIER);
 
-                    into = Blockify_Any_Sequence(cast(Element*, SPARE));
+                    into = Blockify_Any_Sequence(As_Element(SPARE));
                 }
                 else if (not Any_Series(into)) {
                     i = END_FLAG;  // `parse [1] [into [...]`, rejects

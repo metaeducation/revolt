@@ -437,7 +437,7 @@ IMPLEMENT_GENERIC(TAKE, Is_Varargs)
 {
     INCLUDE_PARAMS_OF_TAKE;
 
-    Element* varargs = cast(Element*, ARG(SERIES));
+    Element* varargs = As_Element(ARG(SERIES));
 
     if (ARG(DEEP))
         panic (Error_Bad_Refines_Raw());

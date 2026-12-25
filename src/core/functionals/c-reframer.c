@@ -345,7 +345,7 @@ bool Reframer_Details_Querier(
 
     switch (property) {
       case SYM_RETURN_OF: {
-        Element* shim = cast(Element*, Details_At(details, IDX_REFRAMER_SHIM));
+        Element* shim = As_Element(Details_At(details, IDX_REFRAMER_SHIM));
         assert(Is_Frame(shim));
 
         Details* shim_details = unwrap Phase_Details(Frame_Phase(shim));

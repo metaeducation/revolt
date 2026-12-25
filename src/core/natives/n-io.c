@@ -145,7 +145,7 @@ DECLARE_NATIVE(MOLD)
         Mold_Or_Form_Cell_Ignore_Quotes(mo, v, form);
     }
     else
-        Mold_Element(mo, cast(Element*, v));
+        Mold_Element(mo, As_Element(v));
 
     truncated = logical (mo->opts & MOLD_FLAG_WAS_TRUNCATED);
     strand = Pop_Molded_Strand(mo);

@@ -218,7 +218,7 @@ const Stable* Kind_Cell_From_Kind(Kind kind)
         ];
     else
         patch = &g_kind_cell_patches[Byte_From_Kind(kind)];
-    const Stable* datatype = cast(Stable*, Stub_Cell(patch));
+    const Stable* datatype = As_Stable(Stub_Cell(patch));
     assert(Is_Kind(datatype));
     return datatype;
 }
@@ -248,7 +248,7 @@ const Stable* Kind_Cell_Of_Possibly_Unstable(const Value* v)
     const ExtraHeart* ext_heart = Cell_Extra_Heart(v);
     assert(Is_Stub_Patch(ext_heart));
 
-    const Stable* datatype = cast(Stable*, Stub_Cell(ext_heart));
+    const Stable* datatype = As_Stable(Stub_Cell(ext_heart));
     assert(Is_Kind(datatype));
     return datatype;
 }

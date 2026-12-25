@@ -737,7 +737,7 @@ DECLARE_NATIVE(LET)
                     panic (Error_Bad_Antiform(OUT));
             }
 
-            temp = cast(Element*, OUT);
+            temp = As_Element(OUT);
             temp_binding = SPECIFIED;
 
             altered = true;

@@ -573,7 +573,7 @@ DECLARE_NATIVE(WRAP_P)
     CollectFlags flags = COLLECT_ONLY_SET_WORDS;
 
     Context* context = Cell_Context(ARG(CONTEXT));
-    Element* list = cast(Element*, ARG(LIST));
+    Element* list = As_Element(ARG(LIST));
 
     require (
       Wrap_Extend_Core(context, list, flags)

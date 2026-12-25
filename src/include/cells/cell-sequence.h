@@ -587,7 +587,7 @@ INLINE Result(Stable*) Pop_Sequence_Or_Element_Or_Null(
             trap (
               Check_Sequence_Element(
                 sequence_heart,
-                cast(Element*, out),
+                As_Element(out),
                 false  // don't think of it as head, or do?
             ));
         }
