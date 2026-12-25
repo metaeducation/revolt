@@ -181,6 +181,11 @@ static void Queue_Unmarked_Accessible_Stub_Deep(const Stub*);
 // the bases, it canonizes such "diminished" pointers to a single global
 // "diminished thing".  See Diminish_Stub()
 //
+// 1. BASE_BYTE_LEVEL (0xF5) and BASE_BYTE_WILD (0xF7) happen to have the
+//    MARKED bit set.  Without checking for them first, a corrupt pointer to
+//    one would look already marked and be skipped silently, never reaching
+//    the diagnostics in Queue_Unmarked_Accessible_Stub_Deep().
+//
 // Note: This strategy created some friction when bound words depended on
 // contexts to supply their spellings.  This would have required actually
 // moving the spellings back into them, but noting that the word itself was
@@ -189,6 +194,21 @@ static void Queue_Unmarked_Accessible_Stub_Deep(const Stub*);
 //
 static void Queue_Mark_Base_Deep(Base** npp) {  // ** for canonizing
     BaseByte base_byte = BASE_BYTE(*npp);
+
+  #if RUNTIME_CHECKS  // reserved bytes that have the MARKED bit set [1]
+    if (base_byte == BASE_BYTE_LEVEL or base_byte == BASE_BYTE_WILD) {
+        printf("GC reached a Level or WILD pointer where a Base should be\n");
+        crash (*npp);
+    }
+    if (
+        base_byte == BASE_BYTE_DIMINISHED
+        and *npp != &PG_Inaccessible_Stub
+    ){
+        printf("GC reached a diminished Stub that isn't the canon one\n");
+        crash (*npp);
+    }
+  #endif
+
     if (base_byte & BASE_0x01_MARKED)  // incl. canon diminished Stub
         return;  // may not be finished marking yet, but has been queued
 
@@ -197,8 +217,9 @@ static void Queue_Mark_Base_Deep(Base** npp) {  // ** for canonizing
         if (Is_Base_Managed(p))
             Queue_Mark_Pairing_Deep(p);
         else {
-            // !!! It's a frame?  API handle?  Skip frame case (keysource)
-            // for now, but revisit as technique matures.
+            // !!! An unmanaged Pairing's contents are not marked from here;
+            // whoever manages its lifetime must keep its contents alive.
+            // Revisit if unmanaged Pairings come to hold GC references.
         }
         return;
     }
