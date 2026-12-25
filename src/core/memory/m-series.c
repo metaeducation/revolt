@@ -64,7 +64,7 @@ Result(None) Flex_Data_Alloc(Flex* s, REBLEN capacity) {
     assert(wide != 0);
 
     if (i_cast(REBU64, capacity) * wide > INT32_MAX)
-        return none;  // R3-Alpha said "too big"
+        return_fail ("Requested total series size is too big");
 
     Size size;  // size of allocation, possibly bigger than we need [2]
 
