@@ -52,15 +52,15 @@
 
 #if defined(ENDIAN_BIG)  // Byte w/most significant bit first
 
-    // 63,62,61...or...31,30,20
+    // 63,62,61...or...31,30,29
     #define FLAG_LEFT_BIT(n) \
         (i_cast(uintptr_t, 1) << (PLATFORM_BITS - (n) - 1))
 
     #define FLAG_FIRST_BYTE(b) \
-        (i_cast(uintptr_t, (b)) << (24 + (PLATFORM_BITS - 8)))
+        (i_cast(uintptr_t, (b)) << (24 + (PLATFORM_BITS - 32)))
 
     #define FLAG_SECOND_BYTE(b) \
-        (i_cast(uintptr_t, (b)) << (16 + (PLATFORM_BITS - 8)))
+        (i_cast(uintptr_t, (b)) << (16 + (PLATFORM_BITS - 32)))
 
     #define FLAG_THIRD_BYTE(b) \
         (i_cast(uintptr_t, (b)) << (8 + (PLATFORM_BITS - 32)))
