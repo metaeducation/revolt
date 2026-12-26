@@ -761,11 +761,6 @@ Result(Length) Modify_String_Or_Blob(  // returns tail of insertions [1]
 
 } expand_or_resize_binary_for_change: { //////////////////////////////////////
 
-  // 1. CHANGE arbitrarily warps what codepoint index maps to what byte offset
-  //    in the region of interest.  So instead of worrying over bookmark
-  //    maintenance we assume that a new cache marking the start of the change
-  //    is as good as any to be relevant for the next operation.
-
     if (expansion_size > part_size) {  // adding more bytes than removing
         trap (
           Expand_Flex_At_Index_And_Update_Used(  // slide data right
@@ -785,18 +780,10 @@ Result(Length) Modify_String_Or_Blob(  // returns tail of insertions [1]
         // staying the same size (change "abc" "-" => "-bc")
     }
 
-    if (strand) {
-        BookmarkList* book = opt Link_Bookmarks(strand);
-
-        if (book and BOOKMARK_INDEX(book) > *index) {  // in the danger zone
-            BOOKMARK_INDEX(book) = *index;  // so just make a new cache [1]
-            BOOKMARK_OFFSET(book) = offset;
-        }
-
+    if (strand)
         Tweak_Misc_Num_Codepoints(
             strand, *dst_len_old + *expansion_len - part_len
         );
-    }
 
     goto perform_insertions;
 
@@ -807,18 +794,10 @@ Result(Length) Modify_String_Or_Blob(  // returns tail of insertions [1]
         binary, offset, expansion_size
     ));
 
-    if (strand) {
-        BookmarkList* book = opt Link_Bookmarks(strand);
-
-        if (book and BOOKMARK_INDEX(book) > *index) {
-            BOOKMARK_INDEX(book) += *expansion_len;
-            BOOKMARK_OFFSET(book) += expansion_size;
-        }
-
+    if (strand)
         Tweak_Misc_Num_Codepoints(
             strand, *dst_len_old + *expansion_len
         );
-    }
 
     goto perform_insertions;
 
@@ -849,12 +828,8 @@ Result(Length) Modify_String_Or_Blob(  // returns tail of insertions [1]
 
 } finalize_bookmarks: {
 
-  // Note that for strings, we *should* have generated a bookmark in the
-  // process of this modification in most cases where the size is notable.
-
     if (strand) {
-        if (Strand_Len(strand) < Size_Of(Cell))  // small not kept
-            Free_Bookmarks_Maybe_Nullptr(strand);
+        Update_Strand_Bookmark_After_Edit_At(strand, *index, offset);
 
       #if DEBUG_BOOKMARKS_ON_MODIFY
         Check_Bookmarks_Debug(strand);

@@ -95,7 +95,7 @@ Utf8(*) Non_Const_Correct_Strand_At(const Strand* s, REBLEN at)
   #endif
 
     if (at < len / 2) {
-        if (len < Size_Of(Cell)) {
+        if (len < MIN_STRAND_LEN_FOR_BOOKMARK) {
             if (not Is_Strand_Symbol(s))
                 assert(
                     Get_Stub_Flag(s, DYNAMIC)  // e.g. mold buffer
@@ -110,7 +110,7 @@ Utf8(*) Non_Const_Correct_Strand_At(const Strand* s, REBLEN at)
         }
     }
     else {
-        if (len < Size_Of(Cell)) {
+        if (len < MIN_STRAND_LEN_FOR_BOOKMARK) {
             if (not Is_Strand_Symbol(s))
                 assert(
                     not book  // mutations must ensure this usually but...
@@ -771,8 +771,8 @@ IMPLEMENT_GENERIC(OLDGENERIC, Any_String)
         Size size_old = Strand_Size(s);
 
         Remove_Flex_Units_And_Update_Used(s, offset, size);
-        Free_Bookmarks_Maybe_Nullptr(s);
         Term_Strand_Len_Size(s, tail - len, size_old - size);
+        Update_Strand_Bookmark_After_Edit_At(s, index, offset);
 
         return COPY_TO_OUT(v); }
 
@@ -875,11 +875,9 @@ IMPLEMENT_GENERIC(OLDGENERIC, Any_String)
         if (index == 0 and Get_Stub_Flag(s, DYNAMIC))
             Unbias_Flex(s, false);
 
-        Free_Bookmarks_Maybe_Nullptr(s);  // review!
         Size offset = String_Byte_Offset_For_Index(v, index);
-        Free_Bookmarks_Maybe_Nullptr(s);
-
         Term_Strand_Len_Size(s, index, offset);
+        Update_Strand_Bookmark_After_Edit_At(s, index, offset);
         return COPY_TO_OUT(v); }
 
     //-- Special actions:

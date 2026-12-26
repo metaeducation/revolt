@@ -292,6 +292,9 @@ INLINE void Term_Strand_Len_Size(Strand* s, Length len, Size used) {
 // Flex Stub otherwise.  Bookmarks aren't generated for a String that is
 // very short, or one that is never enumerated.
 
+#define MIN_STRAND_LEN_FOR_BOOKMARK \
+    Size_Of(Cell)  // scanning fewer codepoints is cheap, not worth a bookmark
+
 #define BOOKMARK_INDEX(b) \
     Flex_Head(Bookmark, (b))->index
 
@@ -314,6 +317,40 @@ INLINE void Free_Bookmarks_Maybe_Nullptr(const Strand* str) {
     if (book) {
         GC_Kill_Flex(book);
         Tweak_Link_Bookmarks(str, nullptr);
+    }
+}
+
+// Every edit of a Strand's content calls this once it's done, with the
+// codepoint index and byte offset where the edit started, and the Strand's
+// codepoint count already updated.  One rule covers inserts, removals and
+// changes alike:
+//
+// * Positions before the edit point still map to the same byte offsets, so
+//   a bookmark at or before it stays valid.  (At the edit point itself, the
+//   codepoint there may be different, but it starts at the same offset.)
+//
+// * A bookmark after the edit point may now be wrong, so it's moved back to
+//   the edit point, which is as good a guess as any for the next access.
+//
+// * A Strand that is now too short to bookmark has its bookmark freed.
+//
+INLINE void Update_Strand_Bookmark_After_Edit_At(
+    Strand* s,
+    Index index,
+    Size offset
+){
+    BookmarkList* book = opt Link_Bookmarks(s);
+    if (not book)
+        return;
+
+    if (Strand_Len(s) < MIN_STRAND_LEN_FOR_BOOKMARK) {
+        Free_Bookmarks_Maybe_Nullptr(s);
+        return;
+    }
+
+    if (BOOKMARK_INDEX(book) > index) {
+        BOOKMARK_INDEX(book) = index;
+        BOOKMARK_OFFSET(book) = offset;
     }
 }
 
@@ -389,13 +426,12 @@ INLINE Result(None) Set_Char_At(Strand* s, REBLEN n, Codepoint c) {
 
     Size size = Encoded_Size_For_Codepoint(c);
     Size old_size = old_next_cp - cp;
+    Size cp_offset = cp - Strand_Head(s);  // for updating bookmark, expand
     if (size == old_size) {
         // common case... no memory shuffling needed, no bookmarks need
         // to be updated.
     }
     else {
-        Size cp_offset = cp - Strand_Head(s);  // for updating bookmark, expand
-
         int delta = size - old_size;
         if (delta < 0) {  // shuffle forward, memmove() vs memcpy(), overlaps!
             memmove(
@@ -422,19 +458,14 @@ INLINE Result(None) Set_Char_At(Strand* s, REBLEN n, Codepoint c) {
         }
 
         *Utf8_As_Bytes(Strand_Tail(s)) = '\0';  // add terminator
-
-        // `cp` still is the start of the character for the index we were
-        // dealing with.  Only update bookmark if it's an offset *after*
-        // that character position...
-        //
-        BookmarkList* book = opt Link_Bookmarks(s);
-        if (book and BOOKMARK_OFFSET(book) > cp_offset)
-            BOOKMARK_OFFSET(book) += delta;
     }
 
   #if DEBUG_UTF8_EVERYWHERE  // see note on `len` at start of function
     MISC_STRAND_NUM_CODEPOINTS(s) = len;
   #endif
+
+    if (size != old_size)  // after length restored (see above)
+        Update_Strand_Bookmark_After_Edit_At(s, n, cp_offset);
 
     Encode_UTF8_Char(cp, c, size);
     Assert_Flex_Term_If_Needed(s);
