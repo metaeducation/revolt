@@ -103,7 +103,14 @@
   //    that pointer is disabled by default.  That's a good thing--since we
   //    want clients to go through helper routines that do decoding.  But we
   //    still want to do pointer comparison without needing to cast, and C++
-  //    sadly makes us write this all out.
+  //    sadly makes us write this all out.  Each operator is a const member
+  //    taking a Utf8(const*) by value (one pointer, and a Utf8(*) converts to
+  //    it as its base class), a const Byte*, or a Byte*.  The Byte* versions
+  //    are needed: comparing a Utf8(*) to a Byte* with only the const Byte*
+  //    version is ambiguous with the built-in Byte* comparison reached by the
+  //    implicit conversion [3], since each needs a conversion the other
+  //    doesn't.  Then nullptr would be ambiguous between the two pointer
+  //    versions, so it gets its own.
   //
   // 6. Utf8_As_Bytes() and Utf8_As_Chars() call these methods, so they only
   //    accept a Utf8(*) or Utf8(const*) (a plain Byte* has no members).  The
@@ -138,35 +145,36 @@
         const char* As_Chars() const  // [6]
           { return raw_cast(const char*, p); }
 
-        Size operator-(const Byte* rhs)
+        Size operator-(Utf8(const*) rhs) const  // [5]
+          { return p - rhs.p; }
+        Size operator-(const Byte* rhs) const
+          { return p - rhs; }
+        Size operator-(Byte* rhs) const
           { return p - rhs; }
 
-        Size operator-(Utf8(const*) rhs)
-          { return p - rhs.p; }
+        bool operator==(Utf8(const*) rhs) const { return p == rhs.p; }  // [5]
+        bool operator!=(Utf8(const*) rhs) const { return p != rhs.p; }
+        bool operator<(Utf8(const*) rhs) const { return p < rhs.p; }
+        bool operator>(Utf8(const*) rhs) const { return p > rhs.p; }
+        bool operator<=(Utf8(const*) rhs) const { return p <= rhs.p; }
+        bool operator>=(Utf8(const*) rhs) const { return p >= rhs.p; }
 
-        bool operator==(Utf8(const*) &other)  // [5]
-          { return p == other.p; }
+        bool operator==(const Byte* rhs) const { return p == rhs; }
+        bool operator!=(const Byte* rhs) const { return p != rhs; }
+        bool operator<(const Byte* rhs) const { return p < rhs; }
+        bool operator>(const Byte* rhs) const { return p > rhs; }
+        bool operator<=(const Byte* rhs) const { return p <= rhs; }
+        bool operator>=(const Byte* rhs) const { return p >= rhs; }
 
-        bool operator==(const Byte* other)  // [5]
-          { return p == other; }
+        bool operator==(Byte* rhs) const { return p == rhs; }
+        bool operator!=(Byte* rhs) const { return p != rhs; }
+        bool operator<(Byte* rhs) const { return p < rhs; }
+        bool operator>(Byte* rhs) const { return p > rhs; }
+        bool operator<=(Byte* rhs) const { return p <= rhs; }
+        bool operator>=(Byte* rhs) const { return p >= rhs; }
 
-        bool operator!=(Utf8(const*) &other)  // [5]
-          { return p != other.p; }
-
-        bool operator!=(const Byte* other)  // [5]
-          { return p != other; }
-
-        bool operator>(const Utf8(const*) &other)  // [5]
-          { return p > other.p; }
-
-        bool operator<(const Byte* other)  // [5]
-          { return p < other; }
-
-        bool operator<=(Utf8(const*) &other)  // [5]
-          { return p <= other.p; }
-
-        bool operator>=(const Byte* other)  // [5]
-          { return p >= other; }
+        bool operator==(std::nullptr_t) const { return p == nullptr; }
+        bool operator!=(std::nullptr_t) const { return p != nullptr; }
     };
 
     template<>
