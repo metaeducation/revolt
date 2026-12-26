@@ -260,11 +260,8 @@ void Expand_Hashlist(HashList* hashlist)
 
     REBINT prime = Get_Hash_Prime_May_Panic(Hashlist_Num_Slots(hashlist) + 1);
     require (
-      Remake_Flex(
-        hashlist,
-        prime + 1,
-        0  // not(BASE_FLAG_BASE) => don't keep data
-    ));
+      Remake_Flex(hashlist, prime + 1, false)  // don't keep content
+    );
 
     Clear_Flex(hashlist);
     Set_Flex_Len(hashlist, prime);

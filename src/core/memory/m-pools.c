@@ -1029,19 +1029,12 @@ DECLARE_NATIVE(SWAP_CONTENTS)
 //
 //  Remake_Flex: C
 //
-// Reallocate a Flex as a given maximum size.  Content in the retained
-// portion of the length will be preserved if BASE_FLAG_BASE is passed in.
+// Reallocate a Flex with room for `units` units of content.  If `keep` is
+// true, as much of the content as fits is kept; otherwise the length is 0.
 //
-Result(None) Remake_Flex(Flex* f, REBLEN units, Flags flags)
+Result(None) Remake_Flex(Flex* f, REBLEN units, bool keep_content)
 {
-    // !!! This routine is being scaled back in terms of what it's allowed to
-    // do for the moment; so the method of passing in flags is a bit strange.
-    //
-    assert((flags & ~BASE_FLAG_BASE) == 0);
-
-    bool preserve = logical (flags & BASE_FLAG_BASE);
-
-    Length keep = preserve ? MIN(Flex_Used(f), units) : 0;
+    Length keep = keep_content ? MIN(Flex_Used(f), units) : 0;
     trap (
       Reallocate_Flex(f, units, keep, keep, 0)
     );

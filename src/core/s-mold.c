@@ -565,11 +565,8 @@ void Push_Mold(Molder* mo)
         //
         Length len = Strand_Len(g_mold.buffer);
         require (
-          Remake_Flex(
-            s,
-            Flex_Used(s) + MIN_COMMON,
-            BASE_FLAG_BASE // BASE_FLAG_BASE means preserve the data
-        ));
+          Remake_Flex(s, Flex_Used(s) + MIN_COMMON, true)  // keep content
+        );
         Term_Strand_Len_Size(mo->strand, len, Flex_Used(s));
     }
 
