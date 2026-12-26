@@ -785,7 +785,7 @@ Result(None) Expand_Flex_At_Index_And_Update_Used(
             size - start
         );
         Set_Flex_Used_Internal(f, used_old + delta);
-        Poison_Flex_Tail_If_Debug(f);
+        Term_Flex_If_Necessary(f);  // same tail state as reallocating
 
         assert(
             not was_dynamic or (
@@ -899,7 +899,7 @@ Result(None) Expand_Flex_At_Index_And_Update_Used(
         data_old + start,
         size - start
     );
-    f->content.dynamic.used = used_old + delta;
+    Set_Flex_Used_Internal(f, used_old + delta);
 
     if (was_dynamic) {
         //
@@ -914,7 +914,7 @@ Result(None) Expand_Flex_At_Index_And_Update_Used(
   #endif
 
     assert(Not_Base_Marked(f));
-    Term_Flex_If_Necessary(f);  // code will not copy terminator over
+    Term_Flex_If_Necessary(f);  // terminator wasn't copied over
 
     return none;
 }

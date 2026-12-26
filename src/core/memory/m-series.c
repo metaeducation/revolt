@@ -174,19 +174,20 @@ Result(Flex*) Copy_Flex_Core(Flags flags, const Flex* f)
         trap (
           copy = Make_Strand_Core(flags, used)
         );
-        Set_Flex_Used(copy, used);
-        *Flex_Tail(Byte, copy) = '\0';
-        Tweak_Link_Bookmarks(cast(Strand*, copy), nullptr);  // !!! copy these?
-        MISC_STRAND_NUM_CODEPOINTS(copy) = MISC_STRAND_NUM_CODEPOINTS(f);
     }
     else {  // (a BLOB!'s room for a '\0' is added automatically)
         trap (
           copy = Make_Flex(flags, used)
         );
-        Set_Flex_Used(copy, used);
     }
 
     memcpy(Flex_Bytes(copy), Flex_Bytes(f), used * Flex_Wide(f));
+    Term_Flex_Used(copy, used);
+
+    if (Is_Stub_Strand(f)) {  // after Term_Flex_Used(), which may corrupt it
+        Tweak_Link_Bookmarks(cast(Strand*, copy), nullptr);  // !!! copy these?
+        MISC_STRAND_NUM_CODEPOINTS(copy) = MISC_STRAND_NUM_CODEPOINTS(f);
+    }
 
     Assert_Flex_Term_If_Needed(copy);
     return copy;
@@ -225,8 +226,7 @@ Result(Flex*) Copy_Flex_At_Len_Extra(
         Flex_Bytes(f) + index * Flex_Wide(f),
         len * Flex_Wide(f)  // !!! Would +1 copying terminator be worth it?
     );
-    Set_Flex_Used(copy, len);
-    Term_Flex_If_Necessary(copy);
+    Term_Flex_Used(copy, len);
     return copy;
 }
 
@@ -294,7 +294,7 @@ void Remove_Flex_Units_And_Update_Used(Flex* f, Size byteoffset, REBLEN quantity
                 }
             }
         }
-        Term_Flex_If_Necessary(f);  // !!! Review doing more elegantly
+        Term_Flex_If_Necessary(f);  // tail may have moved, if bias was reset
         return;
     }
 
@@ -304,7 +304,7 @@ void Remove_Flex_Units_And_Update_Used(Flex* f, Size byteoffset, REBLEN quantity
     // Clip if past end and optimize the remove operation:
 
     if (quantity + byteoffset >= used_old) {
-        Set_Flex_Used(f, byteoffset);
+        Term_Flex_Used(f, byteoffset);
         return;
     }
 
@@ -316,7 +316,7 @@ void Remove_Flex_Units_And_Update_Used(Flex* f, Size byteoffset, REBLEN quantity
         data + (quantity * Flex_Wide(f)),
         total - (start + (quantity * Flex_Wide(f)))
     );
-    Set_Flex_Used(f, used_old - quantity);
+    Term_Flex_Used(f, used_old - quantity);
 }
 
 
@@ -452,30 +452,26 @@ Byte* Reset_Buffer(Flex* buf, REBLEN len)
 //
 //  Assert_Flex_Term_Core: C
 //
-void Assert_Flex_Term_Core(const Flex* f)
+void Assert_Flex_Term_Core(const Flex* f)  // AT REST, see stub-flex.h
 {
-    if (Stub_Holds_Cells(f)) {
-      #if DEBUG_POISON_FLEX_TAILS
-        if (Get_Stub_Flag(f, DYNAMIC)) {
-            const Cell* tail = Array_Tail(raw_cast(Array*, f));
-            if (not Is_Cell_Poisoned(tail))
-                crash (tail);
-        }
-      #endif
+    if (Is_Stub_Strand(f)) {
+        if (*Binary_Tail(cast(Binary*, f)) != '\0')
+            crash (f);
+        return;
     }
-    else if (Stub_Holds_Bytes(f)) {
-        const Byte* tail = Binary_Tail(cast(Binary*, f));
-        if (Is_Stub_Strand(f)) {
-            if (*tail != '\0')
-                crash (f);
-        }
-        else {
-          #if DEBUG_POISON_FLEX_TAILS
-            if (*tail != BINARY_BAD_UTF8_TAIL_BYTE && *tail != '\0')
-                crash (f);
-          #endif
-        }
+
+  #if DEBUG_POISON_FLEX_TAILS  // otherwise, only Strands have an invariant
+    if (Stub_Holds_Bytes(f)) {
+        Byte tail = *Binary_Tail(cast(Binary*, f));
+        if (tail != BINARY_BAD_UTF8_TAIL_BYTE and tail != '\0')  // Term_Binary()
+            crash (f);
     }
+    else if (Stub_Holds_Cells(f) and Get_Stub_Flag(f, DYNAMIC)) {
+        const Cell* tail = Array_Tail(raw_cast(Array*, f));
+        if (not Is_Cell_Poisoned(tail))
+            crash (tail);
+    }
+  #endif
 }
 
 

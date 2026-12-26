@@ -265,7 +265,6 @@ void Set_Bit(Binary* bset, REBLEN n, bool set)
           Expand_Flex_At_Index_And_Update_Used(bset, tail, (i - tail) + 1)
         );
         memset(Binary_At(bset, tail), 0, (i - tail) + 1);
-        Term_Flex_If_Necessary(bset);
     }
 
     bit = 1 << (7 - ((n) & 7));

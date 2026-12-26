@@ -863,11 +863,7 @@ Result(Length) Modify_String_Or_Blob(  // returns tail of insertions [1]
 
 } finish_up: {
 
-    // !!! Set_Flex_Used() now corrupts the terminating byte, which notices
-    // problems when it's not synchronized.  Review why the above code does
-    // not always produce a legitimate termination.
-    //
-    Term_Flex_If_Necessary(binary);
+    Assert_Flex_Term_If_Needed(binary);  // expand/remove leave tail at rest
 
     if (Is_Blob(series))
         return offset + expansion_size;

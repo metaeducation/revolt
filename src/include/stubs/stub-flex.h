@@ -408,10 +408,24 @@ MUTABLE_IF_C(void*, INLINE) Flex_Data_Last(
 //
 // https://forum.rebol.info/t/1445
 //
-// Under this strategy, most of the termination is handled by the functions
-// that deal with their specific subclass (e.g. Make_Strand()).  But some
-// generic routines that memcpy() data behind the scenes needs to be sure it
-// maintains the invariant that the higher level routines want.
+// A Flex's tail is in one of two states:
+//
+// * AT REST: what Term_Flex_If_Necessary() writes, and what
+//   Assert_Flex_Term_If_Needed() checks.  A Strand has '\0'.  When the
+//   build has DEBUG_POISON_FLEX_TAILS, a Binary has a poison byte [1] and a
+//   dynamic Array has a poisoned Cell.  Nothing else has a tail invariant.
+//
+// * POISONED: what Set_Flex_Used() leaves.  This is the same as at rest,
+//   except that a Strand gets the poison byte too.  Set_Flex_Used() is for
+//   code that is going to write the content and then terminate it itself
+//   (e.g. Term_Strand_Len_Size(), which also updates the codepoint count).
+//   Poisoning the Strand's tail catches code that forgets to do that.
+//
+// The memory routines that change a Flex's length or move its data around
+// (Expand_Flex_At_Index_And_Update_Used(), Expand_Flex_Tail_And_Update_Used(),
+// Remove_Flex_Units_And_Update_Used(), Unbias_Flex()) leave the tail at
+// rest, so their callers don't need to re-terminate.  (A Strand's codepoint
+// count is still the caller's job.)
 //
 // 1. A Binary alias of a String must have all modifications keep it as valid
 //    UTF-8, and it must maintain a `\0` terminator.  Because all Binary
@@ -433,33 +447,23 @@ MUTABLE_IF_C(void*, INLINE) Flex_Data_Last(
 
     #define BINARY_BAD_UTF8_TAIL_BYTE 0xFE  // Blobs reserve tail byte [1]
 
-    INLINE void Poison_Or_Unpoison_Tail_Debug(Flex* f, bool poison) {
-        if (Stub_Holds_Bytes(f)) {  // presume BLOB! or ANY-STRING? (?)
-            Byte* tail = Flex_Tail(Byte, f);
-            if (poison)
-                *tail = BINARY_BAD_UTF8_TAIL_BYTE;
-            else {
-                dont(assert(  // doesn't have an invariant [2]
-                    *tail == BINARY_BAD_UTF8_TAIL_BYTE or *tail == '\0'
-                ));
-            }
-        }
-        else if (Stub_Holds_Cells(f) and Get_Stub_Flag(f, DYNAMIC)) {
-            Cell* tail = Flex_At(Cell, f, f->content.dynamic.used);
-            if (poison)
-                Poison_Cell(tail);
-            else {
-                assert(Is_Cell_Poisoned(tail));
-                Erase_Cell(tail);
-            }
-        }
+    INLINE void Poison_Flex_Tail_If_Debug(Flex* f) {
+        if (Stub_Holds_Bytes(f))  // Strands too, see POISONED above
+            *Flex_Tail(Byte, f) = BINARY_BAD_UTF8_TAIL_BYTE;
+        else if (Stub_Holds_Cells(f) and Get_Stub_Flag(f, DYNAMIC))
+            Poison_Cell(Flex_Tail(Cell, f));
     }
 
-    #define Poison_Flex_Tail_If_Debug(f) \
-        Poison_Or_Unpoison_Tail_Debug((f), true)
-
-    #define Unpoison_Flex_Tail_If_Debug(f) \
-        Poison_Or_Unpoison_Tail_Debug((f), false)
+    INLINE void Unpoison_Flex_Tail_If_Debug(Flex* f) {
+        if (Stub_Holds_Cells(f) and Get_Stub_Flag(f, DYNAMIC)) {
+            Cell* tail = Flex_Tail(Cell, f);
+            assert(Is_Cell_Poisoned(tail));
+            Erase_Cell(tail);
+        }
+        else {
+            // byte tails can't be checked here [2]
+        }
+    }
 #else
     #define ONE_IF_POISON_TAILS 0
 
@@ -467,22 +471,11 @@ MUTABLE_IF_C(void*, INLINE) Flex_Data_Last(
     #define Unpoison_Flex_Tail_If_Debug(f) NOOP
 #endif
 
-INLINE void Term_Flex_If_Necessary(Flex* f)
-{
-    if (Stub_Holds_Bytes(f)) {
-        if (Is_Stub_Strand(f))
-            *Flex_Tail(Byte, f) = '\0';
-        else {
-          #if DEBUG_POISON_FLEX_TAILS
-            *Flex_Tail(Byte, f) = BINARY_BAD_UTF8_TAIL_BYTE;
-          #endif
-        }
-    }
-    else if (Get_Stub_Flag(f, DYNAMIC) and Stub_Holds_Cells(f)) {
-      #if DEBUG_POISON_FLEX_TAILS
-        Poison_Cell(Flex_Tail(Cell, f));
-      #endif
-    }
+INLINE void Term_Flex_If_Necessary(Flex* f) {  // leave tail AT REST
+    if (Is_Stub_Strand(f))
+        *Flex_Tail(Byte, f) = '\0';
+    else
+        Poison_Flex_Tail_If_Debug(f);
 }
 
 #if NO_RUNTIME_CHECKS
@@ -547,6 +540,12 @@ INLINE void Set_Flex_Used(Flex* f, Count used) {
     Poison_Flex_Tail_If_Debug(f);
 }
 
+INLINE void Term_Flex_Used(Flex* f, Count used) {  // tail AT REST
+    Unpoison_Flex_Tail_If_Debug(f);
+    Set_Flex_Used_Internal(f, used);
+    Term_Flex_If_Necessary(f);
+}
+
 INLINE void Set_Flex_Len(Flex* f, Length len) {
     assert(not Is_Stub_Strand(f));  // use _Len_Size() instead [2]
     Set_Flex_Used(f, len);
@@ -560,9 +559,9 @@ INLINE void Set_Flex_Len(Flex* f, Length len) {
 //
 INLINE Result(None) Expand_Flex_Tail_And_Update_Used(Flex* f, REBLEN delta) {
     if (Flex_Fits(f, delta))
-        Set_Flex_Used(f, Flex_Used(f) + delta);  // no termination implied
+        Term_Flex_Used(f, Flex_Used(f) + delta);  // tail AT REST either way
     else {
-        trap (  // comment said "currently terminates"...does it?
+        trap (
           Expand_Flex_At_Index_And_Update_Used(f, Flex_Used(f), delta)
         );
     }
