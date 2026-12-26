@@ -420,7 +420,7 @@ Stable* Write_File(const Stable* port, const Stable* value, REBLEN limit)
         // are writing "text".  You have to send BLOB! (which can be done
         // cheaply with an alias, AS TEXT!, uses the same memory)
         //
-        const Byte* tail = utf8 + size;
+        const Byte* tail = Utf8_As_Bytes(utf8) + size;
         const Byte* pos = utf8;
         for (; pos != tail; ++pos)
             if (*pos == CR)

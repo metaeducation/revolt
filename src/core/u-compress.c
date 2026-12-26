@@ -316,7 +316,7 @@ Byte* Decompress_Alloc_Core(  // returned pointer can be rebRepossessed() [1]
 
     Byte* output = rebAllocN(Byte, buf_size);  // can rebRepossess() this [1]
     strm.avail_out = buf_size;
-    strm.next_out = Utf8_As_Bytes(output);
+    strm.next_out = output;
 
     // Loop through and allocate a larger buffer each time we find the
     // decompression did not run to completion.  Stop if we exceed max.

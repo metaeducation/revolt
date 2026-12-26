@@ -104,6 +104,11 @@
   //    want clients to go through helper routines that do decoding.  But we
   //    still want to do pointer comparison without needing to cast, and C++
   //    sadly makes us write this all out.
+  //
+  // 6. Utf8_As_Bytes() and Utf8_As_Chars() call these methods, so they only
+  //    accept a Utf8(*) or Utf8(const*) (a plain Byte* has no members).  The
+  //    result keeps the constness of what was passed in.  (Calling cast
+  //    operators can't do that: the call explicitly names the constness).
 
     template<>
     struct ValidatedUtf8<const Byte*> {
@@ -126,6 +131,12 @@
 
         explicit operator bool() const
           { return p != nullptr; }  // if() uses
+
+        const Utf8Byte* As_Bytes() const  // [6]
+          { return p; }
+
+        const char* As_Chars() const  // [6]
+          { return raw_cast(const char*, p); }
 
         Size operator-(const Byte* rhs)
           { return p - rhs; }
@@ -182,9 +193,15 @@
           { return raw_cast(char*, p); }
         /*constexpr [4]*/ operator char*() const  // [3]
           { return raw_cast(char*, const_cast<Utf8Byte*>(p)); }
+
+        Utf8Byte* As_Bytes() const  // hides base version [6]
+          { return const_cast<Utf8Byte*>(p); }
+
+        char* As_Chars() const  // hides base version [6]
+          { return raw_cast(char*, const_cast<Utf8Byte*>(p)); }
     };
 
-    #define Utf8_As_Bytes(utf8)  cast(Utf8Byte*, (utf8))
-    #define Utf8_As_Chars(utf8)  cast(char*, (utf8))
-    #define Bytes_As_Utf8(bytes)  cast(Utf8(*), (bytes))
+    #define Utf8_As_Bytes(utf8)  (utf8).As_Bytes()  // [6]
+    #define Utf8_As_Chars(utf8)  (utf8).As_Chars()  // [6]
+    #define Bytes_As_Utf8(bytes)  cast(Utf8(*), known(Byte*, bytes))
 #endif
