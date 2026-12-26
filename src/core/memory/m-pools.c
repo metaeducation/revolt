@@ -700,7 +700,7 @@ static void Free_Unbiased_Flex_Data(char *unbiased, Size total)
 // Move a Flex's content into a new dynamic allocation, with room for
 // `capacity` units of content (the tail reserve is added).  The first `keep`
 // units of the old content are kept, with `gap` uninitialized units opened
-// at `gap_at`, so the new length is (keep + gap).  The tail is left AT REST.
+// at `gap_at`, so the new length is (keep + gap).  The tail is left TERMINATED.
 //
 // This is the one place that moves a Flex to a new allocation, for both
 // Expand_Flex_At_Index_And_Update_Used() and Remake_Flex().

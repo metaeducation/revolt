@@ -602,7 +602,7 @@ Result(ParamList*) Pop_Paramlist(
         STUB_MASK_KEYLIST | BASE_FLAG_MANAGED,
         num_params
     ));
-    Set_Flex_Used(keylist, num_params);  // no terminator
+    Set_Flex_Len(keylist, num_params);
     Tweak_Link_Keylist_Ancestor(keylist, keylist);  // chain
 
     Array* paramlist = Make_Array_Core(

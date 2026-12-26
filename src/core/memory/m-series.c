@@ -121,17 +121,21 @@ Result(None) Flex_Data_Alloc(Flex* s, REBLEN capacity) {
 //
 //  Extend_Flex_If_Necessary_But_Dont_Change_Used: C
 //
-// Extend a series at its end without affecting its tail index.
+// Make sure there's room for `delta` more units after the content, without
+// changing the length.  The tail is left TERMINATED.
 //
 Result(None) Extend_Flex_If_Necessary_But_Dont_Change_Used(
   Flex* f,
   REBLEN delta
 ){
-    REBLEN used_old = Flex_Used(f);
+    if (Flex_Fits(f, delta))
+        return none;
+
+    REBLEN used = Flex_Used(f);
     trap (
-      Expand_Flex_Tail_And_Update_Used(f, delta)
+      Expand_Flex_At_Index_And_Update_Used(f, used, delta)
     );
-    Set_Flex_Len(f, used_old);
+    Term_Flex_Used(f, used);
     return none;
 }
 
@@ -235,7 +239,7 @@ Result(Flex*) Copy_Flex_At_Len_Extra(
 //  Remove_Flex_Units_And_Update_Used: C
 //
 // Remove `quantity` units from a Flex, starting at index `at`.  The tail is
-// left AT REST.
+// left TERMINATED.
 //
 // 1. Removing from the head of a dynamic Flex can usually be done without
 //    moving any data, by moving the data pointer forward and adding to the
@@ -389,8 +393,8 @@ void Reset_Array(Array* a)
 //
 //  Clear_Flex: C
 //
-// Clear an entire Flex to zero.  Resets bias and tail.
-// The tail is reset to zero.
+// Zero all of a Flex's memory, including the capacity past its content.
+// The bias is reset, but the length is not changed.
 //
 void Clear_Flex(Flex* f)
 {
@@ -405,34 +409,12 @@ void Clear_Flex(Flex* f)
 }
 
 
-//
-//  Reset_Buffer: C
-//
-// Setup to reuse a shared buffer. Expand it if needed.
-//
-// NOTE: The length will be set to the supplied value, but the series will
-// not be terminated.
-//
-Byte* Reset_Buffer(Flex* buf, REBLEN len)
-{
-    if (buf == NULL)
-        crash ("buffer not yet allocated");
-
-    Set_Flex_Len(buf, 0);
-    Unbias_Flex(buf, true);
-    require (
-      Expand_Flex_At_Index_And_Update_Used(buf, 0, len)
-    );
-    return raw_cast(Byte*, Flex_Data(buf));
-}
-
-
 #if RUNTIME_CHECKS
 
 //
 //  Assert_Flex_Term_Core: C
 //
-void Assert_Flex_Term_Core(const Flex* f)  // AT REST, see stub-flex.h
+void Assert_Flex_Term_Core(const Flex* f)  // TERMINATED, see stub-flex.h
 {
     if (Is_Stub_Strand(f)) {
         if (*Binary_Tail(cast(Binary*, f)) != '\0')

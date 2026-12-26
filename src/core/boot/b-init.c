@@ -309,7 +309,7 @@ static void Init_Root_Vars(void)
         len  // no terminator, 0-based
     ));
 
-    Set_Flex_Used(keylist, len);
+    Set_Flex_Len(keylist, len);
 
     Tweak_Bonus_Keylist_Unique(a, keylist);
     Tweak_Link_Keylist_Ancestor(keylist, keylist);  // terminate in self

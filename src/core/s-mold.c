@@ -220,7 +220,7 @@ void Push_Pointer_To_Flex(Flex* f, const void *p)
         );
     }
     *Flex_At(const void*, f, Flex_Used(f)) = p;
-    Set_Flex_Used(f, Flex_Used(f) + 1);
+    Set_Flex_Len(f, Flex_Used(f) + 1);
 }
 
 //
@@ -230,7 +230,7 @@ void Drop_Pointer_From_Flex(Flex* f, const void *p)
 {
     assert(p == *Flex_At(void*, f, Flex_Used(f) - 1));
     UNUSED(p);
-    Set_Flex_Used(f, Flex_Used(f) - 1);
+    Set_Flex_Len(f, Flex_Used(f) - 1);
 
     // !!! Could optimize so mold stack is always dynamic, and just use
     // s->content.dynamic.len--

@@ -374,7 +374,7 @@ static void Queue_Unmarked_Accessible_Stub_Deep(const Stub* s)
             );
         }
         *Flex_At(Array*, g_gc.mark_stack, Flex_Used(g_gc.mark_stack)) = a;
-        Set_Flex_Used(  // doesn't add a terminator
+        Set_Flex_Len(
             g_gc.mark_stack,
             Flex_Used(g_gc.mark_stack) + 1
         );
@@ -441,7 +441,7 @@ static void Propagate_All_GC_Marks(void)
   #endif
 
     while (Flex_Dynamic_Used(g_gc.mark_stack) != 0) {
-        Set_Flex_Used(g_gc.mark_stack, Flex_Dynamic_Used(g_gc.mark_stack) - 1);
+        Set_Flex_Len(g_gc.mark_stack, Flex_Dynamic_Used(g_gc.mark_stack) - 1);
 
         // Data pointer may change in response to an expansion during
         // Mark_Array_Deep_Core(), so must be refreshed on each loop.
@@ -1537,7 +1537,7 @@ void Push_Lifeguard(const void* p)  // BASE_FLAG_BASE may not be set [1]
 
     *Flex_At(const void*, g_gc.guarded, Flex_Used(g_gc.guarded)) = p;
 
-    Set_Flex_Used(g_gc.guarded, Flex_Used(g_gc.guarded) + 1);
+    Set_Flex_Len(g_gc.guarded, Flex_Used(g_gc.guarded) + 1);
 }
 
 

@@ -419,12 +419,14 @@ MUTABLE_IF_C(void*, INLINE) Flex_Data_Last(
 //
 // A Flex's tail is in one of two states:
 //
-// * AT REST: what Term_Flex_If_Necessary() writes, and what
-//   Assert_Flex_Term_If_Needed() checks.  A Strand has '\0'.  When the
-//   build has DEBUG_POISON_FLEX_TAILS, a Binary has a poison byte [1] and a
-//   dynamic Array has a poisoned Cell.  Nothing else has a tail invariant.
+// * TERMINATED: what Term_Flex_If_Necessary() writes, and what
+//   Assert_Flex_Term_If_Needed() checks.  "Terminated" means the tail holds
+//   whatever its invariant requires, which isn't always '\0'.  A Strand has
+//   '\0'.  When the build has DEBUG_POISON_FLEX_TAILS, a Binary has a poison
+//   byte [1] and a dynamic Array has a poisoned Cell.  Nothing else has a
+//   tail invariant.
 //
-// * POISONED: what Set_Flex_Used() leaves.  This is the same as at rest,
+// * POISONED: what Set_Flex_Used() leaves.  This is the same as TERMINATED,
 //   except that a Strand gets the poison byte too.  Set_Flex_Used() is for
 //   code that is going to write the content and then terminate it itself
 //   (e.g. Term_Strand_Len_Size(), which also updates the codepoint count).
@@ -432,8 +434,8 @@ MUTABLE_IF_C(void*, INLINE) Flex_Data_Last(
 //
 // The memory routines that change a Flex's length or move its data around
 // (Expand_Flex_At_Index_And_Update_Used(), Expand_Flex_Tail_And_Update_Used(),
-// Remove_Flex_Units_And_Update_Used(), Unbias_Flex()) leave the tail at
-// rest, so their callers don't need to re-terminate.  (A Strand's codepoint
+// Remove_Flex_Units_And_Update_Used(), Unbias_Flex()) leave the tail
+// TERMINATED, so their callers don't need to re-terminate.  (A Strand's codepoint
 // count is still the caller's job.)
 //
 // 1. A Binary alias of a String must have all modifications keep it as valid
@@ -480,7 +482,7 @@ MUTABLE_IF_C(void*, INLINE) Flex_Data_Last(
     #define Unpoison_Flex_Tail_If_Debug(f) NOOP
 #endif
 
-INLINE void Term_Flex_If_Necessary(Flex* f) {  // leave tail AT REST
+INLINE void Term_Flex_If_Necessary(Flex* f) {  // leave tail TERMINATED
     if (Is_Stub_Strand(f))
         *Flex_Tail(Byte, f) = '\0';
     else
@@ -499,6 +501,23 @@ INLINE void Term_Flex_If_Necessary(Flex* f) {  // leave tail AT REST
 
 
 //=//// SETTING FLEX LENGTH/SIZE //////////////////////////////////////////=//
+//
+// There are four ways to set the length, which differ in what they do to
+// the tail (see FLEX TERMINATION above):
+//
+// * Set_Flex_Len() sets the length and leaves the tail TERMINATED.  It's for
+//   any Flex but a Strand, whose length in codepoints has to be updated
+//   along with its size (see Term_Strand_Len_Size()).
+//
+// * Term_Flex_Used() is the same, but works on a Strand too, leaving its
+//   codepoint count to the caller.  The memory routines use it.
+//
+// * Set_Flex_Used() leaves the tail POISONED.  It's for code working on
+//   bytes that will write the terminator itself.  (For any Flex that isn't
+//   byte-sized, POISONED and TERMINATED are the same.)
+//
+// * Set_Flex_Used_Internal() only stores the length, for the memory
+//   routines that take care of the tail themselves.
 //
 // 1. Right now FLEX_FLAG_FIXED_SIZE merely means they can't expand, but
 //    they set the flag before initializing things like termination and the
@@ -549,7 +568,7 @@ INLINE void Set_Flex_Used(Flex* f, Count used) {
     Poison_Flex_Tail_If_Debug(f);
 }
 
-INLINE void Term_Flex_Used(Flex* f, Count used) {  // tail AT REST
+INLINE void Term_Flex_Used(Flex* f, Count used) {  // tail TERMINATED
     Unpoison_Flex_Tail_If_Debug(f);
     Set_Flex_Used_Internal(f, used);
     Term_Flex_If_Necessary(f);
@@ -557,7 +576,7 @@ INLINE void Term_Flex_Used(Flex* f, Count used) {  // tail AT REST
 
 INLINE void Set_Flex_Len(Flex* f, Length len) {
     assert(not Is_Stub_Strand(f));  // use _Len_Size() instead [2]
-    Set_Flex_Used(f, len);
+    Term_Flex_Used(f, len);
 }
 
 #if CPLUSPLUS_11  // catch cases when calling on Strand* directly
@@ -568,7 +587,7 @@ INLINE void Set_Flex_Len(Flex* f, Length len) {
 //
 INLINE Result(None) Expand_Flex_Tail_And_Update_Used(Flex* f, REBLEN delta) {
     if (Flex_Fits(f, delta))
-        Term_Flex_Used(f, Flex_Used(f) + delta);  // tail AT REST either way
+        Term_Flex_Used(f, Flex_Used(f) + delta);  // tail TERMINATED either way
     else {
         trap (
           Expand_Flex_At_Index_And_Update_Used(f, Flex_Used(f), delta)

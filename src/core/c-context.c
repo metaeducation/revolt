@@ -845,7 +845,7 @@ VarList* Make_Varlist_Detect_Managed(
             len  // no terminator, 0-based
         ));
 
-        Set_Flex_Used(keylist, len);
+        Set_Flex_Len(keylist, len);
 
         Key* key = Flex_Tail(Key, keylist);  // keys are backwards order
         Option(Stump*) stump = cl->binder->stump_list;  // ALL, not base_stump

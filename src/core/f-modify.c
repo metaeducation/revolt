@@ -863,7 +863,7 @@ Result(Length) Modify_String_Or_Blob(  // returns tail of insertions [1]
 
 } finish_up: {
 
-    Assert_Flex_Term_If_Needed(binary);  // expand/remove leave tail at rest
+    Assert_Flex_Term_If_Needed(binary);  // expand/remove terminate
 
     if (Is_Blob(series))
         return offset + expansion_size;
