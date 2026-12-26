@@ -155,18 +155,13 @@ INLINE Array* Make_Array_Core_Into(
       void* pre = preallocated
     );
 
-  #if DEBUG_POISON_FLEX_TAILS  // non-dynamic arrays poisoned by bit pattern
-    if (capacity > 1 or (flags & STUB_FLAG_DYNAMIC))
-        capacity += 1;  // account for space needed for poison cell
-  #endif
-
-    require (
+    require (  // adds room for poisoned tail cell in checked builds, if needed
       Array* a = raw_downcast Make_Flex_Into(flags, pre, capacity)
     );
     assert(Stub_Holds_Cells(a));  // flavor should have been an array flavor
 
     if (Get_Stub_Flag(a, DYNAMIC)) {
-        Prep_Array(a, capacity);
+        Prep_Array(a, capacity + Flex_Tail_Reserve(a));
 
       #if DEBUG_POISON_FLEX_TAILS
         Force_Poison_Cell(Array_Head(a));

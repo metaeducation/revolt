@@ -179,13 +179,7 @@ Result(Flex*) Copy_Flex_Core(Flags flags, const Flex* f)
         Tweak_Link_Bookmarks(cast(Strand*, copy), nullptr);  // !!! copy these?
         MISC_STRAND_NUM_CODEPOINTS(copy) = MISC_STRAND_NUM_CODEPOINTS(f);
     }
-    else if (Flex_Wide(f) == 1) {  // non-string BLOB!
-        trap (
-          copy = Make_Flex(flags, used + 1)  // +1 for '\0' terminator capacity
-        );
-        Set_Flex_Used(copy, used);
-    }
-    else {
+    else {  // (a BLOB!'s room for a '\0' is added automatically)
         trap (
           copy = Make_Flex(flags, used)
         );
@@ -222,11 +216,8 @@ Result(Flex*) Copy_Flex_At_Len_Extra(
 ){
     assert(not Stub_Holds_Cells(f));
 
-    REBLEN capacity = len + extra;
-    if (Stub_Holds_Bytes(f))
-        ++capacity;  // for '\0' terminator, always allow to alias as Strand
-    trap (
-      Flex* copy = Make_Flex(flags, capacity)
+    trap (  // (room for a '\0' in byte Flexes is added automatically)
+      Flex* copy = Make_Flex(flags, len + extra)
     );
     assert(Flex_Wide(f) == Flex_Wide(copy));
     memcpy(

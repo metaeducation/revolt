@@ -222,7 +222,7 @@ unsigned char* API_rebAllocBytes(size_t size)
             | STUB_FLAG_CLEANUP_BEFORE_DIMINISHING,  // only needed for sanitize
         ALIGN_SIZE  // stores Binary* (must be at least big enough for void*)
             + size  // for the actual data capacity (may be 0, see notes)
-            + 1  // for termination (AS TEXT! of rebRepossess()), see [1]
+            // (room for '\0' for AS TEXT! of rebRepossess() is automatic [1])
     ));
 
     Byte* ptr = Flex_Bytes(f) + ALIGN_SIZE;

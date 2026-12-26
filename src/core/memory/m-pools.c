@@ -774,8 +774,7 @@ Result(None) Expand_Flex_At_Index_And_Update_Used(
     Size extra = delta * wide;
     Size size = Flex_Used(f) * wide;
 
-    // + wide for terminator
-    if ((size + extra + wide) <= Flex_Rest(f) * Flex_Wide(f)) {
+    if (Flex_Fits(f, delta)) {  // includes any tail reserve
         //
         // No expansion was needed.  Slide data down if necessary.
 
@@ -790,7 +789,9 @@ Result(None) Expand_Flex_At_Index_And_Update_Used(
 
         assert(
             not was_dynamic or (
-                Flex_Total(f) > ((Flex_Used(f) + Flex_Bias(f)) * wide)
+                Flex_Total(f) >= (
+                    (Flex_Used(f) + Flex_Bias(f) + Flex_Tail_Reserve(f)) * wide
+                )
             )
         );
 
@@ -832,7 +833,7 @@ Result(None) Expand_Flex_At_Index_And_Update_Used(
 
     // Have we recently expanded the same Flex?
 
-    REBLEN x = 1;
+    REBLEN x = Tail_Reserve_For_Flavor(Stub_Flavor(f), true);  // as dynamic
     REBLEN n_available = 0;
     REBLEN n_found;
     for (n_found = 0; n_found < MAX_EXPAND_LIST; n_found++) {
@@ -1050,12 +1051,9 @@ Result(None) Remake_Flex(Flex* f, REBLEN units, Flags flags)
     // audit, so that should be one of the things considered.
 
     Set_Stub_Flag(f, DYNAMIC);
-    Flex_Data_Alloc(f, units + 1) except (Error* e) {
+    Flex_Data_Alloc(f, units + Flex_Tail_Reserve(f)) except (Error* e) {
         // Put Flex back how it was (there may be extant references)
         f->content.dynamic.data = data_old;
-
-        Size requested_size = (units + 1) * wide;
-        UNUSED(requested_size);  // can't alloc memory, how to report?
         return_fail (e);
     }
     assert(Get_Stub_Flag(f, DYNAMIC));

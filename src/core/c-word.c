@@ -285,7 +285,7 @@ Result(Managed(const Symbol*)) Intern_Symbol_Core(  // implicitly managed [1]
         STUB_MASK_SYMBOL
             | SYMBOL_FLAG_ALL_ASCII,  // removed below if non-ascii found
         preallocated ? unwrap preallocated : Alloc_Stub(),
-        utf8_size + 1  // small sizes fit in a Stub (no dynamic allocation)
+        utf8_size  // small sizes fit in a Stub (room for '\0' is automatic)
     ));
 
   detect_arrow_words: { ///////////////////////////////////////////////////////

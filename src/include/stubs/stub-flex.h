@@ -264,14 +264,47 @@ INLINE Length Flex_Dynamic_Used(const Flex* f) {
     return f->content.dynamic.used;
 }
 
-#define Is_Flex_Full(f) \
-    (Flex_Used(f) + 1 >= Flex_Rest(f))
 
-#define Flex_Available_Space(f) \
-    (Flex_Rest(f) - (Flex_Used(f) + 1))  // space minus a terminator
+//=//// TAIL RESERVE ///////////////////////////////////////////////////////=//
+//
+// Some Flexes need units allocated past Flex_Used() that aren't part of the
+// content.  This is the one place that says how many, and both allocation
+// (Make_Flex_Into(), expansion, Remake_Flex()) and the capacity tests below
+// use it...so callers ask for the capacity they need for *content* only.
+//
+// 1. Byte-size Flexes reserve a byte at the tail.  A Strand keeps a '\0'
+//    there.  Any Binary may later be aliased as a Strand (e.g. AS TEXT!),
+//    which would need room for that '\0', so they reserve it too.
+//
+// 2. Dynamic Arrays aren't terminated, but checked builds poison the cell
+//    at the tail to catch out-of-bounds accesses.  Release builds don't, so
+//    they don't reserve anything.
+//
+// 3. A non-dynamic ("singular") Array's capacity is its single cell, and
+//    its length is encoded by whether that cell is poisoned.  No tail.
+//
+// 4. Other Flexes (lists of pointers, keylists, hashlists...) are never
+//    terminated.
+//
+INLINE Length Tail_Reserve_For_Flavor(Flavor flavor, bool dynamic) {
+    if (flavor >= MIN_FLAVOR_BYTESIZE)
+        return 1;  // [1]
+    if (flavor <= MAX_FLAVOR_HOLDS_CELLS)
+        return dynamic ? DEBUG_POISON_FLEX_TAILS : 0;  // [2] [3]
+    return 0;  // [4]
+}
+
+#define Flex_Tail_Reserve(f) \
+    Tail_Reserve_For_Flavor(Stub_Flavor(f), Get_Stub_Flag((f), DYNAMIC))
 
 #define Flex_Fits(f,n) \
-    ((Flex_Used(f) + (n) + 1) <= Flex_Rest(f))
+    ((Flex_Used(f) + (n) + Flex_Tail_Reserve(f)) <= Flex_Rest(f))
+
+#define Is_Flex_Full(f) \
+    (not Flex_Fits((f), 1))
+
+#define Flex_Available_Space(f) \
+    (Flex_Rest(f) - (Flex_Used(f) + Flex_Tail_Reserve(f)))
 
 
 //=//// FLEX DATA ACCESSORS ///////////////////////////////////////////////=//
@@ -559,7 +592,10 @@ INLINE Result(None) Expand_Flex_Tail_And_Update_Used(Flex* f, REBLEN delta) {
 //    create it in the managed state.  But be sure no evaluations are called
 //    before it's made reachable by the GC, or use Push_Lifeguard().
 //
-// 3. The Flex isn't in g_gc.manuals yet, so it can't be freed with
+// 3. The capacity asked for is for content.  Any tail reserve is added
+//    here, once it's known whether the Flex will be dynamic.
+//
+// 4. The Flex isn't in g_gc.manuals yet, so it can't be freed with
 //    Free_Unmanaged_Flex() (which would look for it in that list).  It is
 //    freed the way GC_Kill_Flex() would, which isn't defined until later.
 //
@@ -583,9 +619,13 @@ INLINE Result(Flex*) Make_Untracked_Flex_Into(
 
     if (
         (flags & STUB_FLAG_DYNAMIC)  // inlining will constant fold
-        or (i_cast(REBU64, capacity) * wide > sizeof(s->content))  // [1]
+        or (
+            (i_cast(REBU64, capacity) + Tail_Reserve_For_Flavor(flavor, false))
+                * wide > sizeof(s->content)  // [1]
+        )
     ){
         Set_Stub_Flag(s, DYNAMIC);
+        capacity += Tail_Reserve_For_Flavor(flavor, true);  // [3]
 
         Flex_Data_Alloc(s, capacity) except (Error* e) {  // e.g. too big [1]
             Clear_Base_Managed_Bit(s);
@@ -619,7 +659,7 @@ INLINE Result(Flex*) Make_Flex_Into(
         Extend_Flex_If_Necessary_But_Dont_Change_Used(
             g_gc.manuals, 8
         ) except (Error* e) {
-            GC_Kill_Stub(Diminish_Stub(s));  // not in g_gc.manuals [3]
+            GC_Kill_Stub(Diminish_Stub(s));  // not in g_gc.manuals [4]
             return_fail (e);
         }
     }

@@ -40,7 +40,7 @@ Result(Strand*) Make_Strand_Core(Flags flags, Size encoded_capacity)
     trap (
       Strand* str = raw_downcast Make_Flex(
         STUB_MASK_STRAND | flags,
-        encoded_capacity + 1  // + 1 makes room for '\0' terminator
+        encoded_capacity  // room for '\0' terminator is added automatically
     ));
     Tweak_Misc_Num_Codepoints(str, 0);
     Tweak_Link_Bookmarks(str, nullptr);  // generated on demand

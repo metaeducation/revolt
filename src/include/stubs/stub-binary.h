@@ -66,10 +66,10 @@ INLINE void Term_Binary_Len(Binary* b, Length len) {
     Term_Binary(b);
 }
 
-// Make a byte-width Flex of length 0 with given capacity (plus 1, to permit
-// a '\0' terminator).  Binaries are given enough capacity to have a NUL
-// terminator in case they are aliased as UTF-8 later, e.g. `as word! binary`,
-// since it could be costly to give them that capacity after-the-fact.
+// Make a byte-width Flex of length 0 with given capacity.  Like all byte
+// Flexes, it also gets room for a '\0' terminator (see the notes on
+// Tail_Reserve_For_Flavor()) in case it is aliased as UTF-8 later, e.g.
+// `as word! binary`, since it could be costly to add that capacity later.
 //
 INLINE Binary* Make_Binary_Core(Flags flags, Size capacity)
 {
@@ -78,7 +78,7 @@ INLINE Binary* Make_Binary_Core(Flags flags, Size capacity)
     require (
       Binary* b = raw_downcast Make_Flex(
         FLAG_FLAVOR(FLAVOR_BINARY) | flags,
-        capacity + 1
+        capacity  // tail reserve for '\0' is added automatically
     ));
   #if DEBUG_POISON_FLEX_TAILS
     *Flex_Head(Byte, b) = BINARY_BAD_UTF8_TAIL_BYTE;  // reserve for '\0'
