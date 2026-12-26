@@ -360,6 +360,9 @@ INLINE Cell* Force_Erase_Cell_Untracked(Cell* c) {
 #define Force_Erase_Cell(c)  /* unchecked version, use sparingly! [2] */ \
     FORCE_TRACK_0(Force_Erase_Cell_Untracked(c))
 
+#define Forced_Erased_Cell(c)  /* unchecked version, use sparingly! [2] */ \
+    FORCED_TRACKED_0(Force_Erase_Cell_Untracked(c))
+
 #define Is_Cell_Erased(c) /* initable, not read/writable */ \
     (known(Cell*, (c))->header.bits == CELL_MASK_ERASED_0)
 
@@ -368,7 +371,7 @@ INLINE Cell* Force_Erase_Cell_Untracked(Cell* c) {
 #if DEBUG_POISON_UNINITIALIZED_CELLS
     INLINE Init(Value) Force_Init_Cell(Cell* out) {
         assert(Is_Cell_Poisoned(out) or Is_Cell_Erased(out));
-        return Force_Erase_Cell(out);
+        return Forced_Erased_Cell(out);;
     }
 #else
     #define Force_Init_Cell(out) (out)
@@ -1388,17 +1391,17 @@ INLINE Stable* Constify(Stable* v) {
 
 #define DECLARE_VALUE(name) \
     Value name##_struct; \
-    Value* const name = FORCE_TRACK_0(&name##_struct); \
+    Value* const name = FORCED_TRACKED_0(&name##_struct); \
     Force_Erase_Cell_Untracked(name)  // single assignment of 0 to header
 
 #define DECLARE_STABLE(name) \
     Stable name##_struct; \
-    Stable* const name = FORCE_TRACK_0(&name##_struct); \
+    Stable* const name = FORCED_TRACKED_0(&name##_struct); \
     Force_Erase_Cell_Untracked(name)  // single assignment of 0 to header
 
 #define DECLARE_ELEMENT(name) \
     Element name##_struct; \
-    Element* const name = FORCE_TRACK_0(&name##_struct); \
+    Element* const name = FORCED_TRACKED_0(&name##_struct); \
     Force_Erase_Cell_Untracked(name)  // single assignment of 0 to header
 
 

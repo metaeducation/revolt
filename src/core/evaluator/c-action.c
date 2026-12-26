@@ -1131,7 +1131,7 @@ Result(None) Push_Action(
         Kind_Of_Possibly_Unstable(frame) != KIND_FRAME
     );
 
-    FORCE_TRACK_0(L->rootvar)->header.bits
+    FORCED_TRACKED_0(L->rootvar)->header.bits
         = (frame->header.bits & (~ FLAG_LIFT_BYTE(255)))
             | FLAG_TYPE(KIND_FRAME);  // canonize as FRAME!
     L->rootvar->extra = frame->extra;

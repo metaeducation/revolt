@@ -514,8 +514,8 @@ void Startup_Trampoline(void)
     //
     assert(Is_Cell_Erased(&g_ts.thrown_arg));
     assert(Is_Cell_Erased(&g_ts.thrown_label));
-    USED(FORCE_TRACK_0(&g_ts.thrown_arg));
-    USED(FORCE_TRACK_0(&g_ts.thrown_label));
+    FORCE_TRACK_0(&g_ts.thrown_arg);
+    FORCE_TRACK_0(&g_ts.thrown_label);
 
     assert(g_ts.unwind_level == nullptr);
 }
