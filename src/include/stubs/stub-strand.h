@@ -82,10 +82,12 @@ MUTABLE_IF_C(Utf8(*), INLINE) Skip_Codepoint(
     CONST_IF_C(Utf8(*)) utf8
 ){
     CONSTABLE(Byte*) bp = m_cast(Byte*, utf8);
-    do {
-        ++bp;
-    } while (Is_Continuation_Byte(*bp));
-    return Bytes_As_Utf8(bp);
+    assert(not Is_Continuation_Byte(*bp));
+
+    if (Is_Byte_Ascii(*bp))  // most text, so test before the table lookup
+        return Bytes_As_Utf8(bp + 1);
+
+    return Bytes_As_Utf8(bp + 1 + g_trailing_bytes_for_utf8[*bp]);
 }
 
 MUTABLE_IF_C(Utf8(*), INLINE) Step_Back_Codepoint(

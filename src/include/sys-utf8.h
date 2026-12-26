@@ -259,27 +259,33 @@ INLINE bool Is_Legal_UTF8(const Byte* source, int length) {
 
 
 // This is the fast version of scanning a UTF-8 character where you assume it
-// is valid UTF-8...it seeks ahead until it finds a non-continuation byte.
-// Since it seeks ahead, it still has to follow the Back_Scan_Utf8_Char()
-// strategy that splits ASCII codes to basic incrementation...otherwise it
-// would try to read continuation bytes past a `\0` string terminator.  :-/
+// is valid UTF-8.  The lead byte says how many continuation bytes follow, so
+// it reads exactly the bytes of this character and never the byte after it:
+// the data doesn't need to be terminated.  Like Back_Scan_Utf8_Char(), it
+// returns a pointer to the character's last byte.
+//
+// (Taking the length from the lead byte costs about the same as scanning for
+// the first byte that isn't a continuation byte, measured on ASCII, CJK,
+// emoji and mixed text.)
 //
 INLINE const Utf8Byte* Back_Scan_Utf8_Char_Unchecked(
     Init(Codepoint) out,
     const Utf8Byte* bp
 ){
-    *out = *bp;  // wait to increment...
-    uint_fast8_t trail = 0;  // count as we go
+    assert(not Is_Continuation_Byte(*bp));
 
-    while (Is_Continuation_Byte(bp[1])) {
-        *out <<= 6;
-        ++bp;  // ...NOW we increment
-        *out += *bp;
-        ++trail;
+    uint_fast8_t trail = g_trailing_bytes_for_utf8[*bp];
+    assert(trail <= 3);  // valid UTF-8 never has the 5 and 6 byte forms
+
+    uint_fast32_t c = 0;
+    switch (trail) {
+      case 3: c += *bp++; c <<= 6;  // falls through
+      case 2: c += *bp++; c <<= 6;  // falls through
+      case 1: c += *bp++; c <<= 6;  // falls through
+      case 0: c += *bp;  // leave bp on the last byte
     }
-    assert(trail <= 5);
 
-    *out -= g_offsets_from_utf8[trail];  // subtract the "magic number"
+    *out = c - g_offsets_from_utf8[trail];  // subtract the "magic number"
 
     assert(*out <= UNI_MAX_LEGAL_UTF32);
     assert(*out < UNI_SUR_HIGH_START or *out > UNI_SUR_LOW_END);
