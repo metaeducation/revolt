@@ -495,36 +495,11 @@ INLINE Strand* Make_Sized_Strand_UTF8(const char *utf8, size_t size) {
 INLINE uint32_t Hash_Strand(const Strand* str)
     { return Hash_UTF8_Len_Caseless(Strand_Head(str), Strand_Len(str)); }
 
-INLINE Offset First_Hash_Candidate_Slot(
-    Length *skip_out,
-    uint32_t hash,
-    Length num_slots
-){
-    *skip_out = (hash & 0x0000FFFF) % num_slots;
-    if (*skip_out == 0)
-        *skip_out = 1;
-    return (hash & 0x00FFFF00) % num_slots;
-}
-
 
 //=//// STRAND COPY HELPERS ///////////////////////////////////////////////=//
 
 #define Copy_String_At(v) \
     Copy_String_At_Limit((v), UNLIMITED)
-
-INLINE Result(Binary*) Copy_Binary_At_Len(
-    const Binary* b,
-    Index index,
-    REBLEN len
-){
-    return raw_downcast Copy_Flex_At_Len_Extra(
-        FLAG_FLAVOR(FLAVOR_BINARY) | FLEX_FLAGS_NONE,
-        b,
-        index,
-        len,
-        0
-    );
-}
 
 
 // Conveying the part of a string which contains a CR byte is helpful.  But

@@ -88,3 +88,17 @@ INLINE Binary* Make_Binary_Core(Flags flags, Size capacity)
 
 #define Make_Binary(capacity) \
     Make_Binary_Core(FLEX_FLAGS_NONE, (capacity))
+
+INLINE Result(Binary*) Copy_Binary_At_Len(
+    const Binary* b,
+    Index index,
+    REBLEN len
+){
+    return raw_downcast Copy_Flex_At_Len_Extra(
+        FLAG_FLAVOR(FLAVOR_BINARY) | FLEX_FLAGS_NONE,
+        b,
+        index,
+        len,
+        0
+    );
+}

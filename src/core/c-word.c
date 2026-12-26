@@ -111,6 +111,21 @@ uint32_t Get_Hash_Prime_May_Panic(uint32_t minimum)
 }
 
 
+// The symbol table uses double hashing: the first slot to try and the skip
+// to the next slot both come from the hash.  The skip can't be 0.
+//
+INLINE Offset First_Hash_Candidate_Slot(
+    Length *skip_out,
+    uint32_t hash,
+    Length num_slots
+){
+    *skip_out = (hash & 0x0000FFFF) % num_slots;
+    if (*skip_out == 0)
+        *skip_out = 1;
+    return (hash & 0x00FFFF00) % num_slots;
+}
+
+
 // Removals from linear probing lists can be complex, because the same
 // overflow slot may be visited through different initial hashes:
 //

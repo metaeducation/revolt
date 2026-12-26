@@ -1,6 +1,6 @@
 //
 //  file: %sys-utf8.h
-//  summary: "CHAR! Datatype Header"
+//  summary: "UTF-8 Encoding and Decoding"
 //  project: "Rebol 3 Interpreter and Run-time (Revolt branch)"
 //  homepage: https://github.com/metaeducation/ren-c/
 //
