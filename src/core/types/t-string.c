@@ -48,6 +48,78 @@ enum {
 };
 
 
+// Symbols don't have bookmarks (their Stub slots are used for other things),
+// and a short string is cheap to scan from either end.  Edits free the
+// bookmark of a string that gets short, and one is ignored here if a short
+// string has it anyway.
+//
+static bool Is_Strand_Bookmarkable(const Strand* s, Length len) {
+    return not Is_Strand_Symbol(s) and len >= MIN_STRAND_LEN_FOR_BOOKMARK;
+}
+
+
+// The bookmark to consider as a place to start scanning from, if any.
+//
+static Option(BookmarkList*) Bookmark_To_Scan_From(
+    const Strand* s,
+    Length len
+){
+    if (not Is_Strand_Bookmarkable(s, len))
+        return nullptr;
+
+    Option(BookmarkList*) book = Link_Bookmarks(s);
+
+  #if DEBUG_SPORADICALLY_DROP_BOOKMARKS
+    if (book and SPORADICALLY(100)) {
+        Free_Bookmarks_Maybe_Nullptr(s);
+        book = nullptr;
+    }
+  #endif
+
+    return book;
+}
+
+
+// After a lookup finds the codepoint at `index` starts at byte `offset`, make
+// that the bookmark, allocating one if needed.
+//
+// 1. A position close to the head or tail is cheap to find again without a
+//    bookmark, so it isn't worth moving the bookmark away from wherever it
+//    was last useful.
+//
+static void Record_Strand_Bookmark_If_Applicable(
+    const Strand* s,  // bookmark is a cache, so changing it is "const"
+    Length len,
+    Index index,
+    Size offset
+){
+    if (not Is_Strand_Bookmarkable(s, len))
+        return;
+
+    if (
+        index < MIN_STRAND_LEN_FOR_BOOKMARK  // near the head [1]
+        or len - index < MIN_STRAND_LEN_FOR_BOOKMARK  // near the tail [1]
+    ){
+        return;
+    }
+
+    BookmarkList* book = opt Link_Bookmarks(s);
+    if (not book) {
+        book = Alloc_BookmarkList();
+        Tweak_Link_Bookmarks(m_cast(Strand*, s), book);
+    }
+    BOOKMARK_INDEX(book) = index;
+    BOOKMARK_OFFSET(book) = offset;
+
+  #if DEBUG_VERIFY_STR_AT
+    Assert_Strand_Bookmark_Valid(s);
+  #elif RUNTIME_CHECKS
+    if (SPORADICALLY(100))
+        Assert_Strand_Bookmark_Valid(s);
+  #endif
+}
+
+
 //
 //  Non_Const_Correct_Strand_At: C
 //
@@ -58,9 +130,10 @@ enum {
 // whichever is nearest.  It then moves the bookmark to the position found, so
 // that the next lookup near it (e.g. the next step of an iteration) is quick.
 //
-// Bookmarks are only made by this function, so the more code that avoids it,
-// the better!  Strand_Head() and Strand_Tail() give a Utf8(*) that can walk a
-// string much faster, and most strings never need a bookmark at all.
+// Bookmarks are only made by this and Strand_Index_At(), so the more code
+// that avoids them, the better!  Strand_Head() and Strand_Tail() give a
+// Utf8(*) that can walk a string much faster, and most strings never need a
+// bookmark at all.
 //
 Utf8(*) Non_Const_Correct_Strand_At(const Strand* s, REBLEN at)
 {
@@ -82,30 +155,9 @@ Utf8(*) Non_Const_Correct_Strand_At(const Strand* s, REBLEN at)
         return m_cast(Utf8(*), cp);
     }
 
-  determine_bookmarkability: { ///////////////////////////////////////////////
+} choose_where_to_scan_from: { ///////////////////////////////////////////////
 
-  // Symbols don't have bookmarks (their Stub slots are used for other things),
-  // and a short string is cheap to scan from either end.  Edits free the
-  // bookmark of a string that gets short, and one is ignored here if a short
-  // string has it anyway.
-
-    bool bookmarkable = (  // [1]
-        not Is_Strand_Symbol(s) and len >= MIN_STRAND_LEN_FOR_BOOKMARK
-    );
-
-    Option(BookmarkList*) book = nullptr;
-    if (bookmarkable) {
-        book = Link_Bookmarks(s);
-
-      #if DEBUG_SPORADICALLY_DROP_BOOKMARKS
-        if (book and SPORADICALLY(100)) {
-            Free_Bookmarks_Maybe_Nullptr(s);
-            book = nullptr;
-        }
-      #endif
-    }
-
-  choose_where_to_scan_from: { ///////////////////////////////////////////////
+    Option(BookmarkList*) book = Bookmark_To_Scan_From(s, len);
 
     Index index = 0;  // ties go to earlier choice: head => tail => bookmark
     Utf8(const*) cp = Strand_Head(s);
@@ -136,45 +188,88 @@ Utf8(*) Non_Const_Correct_Strand_At(const Strand* s, REBLEN at)
     );
   #endif
 
-  scan_to_position: { ////////////////////////////////////////////////////////
+  scan_to_position_and_record_bookmark: { ////////////////////////////////////
 
     for (; index < at; ++index)
         cp = Skip_Codepoint(cp);
     for (; index > at; --index)
         cp = Step_Back_Codepoint(cp);
 
-} record_bookmark: { /////////////////////////////////////////////////////////
+    Record_Strand_Bookmark_If_Applicable(s, len, at, cp - Strand_Head(s));
+    return m_cast(Utf8(*), cp);
+}}}
 
-  // 1. A position close to the head or tail is cheap to find again without a
-  //    bookmark, so it isn't worth moving the bookmark away from wherever it
-  //    was last useful.
 
-    if (not bookmarkable)
-        return m_cast(Utf8(*), cp);
+//
+//  Strand_Index_At: C
+//
+// Find the codepoint index of the codepoint starting at byte `offset`: the
+// reverse of Strand_At(), and done the same way, but measuring distance in
+// bytes.  It scans from whichever of the head, tail or bookmark is nearest,
+// then makes the position found the bookmark.
+//
+Index Strand_Index_At(
+    const Strand* s,
+    Size offset  // must be at the start of an encoded codepoint (or the tail)
+){
+    assert(s != g_mold.buffer);  // makes bookmarks, don't want!
+
+    Size size = Strand_Size(s);
+    assert(offset >= 0 and offset <= size);
+    assert(not Is_Continuation_Byte(*Binary_At(s, offset)));
+
+  fast_lookup_if_all_ascii: { ////////////////////////////////////////////////
+
+  // If the string is all ASCII, the byte offset is the index.  Sometimes take
+  // the general path anyway, so it gets tested on ASCII strings too.
 
     if (
-        at < MIN_STRAND_LEN_FOR_BOOKMARK  // near the head [1]
-        or len - at < MIN_STRAND_LEN_FOR_BOOKMARK  // near the tail [1]
+        Is_Strand_All_Ascii(s)
+        and not SPORADICALLY(20)  // test non-ASCII codepath with ASCII
     ){
-        return m_cast(Utf8(*), cp);
+        return offset;
     }
 
-    if (not book) {
-        book = Alloc_BookmarkList();
-        Tweak_Link_Bookmarks(m_cast(Strand*, s), book);
+} choose_where_to_scan_from: { ///////////////////////////////////////////////
+
+    Length len = Strand_Len(s);
+    Option(BookmarkList*) book = Bookmark_To_Scan_From(s, len);
+
+    Index index = 0;  // ties go to earlier choice: head => tail => bookmark
+    Size start = 0;
+
+    Size distance = offset;
+
+    if (size - offset < distance) {  // ...unless the tail is nearer...
+        index = len;
+        start = size;
+        distance = size - offset;
     }
-    BOOKMARK_INDEX(unwrap book) = at;
-    BOOKMARK_OFFSET(unwrap book) = cp - Strand_Head(s);
 
-  #if DEBUG_VERIFY_STR_AT
-    Assert_Strand_Bookmark_Valid(s);
-  #elif RUNTIME_CHECKS
-    if (SPORADICALLY(100))
-        Assert_Strand_Bookmark_Valid(s);
-  #endif
+    if (book) {  // ...or the bookmark is nearer still
+        Size booked = BOOKMARK_OFFSET(unwrap book);
+        Size booked_distance = (
+            (booked > offset) ? booked - offset : offset - booked
+        );
+        if (booked_distance < distance) {
+            index = BOOKMARK_INDEX(unwrap book);
+            start = booked;
+        }
+    }
 
-    return m_cast(Utf8(*), cp);
-}}}}}
+  scan_to_position_and_record_bookmark: { ////////////////////////////////////
+
+    Utf8(const*) cp = raw_cast(Utf8(const*), Flex_Bytes(s) + start);
+    const Byte* target = Flex_Bytes(s) + offset;
+
+    for (; cp < target; ++index)
+        cp = Skip_Codepoint(cp);
+    for (; cp > target; --index)
+        cp = Step_Back_Codepoint(cp);
+
+    Record_Strand_Bookmark_If_Applicable(s, len, index, offset);
+    return index;
+}}}
 
 
 /***********************************************************************

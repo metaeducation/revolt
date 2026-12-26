@@ -12,6 +12,11 @@ Rebol [
         after each edit keeps moving the bookmark.  The edits are INSERT,
         CHANGE, CHANGE:PART with growth, REMOVE, TAKE:PART, POKE and CLEAR.
 
+        Then it makes 600 more edits through AS BLOB! of the string, at
+        codepoint boundaries.  Those give a byte position, which has to be
+        turned into a codepoint index (Strand_Index_At()), and that lookup
+        uses and moves the bookmark too.
+
         A stale bookmark shows up as a character mismatch within the first
         few dozen edits.  A build with DEBUG_UTF8_EVERYWHERE=1 also checks
         each Strand_At() result and the bookmark after each Modify, but
@@ -21,7 +26,7 @@ Rebol [
 
 
 chars: [#a #é #€ #b]
-s: k: pos: len: c: j: op: n: null
+s: k: pos: len: c: j: op: n: b: null
 s: copy -[]-
 k: copy []
 
@@ -60,4 +65,32 @@ while [n < 1500] [
     if not empty? s [pick s (1 + remainder (n * 13) (length of s))]  ; moves bookmark
     check n
 ]
+; Edits through AS BLOB!, so Modify has to turn byte offsets into indexes
+
+bytes-before: lambda [pos] [length of as blob! copy:part s (pos - 1)]
+char-bytes: lambda [c] [as blob! append copy -[]- c]
+
+n: 0
+while [n < 600] [
+    n: n + 1
+    len: length of s
+    pos: 1 + remainder (n * 37) (len + 1)
+    c: pick chars (1 + remainder n 4)
+    b: skip (as blob! s) (bytes-before pos)
+    op: remainder (n * 7) 3
+    case [
+        all [op = 1, pos <= len, len >= 50] [
+            remove:part b (length of char-bytes pick s pos)
+            remove at k pos
+        ]
+        all [op = 2, pos <= len] [
+            change:part b (char-bytes c) (length of char-bytes pick s pos)
+            change at k pos c
+        ]
+        <else> [insert b (char-bytes c), insert at k pos c]
+    ]
+    if not empty? s [pick s (1 + remainder (n * 13) (length of s))]
+    check n
+]
+
 print "strand-bookmark-edits ok"

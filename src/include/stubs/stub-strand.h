@@ -230,38 +230,6 @@ INLINE Length Strand_Len(const Strand* s) {
     return len;
 }
 
-INLINE REBLEN Strand_Index_At(
-    const Strand* s,
-    Size byteoffset  // offset must be at an encoded codepoint start
-){
-    if (Is_Strand_All_Ascii(s))
-        return byteoffset;
-
-    assert(not Is_Continuation_Byte(*Binary_At(s, byteoffset)));
-
-    if (Is_Stub_Non_Symbol(s)) {  // length is cached for non-ANY-WORD?
-      #if DEBUG_UTF8_EVERYWHERE
-        if (MISC_STRAND_NUM_CODEPOINTS(s) > Flex_Used(s))  // also 0xDECAFBAD
-            crash (s);
-      #endif
-
-        // We have length and bookmarks.  We should build Strand_At() based on
-        // this routine.  For now, fall through and do it slowly.
-    }
-
-    // Have to do it the slow way if it's a Symbol Flex...but hopefully
-    // they're not too long (since spaces and newlines are illegal.)
-    //
-    Index index = 0;
-    Utf8(const*) ep = Bytes_As_Utf8(Binary_At(s, byteoffset));
-    Utf8(const*) cp = Strand_Head(s);
-    while (cp != ep) {
-        cp = Skip_Codepoint(cp);
-        ++index;
-    }
-    return index;
-}
-
 INLINE void Set_Strand_Len_Size(Strand* s, Length len, Size used) {
     assert(not Is_Strand_Symbol(s));
     assert(len <= used);

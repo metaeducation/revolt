@@ -368,10 +368,9 @@ Result(Length) Modify_String_Or_Blob(  // returns tail of insertions [1]
   //    There's no valid way to perform an insertion in the middle of a UTF-8
   //    codepoint, so we error in that case.
   //
-  // 3. Right now the caches for Bookmarks are built into the Strand_At()
-  //    function, so functions that produce codepoint indexes from byte
-  //    offsets don't get the speedup.  Refactoring could make it so that
-  //    Strand_At() is not the only way to get a cached position.
+  // 3. Strand_Index_At() uses and updates the bookmark like Strand_At()
+  //    does, so a run of edits through a BLOB! alias doesn't rescan from the
+  //    head each time.
   //
   // 4. To find the offset we could use String_Byte_Offset_For_Index(), but
   //    we are more likely to get a good cached position from Strand_At()
@@ -402,7 +401,7 @@ Result(Length) Modify_String_Or_Blob(  // returns tail of insertions [1]
         if (Is_Continuation_Byte(at))  // catch off-codepoint alias edits [2]
             panic (Error_Bad_Utf8_Bin_Edit_Raw());
 
-        *index = Strand_Index_At(strand, offset);  // no cache atm [3]
+        *index = Strand_Index_At(strand, offset);  // uses bookmark [3]
 
         *dst_len_old = Strand_Len(strand);
     }
