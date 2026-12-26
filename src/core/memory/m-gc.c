@@ -1561,15 +1561,13 @@ void Startup_GC(void)
     // panic() occurs). Holds Flex pointers.  Must happen before any unmanaged
     // allocations!
     //
-    // As a trick to keep this Flex from trying to track itself, say it's
-    // managed, then sneak the flag off.
+    // It can't be in its own list of tracked Flexes, so it's untracked.
     //
     require (
-      known_nullptr(g_gc.manuals) = Make_Flex(
-        FLAG_FLAVOR(FLAVOR_FLEXLIST) | BASE_FLAG_MANAGED,  // lie!
+      known_nullptr(g_gc.manuals) = Make_Untracked_Flex(
+        FLAG_FLAVOR(FLAVOR_FLEXLIST),
         15
     ));
-    Clear_Base_Managed_Bit(g_gc.manuals);  // untracked and indefinite lifetime
 
     // Flexes and Cells protected from GC.  Holds base pointers.
     //

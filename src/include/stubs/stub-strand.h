@@ -299,13 +299,11 @@ INLINE void Term_Strand_Len_Size(Strand* s, Length len, Size used) {
     Flex_Head(Bookmark, (b))->offset
 
 INLINE BookmarkList* Alloc_BookmarkList(void) {
-    require (
-      BookmarkList* books = raw_downcast Make_Flex(
-        FLAG_FLAVOR(FLAVOR_BOOKMARKLIST)
-            | BASE_FLAG_MANAGED,  // lie to be untracked
+    require (  // freed with its Strand, see Free_Bookmarks_Maybe_Nullptr()
+      BookmarkList* books = raw_downcast Make_Untracked_Flex(
+        FLAG_FLAVOR(FLAVOR_BOOKMARKLIST),
         1
     ));
-    Clear_Base_Managed_Bit(books);  // untracked and indefinite lifetime
     Set_Flex_Len(books, 1);
     return books;
 }

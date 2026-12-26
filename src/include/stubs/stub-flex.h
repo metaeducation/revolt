@@ -183,6 +183,9 @@ INLINE Stub* Set_Stub_Unreadable(Stub* s) {
 // Flex and need to allocate a new pointer (though this needs to be
 // done anyway, otherwise memory is wasted).
 //
+// (Only the top 16 bits of the bonus slot are used for the bias.  The low
+// 16 bits are deliberately left free, in case some other use comes along.)
+//
 
 INLINE bool Is_Flex_Biased(const Flex* f) {
     assert(Get_Stub_Flag(f, DYNAMIC));
@@ -534,21 +537,33 @@ INLINE Result(None) Expand_Flex_Tail_And_Update_Used(Flex* f, REBLEN delta) {
 }
 
 
+//=//// FLEX CREATION /////////////////////////////////////////////////////=//
+//
 // If the data is tiny enough, it will be fit into the Flex Stub itself.
 // A Small Flex will be allocated from a memory pool.
 // A Large Flex will be allocated from system memory.
 //
-// 1. It is more efficient if you know a Flex is going to become managed to
-//   create it in the managed state.  But be sure no evaluations are called
-//   before it's made reachable by the GC, or use Push_Lifeguard().
+// An unmanaged Flex is normally "tracked": it's added to g_gc.manuals, so it
+// can be found and freed if a panic() unwinds past the code that made it.
+// Make_Untracked_Flex() skips that, for the few Flexes whose lifetimes are
+// handled some other way (g_gc.manuals itself, a Strand's BookmarkList).
+// Like Make_Untracked_Stub(), it's easy to leak with...use with care.
 //
-// 2. A size too big to allocate always needs dynamic memory (it can't fit in
+// 1. A size too big to allocate always needs dynamic memory (it can't fit in
 //    the Stub), so Flex_Data_Alloc() is where it gets refused.  (The fit test
 //    is done in 64 bits so a huge capacity can't wrap around on 32-bit
 //    platforms and look small enough to fit in the Stub.)  Its failure
-//    is handled below by freeing the Stub that was already prepared.
+//    is handled by freeing the Stub that was already prepared.
 //
-INLINE Result(Flex*) Make_Flex_Into(
+// 2. It is more efficient if you know a Flex is going to become managed to
+//    create it in the managed state.  But be sure no evaluations are called
+//    before it's made reachable by the GC, or use Push_Lifeguard().
+//
+// 3. The Flex isn't in g_gc.manuals yet, so it can't be freed with
+//    Free_Unmanaged_Flex() (which would look for it in that list).  It is
+//    freed the way GC_Kill_Flex() would, which isn't defined until later.
+//
+INLINE Result(Flex*) Make_Untracked_Flex_Into(
     Flags flags,
     Result(void*) preallocated,
     REBLEN capacity
@@ -560,7 +575,7 @@ INLINE Result(Flex*) Make_Flex_Into(
     Flavor flavor = Flavor_From_Flags(flags);
     assert(flavor != FLAVOR_0 and flavor <= MAX_FLAVOR);
 
-    size_t wide = Wide_For_Flavor(flavor);  // too-big is checked by [2]
+    size_t wide = Wide_For_Flavor(flavor);  // too-big is checked by [1]
 
     assume (
       Flex* s = raw_downcast Prep_Stub(flags, pre)
@@ -568,11 +583,11 @@ INLINE Result(Flex*) Make_Flex_Into(
 
     if (
         (flags & STUB_FLAG_DYNAMIC)  // inlining will constant fold
-        or (i_cast(REBU64, capacity) * wide > sizeof(s->content))  // [2]
+        or (i_cast(REBU64, capacity) * wide > sizeof(s->content))  // [1]
     ){
         Set_Stub_Flag(s, DYNAMIC);
 
-        Flex_Data_Alloc(s, capacity) except (Error* e) {  // e.g. too big [2]
+        Flex_Data_Alloc(s, capacity) except (Error* e) {  // e.g. too big [1]
             Clear_Base_Managed_Bit(s);
             Set_Stub_Unreadable(s);
             GC_Kill_Stub(s);
@@ -585,26 +600,42 @@ INLINE Result(Flex*) Make_Flex_Into(
       #endif
     }
 
-    if (not (flags & BASE_FLAG_MANAGED)) {  // more efficient if managed [1]
-        if (Is_Flex_Full(g_gc.manuals)) {
-            Extend_Flex_If_Necessary_But_Dont_Change_Used(
-                g_gc.manuals, 8
-            ) except (Error* e) {
-                Free_Unmanaged_Flex(s);
-                return_fail (e);
-            }
-        }
+    return s;
+}
 
-        cast(Flex**, g_gc.manuals->content.dynamic.data)[
-            g_gc.manuals->content.dynamic.used++
-        ] = s;  // will need to find/remove from this list later
+INLINE Result(Flex*) Make_Flex_Into(
+    Flags flags,
+    Result(void*) preallocated,
+    REBLEN capacity
+){
+    trap (
+      Flex* s = Make_Untracked_Flex_Into(flags, preallocated, capacity)
+    );
+
+    if (flags & BASE_FLAG_MANAGED)  // more efficient if managed [2]
+        return s;
+
+    if (Is_Flex_Full(g_gc.manuals)) {
+        Extend_Flex_If_Necessary_But_Dont_Change_Used(
+            g_gc.manuals, 8
+        ) except (Error* e) {
+            GC_Kill_Stub(Diminish_Stub(s));  // not in g_gc.manuals [3]
+            return_fail (e);
+        }
     }
+
+    cast(Flex**, g_gc.manuals->content.dynamic.data)[
+        g_gc.manuals->content.dynamic.used++
+    ] = s;  // will need to find/remove from this list later
 
     return s;
 }
 
 #define Make_Flex(flags, capacity) \
-    Make_Flex_Into((flags), Raw_Pooled_Alloc(STUB_POOL), (capacity))
+    Make_Flex_Into((flags), Alloc_Stub(), (capacity))
+
+#define Make_Untracked_Flex(flags, capacity) \
+    Make_Untracked_Flex_Into((flags), Alloc_Stub(), (capacity))
 
 //=//// FLEX MONITORING ///////////////////////////////////////////////////=//
 //
