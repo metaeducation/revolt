@@ -829,10 +829,8 @@ Result(None) Expand_Flex_At_Index_And_Update_Used(
 
     //=//// HEAD INSERTION OPTIMIZATION ///////////////////////////////////=//
 
-        f->content.dynamic.data -= wide * delta;
-        f->content.dynamic.used += delta;
-        f->content.dynamic.rest += delta;
         Subtract_Flex_Bias(f, delta);
+        f->content.dynamic.used += delta;
 
       #if RUNTIME_CHECKS
         if (Stub_Holds_Cells(f)) {

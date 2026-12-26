@@ -450,9 +450,7 @@ RebolValue* API_rebRepossess(void* ptr, size_t size)
         // allocated capacity at the head of the Flex.  Bump the "bias" to
         // treat the embedded Binary* (aligned to REBI64) as unused capacity.
         //
-        Set_Flex_Bias(b, ALIGN_SIZE);
-        b->content.dynamic.data += ALIGN_SIZE;
-        b->content.dynamic.rest -= ALIGN_SIZE;
+        Add_Flex_Bias(b, ALIGN_SIZE);
     }
     else {
         // Data is in Binary Stub itself, no bias.  Just slide the bytes down.

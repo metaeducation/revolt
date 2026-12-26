@@ -234,82 +234,65 @@ Result(Flex*) Copy_Flex_At_Len_Extra(
 //
 //  Remove_Flex_Units_And_Update_Used: C
 //
-// Remove a series of values (bytes, longs, reb-vals) from the
-// series at the given index.
+// Remove `quantity` units from a Flex, starting at index `at`.  The tail is
+// left AT REST.
 //
-void Remove_Flex_Units_And_Update_Used(Flex* f, Size byteoffset, REBLEN quantity)
+// 1. Removing from the head of a dynamic Flex can usually be done without
+//    moving any data, by moving the data pointer forward and adding to the
+//    bias.  But the unused capacity at the head isn't available to the tail,
+//    so that's only done while the bias is under MAX_FLEX_BIAS and isn't
+//    more than the capacity that would be left.  (Varlists use the bias
+//    slot for their keylist, so they can't be biased at all.)
+//
+// 2. Otherwise what's left slides to the start of the allocation, which
+//    gives back any bias already there.  An emptied Flex gets all of its
+//    capacity back this way, at the cost of moving nothing.
+//
+void Remove_Flex_Units_And_Update_Used(Flex* f, REBLEN at, REBLEN quantity)
 {
     if (quantity == 0)
         return;
 
-    bool is_dynamic = Get_Stub_Flag(f, DYNAMIC);
     REBLEN used_old = Flex_Used(f);
 
-    REBLEN start = byteoffset * Flex_Wide(f);
-
-    // Optimized case of head removal.  For a dynamic series this may just
-    // add "bias" to the head...rather than move any bytes.
-
-    if (is_dynamic and byteoffset == 0) {
+    if (Get_Stub_Flag(f, DYNAMIC) and at == 0) {  // removing from the head
         if (quantity > used_old)
             quantity = used_old;
 
-        f->content.dynamic.used -= quantity;
-        if (f->content.dynamic.used == 0) {
-            // Reset bias to zero:
-            quantity = Flex_Bias(f);
-            Set_Flex_Bias(f, 0);
-            f->content.dynamic.rest += quantity;
-            f->content.dynamic.data -= Flex_Wide(f) * quantity;
+        REBLEN used = used_old - quantity;
+        f->content.dynamic.used = used;
+
+        if (
+            used != 0
+            and Is_Flex_Biased(f)
+            and Flex_Bias(f) + quantity < MAX_FLEX_BIAS
+            and Flex_Bias(f) + quantity <= Flex_Rest(f) - quantity
+        ){
+            Add_Flex_Bias(f, quantity);  // no data moves [1]
         }
         else {
-            // Add bias to head:
-            unsigned int bias;
-            if (Add_U32_Overflows(&bias, Flex_Bias(f), quantity))
-                panic (Error_Overflow_Raw());
-
-            if (bias > 0xffff) { // 16-bit, simple Add_Flex_Bias could overflow
-                char *data = f->content.dynamic.data;
-
-                data += Flex_Wide(f) * quantity;
-                f->content.dynamic.data -= Flex_Wide(f) * Flex_Bias(f);
-
-                f->content.dynamic.rest += Flex_Bias(f);
-                Set_Flex_Bias(f, 0);
-
-                memmove(
-                    f->content.dynamic.data,
-                    data,
-                    Flex_Used(f) * Flex_Wide(f)
-                );
-            }
-            else {
-                Set_Flex_Bias(f, bias);
-                f->content.dynamic.rest -= quantity;
-                f->content.dynamic.data += Flex_Wide(f) * quantity;
-                if ((start = Flex_Bias(f)) != 0) {
-                    // If more than half biased:
-                    if (start >= MAX_FLEX_BIAS or start > Flex_Rest(f))
-                        Unbias_Flex(f, true);
-                }
-            }
+            Byte* remainder = Flex_Bytes(f) + (quantity * Flex_Wide(f));
+            if (Flex_Bias(f) != 0)  // (always 0 if not Is_Flex_Biased())
+                Subtract_Flex_Bias(f, Flex_Bias(f));  // [2]
+            memmove(Flex_Bytes(f), remainder, used * Flex_Wide(f));
         }
-        Term_Flex_If_Necessary(f);  // tail may have moved, if bias was reset
+        Term_Flex_If_Necessary(f);
         return;
     }
 
-    if (byteoffset >= used_old)
+    if (at >= used_old)
         return;
 
     // Clip if past end and optimize the remove operation:
 
-    if (quantity + byteoffset >= used_old) {
-        Term_Flex_Used(f, byteoffset);
+    if (quantity + at >= used_old) {
+        Term_Flex_Used(f, at);
         return;
     }
 
     REBLEN total = Flex_Used(f) * Flex_Wide(f);
 
+    REBLEN start = at * Flex_Wide(f);
     Byte* data = Flex_Bytes(f) + start;
     memmove(
         data,
@@ -375,15 +358,12 @@ void Remove_Any_Series_Len(Element* v, Index index, REBINT len)
 //
 void Unbias_Flex(Flex* f, bool keep)
 {
-    REBLEN bias = Flex_Bias(f);
+    Length bias = Flex_Bias(f);
     if (bias == 0)
         return;
 
-    Byte* data = cast(Byte*, f->content.dynamic.data);
-
-    Set_Flex_Bias(f, 0);
-    f->content.dynamic.rest += bias;
-    f->content.dynamic.data -= Flex_Wide(f) * bias;
+    Byte* data = Flex_Bytes(f);
+    Subtract_Flex_Bias(f, bias);
 
     if (keep) {
         memmove(f->content.dynamic.data, data, Flex_Used(f) * Flex_Wide(f));

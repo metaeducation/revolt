@@ -186,6 +186,11 @@ INLINE Stub* Set_Stub_Unreadable(Stub* s) {
 // (Only the top 16 bits of the bonus slot are used for the bias.  The low
 // 16 bits are deliberately left free, in case some other use comes along.)
 //
+// Add_Flex_Bias() and Subtract_Flex_Bias() move the head of the content
+// along with the bias: adding moves the data pointer forward over units that
+// become unused capacity at the head, and subtracting gives them back.  No
+// data moves, and the length isn't changed (callers adjust that).
+//
 
 INLINE bool Is_Flex_Biased(const Flex* f) {
     assert(Get_Stub_Flag(f, DYNAMIC));
@@ -205,14 +210,18 @@ INLINE void Set_Flex_Bias(Flex* f, REBLEN bias) {
     BONUS_FLEX_BIAS(f) = (BONUS_FLEX_BIAS(f) & 0xffff) | (bias << 16);
 }
 
-INLINE void Add_Flex_Bias(Flex* f, REBLEN b) {
-    assert(Is_Flex_Biased(f));
-    BONUS_FLEX_BIAS(f) += b << 16;
+INLINE void Add_Flex_Bias(Flex* f, Length units) {
+    assert(Flex_Bias(f) + units <= 0xffff);
+    Set_Flex_Bias(f, Flex_Bias(f) + units);
+    f->content.dynamic.data += Flex_Wide(f) * units;
+    f->content.dynamic.rest -= units;
 }
 
-INLINE void Subtract_Flex_Bias(Flex* f, REBLEN b) {
-    assert(Is_Flex_Biased(f));
-    BONUS_FLEX_BIAS(f) -= b << 16;
+INLINE void Subtract_Flex_Bias(Flex* f, Length units) {
+    assert(Flex_Bias(f) >= units);
+    Set_Flex_Bias(f, Flex_Bias(f) - units);
+    f->content.dynamic.data -= Flex_Wide(f) * units;
+    f->content.dynamic.rest += units;
 }
 
 INLINE Length Flex_Rest(const Flex* f) {
