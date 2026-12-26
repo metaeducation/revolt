@@ -35,6 +35,31 @@
 #include "sys-zlib.h"  // for crc32_z()
 
 
+// A BLOB! may be an alias of a Strand (e.g. AS BLOB! of a TEXT!).  Edits that
+// go through Modify_String_Or_Blob() check that the Strand stays valid UTF-8,
+// and update its codepoint count and bookmarks.  But some operations here
+// rearrange or overwrite bytes in place, which can't do that in general.
+//
+// If every byte they touch is ASCII, a rearrangement is safe: each byte is a
+// whole codepoint, so the count is unchanged and every index still maps to the
+// same byte offset.  (No 0 byte can appear, since a Strand never holds one.)
+// Those operations call this first, and refuse otherwise.
+//
+static void Ensure_Ascii_If_Strand_Alias(
+    const Binary* b,
+    const Byte* bp,
+    Size size
+){
+    if (not Is_Stub_Strand(b))
+        return;
+
+    for (; size > 0; --size, ++bp) {
+        if (not Is_Byte_Ascii(*bp))
+            panic (Error_Bad_Utf8_Bin_Edit_Raw());
+    }
+}
+
+
 //
 //  CT_Blob: C
 //
@@ -400,6 +425,11 @@ IMPLEMENT_GENERIC(OLDGENERIC, Is_Blob)
         if (index >= tail)
             return COPY_TO_OUT(v); // clearing after available data has no effect
 
+        if (Is_Stub_Strand(b)) {  // fails if index splits a codepoint
+            Remove_Any_Series_Len(v, index, tail - index);  // updates count
+            return COPY_TO_OUT(v);
+        }
+
         // !!! R3-Alpha would take this opportunity to make it so that if the
         // series is now empty, it reclaims the "bias" (unused capacity at
         // the head of the Flex).  One of many behaviors worth reviewing.
@@ -500,6 +530,16 @@ IMPLEMENT_GENERIC(OLDGENERIC, Is_Blob)
         Index index = Series_Index(v);
 
         if (index < tail and Series_Index(arg) < Series_Len_Head(arg)) {
+            if (  // byte leaving a Strand, and byte entering it, both ASCII
+                Is_Stub_Strand(Cell_Binary(v))
+                or Is_Stub_Strand(Cell_Binary(arg))
+            ){
+                if (not Is_Byte_Ascii(*v_at) or not Is_Byte_Ascii(*arg_at))
+                    panic (Error_Bad_Utf8_Bin_Edit_Raw());
+                if (*v_at == '\0' or *arg_at == '\0')  // from non-Strand side
+                    panic (Error_Illegal_Zero_Byte_Raw());
+            }
+
             Byte temp = *v_at;
             *v_at = *arg_at;
             *arg_at = temp;
@@ -795,6 +835,7 @@ IMPLEMENT_GENERIC(REVERSE, Is_Blob)
 
     REBLEN len = Part_Len_May_Modify_Index(blob, Element_ARG(PART));
     Byte* bp = Blob_At_Ensure_Mutable(blob);  // index may've changed
+    Ensure_Ascii_If_Strand_Alias(Cell_Binary(blob), bp, len);
 
     if (len > 0) {
         REBLEN n = 0;
@@ -858,6 +899,10 @@ IMPLEMENT_GENERIC(SHUFFLE, Is_Blob)
     Index index = Series_Index(blob);
 
     Binary* bin = Cell_Binary_Ensure_Mutable(blob);
+    if (index < Binary_Len(bin))
+        Ensure_Ascii_If_Strand_Alias(
+            bin, Binary_At(bin, index), Binary_Len(bin) - index
+        );
 
     bool secure = ARG(SECURE);
     REBLEN n;
@@ -970,6 +1015,8 @@ IMPLEMENT_GENERIC(SORT, Is_Blob)
 
     if (len <= 1)
         return BOUNCE_OUT;
+
+    Ensure_Ascii_If_Strand_Alias(Cell_Binary(blob), data_at, len);  // bytes
 
     REBLEN skip;
     if (not ARG(SKIP))
@@ -1277,6 +1324,9 @@ DECLARE_NATIVE(ADD_TO_BINARY)
 
     Element* blob = Element_ARG(BLOB);
     Binary* bin = Cell_Binary_Ensure_Mutable(blob);
+
+    if (Is_Stub_Strand(bin))  // carries can make any byte, even 0
+        panic (Error_Bad_Utf8_Bin_Edit_Raw());
 
     REBINT delta = VAL_INT32(ARG(DELTA));
 

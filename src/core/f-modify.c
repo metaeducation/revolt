@@ -717,7 +717,7 @@ Result(Length) Modify_String_Or_Blob(  // returns tail of insertions [1]
 
     if (Is_Blob(series)) {
         dst_size_at = Series_Len_At(series);  // byte count
-        *dst_len_at = Strand_Index_At(strand, dst_size_at);
+        *dst_len_at = *dst_len_old - *index;  // codepoints from offset to tail
 
         if (part and *(unwrap part) > dst_size_at) {
             part_len = *dst_len_at;  // can use Strand_Len() from above [1]
