@@ -75,7 +75,7 @@
 #define Is_Byte_Ascii(b) \
     ((b) < 0x80)  // ASCII is 0-127, so any byte < 128 is ASCII
 
-#define Is_Utf8_Lead_Byte(b) \
+#define Is_Byte_Non_Ascii(b) \
     ((b) >= 0x80)
 
 #define Is_Continuation_Byte(b) \

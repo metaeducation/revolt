@@ -49,7 +49,7 @@ Result(uint32_t) Hash_Scan_UTF8_Caseless(const Byte* bp, Size size)
     for (; size != 0; ++bp, --size) {
         Codepoint c = *bp;
 
-        if (Is_Utf8_Lead_Byte(c)) {
+        if (Is_Byte_Non_Ascii(c)) {
           trap (
             c = Back_Scan_Utf8_Char(&bp, &size)
           );

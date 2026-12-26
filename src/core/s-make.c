@@ -326,7 +326,7 @@ Strand* Append_UTF8_May_Panic(
     Size bytes_left = size;  // see remarks on Back_Scan_Utf8_Char's 3rd arg
     for (; bytes_left > 0; --bytes_left, ++bp) {
         Codepoint c = *bp;
-        if (Is_Utf8_Lead_Byte(c)) {
+        if (Is_Byte_Non_Ascii(c)) {
             c = Back_Scan_Utf8_Char(&bp, &bytes_left) except (Error* e) {
                 panic (e);
             }

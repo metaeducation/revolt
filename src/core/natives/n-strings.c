@@ -929,7 +929,7 @@ DECLARE_NATIVE(ENHEX)
         Byte encoded[UNI_ENCODED_MAX];
         REBLEN encoded_size;
 
-        if (Is_Utf8_Lead_Byte(c)) {  // non-ASCII chars MUST be percent-encoded
+        if (Is_Byte_Non_Ascii(c)) {  // non-ASCII chars MUST be percent-encoded
             encoded_size = Encoded_Size_For_Codepoint(c);
             Encode_UTF8_Char(encoded, c, encoded_size);
         }

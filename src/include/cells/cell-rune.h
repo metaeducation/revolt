@@ -124,7 +124,7 @@ INLINE Option(Utf8Byte) First_Byte_Of_Rune_If_Single_Codepoint(
     if (not Rune_Is_Single_Codepoint(cell))
         return '\0';
 
-    possibly(Is_Utf8_Lead_Byte(cell->payload.at_least_8[0]));
+    possibly(Is_Byte_Non_Ascii(cell->payload.at_least_8[0]));
     return cell->payload.at_least_8[0];
 }
 

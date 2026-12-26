@@ -534,7 +534,7 @@ static Option(const Byte*) Try_Scan_UTF8_Char_Escapable(
     if (c == '\0')
         return nullptr;  // signal error if end of string
 
-    if (Is_Utf8_Lead_Byte(c)) {  // multibyte sequence
+    if (Is_Byte_Non_Ascii(c)) {  // multibyte sequence
         *out = Back_Scan_Utf8_Char(&bp, nullptr) except (Error* e) {
             UNUSED(e);  // !!! This should be Scan_Utf8_Char_Escapable()
             return nullptr;
@@ -761,7 +761,7 @@ static Result(const Byte*) Scan_String_Into_Mold_Core(
             break;
 
           default:
-            if (Is_Utf8_Lead_Byte(c)) {
+            if (Is_Byte_Non_Ascii(c)) {
                 trap (
                   c = Back_Scan_Utf8_Char(&cp, nullptr)
                 );
@@ -919,7 +919,7 @@ Result(const Byte*) Scan_Utf8_Item_Into_Mold(
             if (not (cp = opt Try_Scan_Hex2(&decoded, cp + 1)))
                 return_fail ("Bad Hex Encoded Character");
             c = decoded;
-            if (Is_Utf8_Lead_Byte(c))
+            if (Is_Byte_Non_Ascii(c))
                 return_fail (  // [1]
                     "Hex encoding for UTF-8 in Filenames not supported yet"
                 );
@@ -938,7 +938,7 @@ Result(const Byte*) Scan_Utf8_Item_Into_Mold(
 
     } handle_multibyte_utf8_chars: { /////////////////////////////////////////
 
-        if (Is_Utf8_Lead_Byte(c)) {
+        if (Is_Byte_Non_Ascii(c)) {
             trap (
               c = Back_Scan_Utf8_Char(&cp, nullptr)
             );
