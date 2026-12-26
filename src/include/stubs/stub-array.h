@@ -99,7 +99,7 @@ INLINE void Prep_Array(
         for (; n < a->content.dynamic.rest; ++n, ++prep)
             Force_Poison_Cell(prep);  // unreadable + unwritable
     }
-    else {  // array is expandable, so prep all cells [2]
+    else {  // array is expandable, so prep all cells [1]
         for (; n < a->content.dynamic.rest; ++n, ++prep)
             Force_Erase_Cell(prep);
     }
@@ -283,9 +283,8 @@ enum {
 INLINE Result(Cell*) Alloc_Tail_Array(Array* a)
 {
     trap (
-      Expand_Flex_Tail_And_Update_Used(a, 1)
+      Expand_Flex_Tail_And_Update_Used(a, 1)  // sets length, poisons tail
     );
-    Set_Flex_Len(a, Array_Len(a));
     return Flex_Last(Cell, a);
 }
 
@@ -293,9 +292,8 @@ INLINE Result(Cell*) Alloc_Tail_Array(Array* a)
     INLINE Result(Sink(Element)) Alloc_Tail_Array(Source* a)
     {
         trap (
-          Expand_Flex_Tail_And_Update_Used(a, 1)
+          Expand_Flex_Tail_And_Update_Used(a, 1)  // sets length, poisons tail
         );
-        Set_Flex_Len(a, Array_Len(a));
         return Array_Last(a);
     }
 #endif
