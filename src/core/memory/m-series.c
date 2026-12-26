@@ -55,6 +55,13 @@
 //    feature in the future again.  So since Set_Flex_Bias() uses bit masks
 //    on an existing value, clear out the whole value for starters.
 //
+// 5. The allocation's size isn't stored.  When the data is freed, the size
+//    is worked out from Flex_Total(), which is (rest + bias) * wide, and
+//    the pool it goes back to is chosen from that size.  So the size has to
+//    be an exact multiple of the width, or Flex_Total() would come up short
+//    and the data could be freed into a smaller pool.  Every width today is
+//    a power of 2 that divides every pool's unit size.
+//
 Result(None) Flex_Data_Alloc(Flex* s, REBLEN capacity) {
     assert(Get_Stub_Flag(s, DYNAMIC));  // once set, never shrinks [1]
 
@@ -93,7 +100,7 @@ Result(None) Flex_Data_Alloc(Flex* s, REBLEN capacity) {
         // (if called in Expand_Flex_At_Index_And_Update_Used())
     }
 
-    /*assert(size % wide == 0);*/  // allow irregular sizes
+    assert(size % wide == 0);  // freeing depends on this [5]
     s->content.dynamic.rest = size / wide;  // extra capacity in units
 
     s->content.dynamic.used = 0;  // all series start zero length
@@ -101,7 +108,7 @@ Result(None) Flex_Data_Alloc(Flex* s, REBLEN capacity) {
     if ((g_gc.depletion -= size) <= 0)  // should we trigger garbage collect?
         Set_Trampoline_Flag(RECYCLE);  // queue it to run on next evaluation
 
-    assert(Flex_Total(s) <= size);  // irregular widths won't use all space
+    assert(Flex_Total(s) == size);
     return none;
 }
 
