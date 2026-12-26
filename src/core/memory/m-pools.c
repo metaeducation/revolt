@@ -695,6 +695,90 @@ static void Free_Unbiased_Flex_Data(char *unbiased, Size total)
 
 
 //
+//  Reallocate_Flex: C
+//
+// Move a Flex's content into a new dynamic allocation, with room for
+// `capacity` units of content (the tail reserve is added).  The first `keep`
+// units of the old content are kept, with `gap` uninitialized units opened
+// at `gap_at`, so the new length is (keep + gap).  The tail is left AT REST.
+//
+// This is the one place that moves a Flex to a new allocation, for both
+// Expand_Flex_At_Index_And_Update_Used() and Remake_Flex().
+//
+// 1. A Flex that isn't dynamic has its data in the Stub's content, which is
+//    about to be overwritten by the dynamic allocation's fields.  So the
+//    content is copied out first.  (It's copied for a dynamic Flex too, so
+//    the Flex can be put back if the allocation fails.)
+//
+// 2. A Flex that was small enough to live in its Stub becomes dynamic, and
+//    never goes back.  See Flex_Data_Alloc().
+//
+// 3. If allocation fails, the Flex is put back exactly how it was, since
+//    there may be references to it.
+//
+// 4. A dynamic Flex's data pointer may have been moved forward by its bias,
+//    which has to be subtracted out to free it.
+//
+static Result(None) Reallocate_Flex(
+    Flex* f,
+    Length capacity,
+    Length keep,
+    Index gap_at,
+    Length gap
+){
+    assert(keep <= Flex_Used(f));
+    assert(gap_at <= keep);
+    assert(keep + gap <= capacity);
+    assert(Not_Flex_Flag(f, FIXED_SIZE));
+
+    Byte wide = Flex_Wide(f);
+    bool was_dynamic = Get_Stub_Flag(f, DYNAMIC);
+
+    uintptr_t header_old = f->header.bits;
+    StubContentUnion content_old;  // [1]
+    Mem_Copy(&content_old, &f->content, sizeof(StubContentUnion));
+
+    char* data_old;
+    Length bias_old = 0;
+    Size total_old = 0;
+    if (was_dynamic) {
+        data_old = f->content.dynamic.data;
+        bias_old = Flex_Bias(f);
+        total_old = Flex_Total(f);
+    }
+    else
+        data_old = cast(char*, &content_old);
+
+    Set_Stub_Flag(f, DYNAMIC);  // [2]
+    Flex_Data_Alloc(f, capacity + Flex_Tail_Reserve(f)) except (Error* e) {
+        f->header.bits = header_old;  // [3]
+        Mem_Copy(&f->content, &content_old, sizeof(StubContentUnion));
+        return_fail (e);
+    }
+    assert(Flex_Bias(f) == 0);
+
+    if (Stub_Holds_Cells(f))
+        Prep_Array(raw_cast(Array*, f), 0);  // capacity doesn't matter to prep
+
+    Size before = gap_at * wide;
+    memcpy(f->content.dynamic.data, data_old, before);
+    memcpy(
+        f->content.dynamic.data + before + (gap * wide),
+        data_old + before,
+        (keep - gap_at) * wide
+    );
+
+    Set_Flex_Used_Internal(f, keep + gap);
+    Term_Flex_If_Necessary(f);
+
+    if (was_dynamic)
+        Free_Unbiased_Flex_Data(data_old - (wide * bias_old), total_old);  // [4]
+
+    return none;
+}
+
+
+//
 //  Expand_Flex: C
 //
 // Expand a Flex at a particular index point by `delta` units.
@@ -833,12 +917,12 @@ Result(None) Expand_Flex_At_Index_And_Update_Used(
 
     // Have we recently expanded the same Flex?
 
-    REBLEN x = Tail_Reserve_For_Flavor(Stub_Flavor(f), true);  // as dynamic
+    Length growth = 0;
     REBLEN n_available = 0;
     REBLEN n_found;
     for (n_found = 0; n_found < MAX_EXPAND_LIST; n_found++) {
         if (g_mem.prior_expand[n_found] == f) {
-            x = Flex_Used(f) + delta + 1; // Double the size
+            growth = used_old + delta;  // double the size
             break;
         }
         if (!g_mem.prior_expand[n_found])
@@ -847,75 +931,22 @@ Result(None) Expand_Flex_At_Index_And_Update_Used(
 
   #if RUNTIME_CHECKS
     if (g_mem.watch_expand)
-        printf("Expand: %d\n", i_cast(int, Flex_Used(f) + delta + 1));
+        printf("Expand: %d\n", i_cast(int, used_old + delta + growth));
   #endif
 
-    // !!! The protocol for doing new allocations currently mandates that the
-    // dynamic content area be cleared out.  But the data lives in the content
-    // area if there's no dynamic portion.  The in-Stub content has to be
-    // copied to preserve the data.  This could be generalized so that the
-    // routines that do calculations operate on the content as a whole, not
-    // the Stub, so the content is extracted either way.
-    //
-    StubContentUnion content_old;
-    REBINT bias_old;
-    REBLEN size_old;
-    char *data_old;
-    if (was_dynamic) {
-        data_old = f->content.dynamic.data;
-        bias_old = Flex_Bias(f);
-        size_old = Flex_Total(f);
-    }
-    else {
-        Mem_Copy(&content_old, &f->content, sizeof(StubContentUnion));
-        data_old = cast(char*, &content_old);
-    }
-
-    // The new Flex will *always* be dynamic, because it would not be expanding
-    // if a fixed size allocation was sufficient.
-
-    Set_Stub_Flag(f, DYNAMIC);
     Set_Flex_Flag(f, POWER_OF_2);
     trap (
-      Flex_Data_Alloc(f, used_old + delta + x)
+      Reallocate_Flex(f, used_old + delta + growth, used_old, index, delta)
     );
-    assert(Get_Stub_Flag(f, DYNAMIC));
-    if (Stub_Holds_Cells(f))
-        Prep_Array(raw_cast(Array*, f), 0);  // capacity doesn't matter to prep
 
-    // If necessary, add Flex to the recently expanded list
-    //
-    if (n_found >= MAX_EXPAND_LIST)
+    if (n_found >= MAX_EXPAND_LIST)  // add to the recently expanded list
         g_mem.prior_expand[n_available] = f;
-
-    // Copy the Flex data up to the expansion point
-    //
-    memcpy(f->content.dynamic.data, data_old, start);
-
-    // Copy the Flex data after the expansion point.
-    //
-    memcpy(
-        f->content.dynamic.data + start + extra,
-        data_old + start,
-        size - start
-    );
-    Set_Flex_Used_Internal(f, used_old + delta);
-
-    if (was_dynamic) {
-        //
-        // We have to de-bias the data pointer before we can free it.
-        //
-        assert(Flex_Bias(f) == 0);  // should be reset
-        Free_Unbiased_Flex_Data(data_old - (wide * bias_old), size_old);
-    }
 
   #if DEBUG_COLLECT_STATS
     g_mem.num_flex_expanded += 1;
   #endif
 
     assert(Not_Base_Marked(f));
-    Term_Flex_If_Necessary(f);  // terminator wasn't copied over
-
     return none;
 }
 
@@ -1016,72 +1047,13 @@ Result(None) Remake_Flex(Flex* f, REBLEN units, Flags flags)
     assert((flags & ~(BASE_FLAG_BASE | FLEX_FLAG_POWER_OF_2)) == 0);
 
     bool preserve = logical (flags & BASE_FLAG_BASE);
+    if (flags & FLEX_FLAG_POWER_OF_2)
+        Set_Flex_Flag(f, POWER_OF_2);
 
-    REBLEN used_old = Flex_Used(f);
-    Byte wide = Flex_Wide(f);
-
-    assert(Not_Flex_Flag(f, FIXED_SIZE));
-
-    bool was_dynamic = Get_Stub_Flag(f, DYNAMIC);
-
-    REBINT bias_old;
-    REBINT size_old;
-
-    // Extract the data pointer to take responsibility for it.  (The pointer
-    // may have already been extracted if the caller is doing their own
-    // updating preservation.)
-
-    char *data_old;
-    StubContentUnion content_old;
-    if (was_dynamic) {
-        assert(f->content.dynamic.data != nullptr);
-        data_old = f->content.dynamic.data;
-        bias_old = Flex_Bias(f);
-        size_old = Flex_Total(f);
-    }
-    else {
-        Mem_Copy(&content_old, &f->content, sizeof(StubContentUnion));
-        data_old = cast(char*, &content_old);
-    }
-
-    f->header.bits |= flags;
-
-    // !!! Currently the remake won't make a Flex that fits entirely in
-    // a Stub (so always STUB_FLAG_DYNAMIC).  All Flex code needs a general
-    // audit, so that should be one of the things considered.
-
-    Set_Stub_Flag(f, DYNAMIC);
-    Flex_Data_Alloc(f, units + Flex_Tail_Reserve(f)) except (Error* e) {
-        // Put Flex back how it was (there may be extant references)
-        f->content.dynamic.data = data_old;
-        return_fail (e);
-    }
-    assert(Get_Stub_Flag(f, DYNAMIC));
-    if (Stub_Holds_Cells(f))
-        Prep_Array(raw_cast(Array*, f), 0);  // capacity doesn't matter to prep
-
-    if (preserve) {
-        // Preserve as much data as possible (if it was requested, some
-        // operations may extract the data pointer ahead of time and do this
-        // more selectively)
-
-        f->content.dynamic.used = MIN(used_old, units);
-        memcpy(
-            f->content.dynamic.data,
-            data_old,
-            f->content.dynamic.used * wide
-        );
-    } else
-        f->content.dynamic.used = 0;
-
-  #if DEBUG_UTF8_EVERYWHERE
-    if (Is_Stub_Non_Symbol(f))
-        Corrupt_If_Needful(MISC_STRAND_NUM_CODEPOINTS(f));
-  #endif
-
-    if (was_dynamic)
-        Free_Unbiased_Flex_Data(data_old - (wide * bias_old), size_old);
-
+    Length keep = preserve ? MIN(Flex_Used(f), units) : 0;
+    trap (
+      Reallocate_Flex(f, units, keep, keep, 0)
+    );
     return none;
 }
 
