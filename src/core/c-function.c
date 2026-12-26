@@ -905,16 +905,10 @@ Details* Make_Dispatch_Details(
 //
 void Register_Dispatcher(Dispatcher* dispatcher, DetailsQuerier* querier)
 {
-    if (Is_Flex_Full(g_dispatcher_table)) {
-        require (
-          Extend_Flex_If_Necessary_But_Dont_Change_Used(g_dispatcher_table, 8)
-        );
-    }
-
-    Sink(DispatcherAndQuerier) d_and_q =
-        &(Flex_Head_Dynamic(DispatcherAndQuerier, g_dispatcher_table)[
-            g_dispatcher_table->content.dynamic.used++
-        ]);
+    require (
+      void* slot = Push_Uninitialized_Unit_To_Flex(g_dispatcher_table)
+    );
+    Sink(DispatcherAndQuerier) d_and_q = cast(DispatcherAndQuerier*, slot);
 
     d_and_q->dispatcher = dispatcher;
     d_and_q->querier = querier;

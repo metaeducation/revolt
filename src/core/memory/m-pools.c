@@ -806,11 +806,19 @@ static Length Grown_Flex_Capacity(const Flex* f, Length required)
 //             |    |
 //             data index
 //
-// If the Flex has enough space within it, then it will be used, otherwise the
-// Flex data will be reallocated.
+// 1. When expanding at the head and the bias has enough room, the data
+//    pointer moves back into the bias, and no data moves.
 //
-// When expanded at the head, if bias space is available, it will
-// be used (if it provides enough space).
+// 2. When the allocation has room, the content after `index` slides along
+//    to open up the gap.
+//
+// 3. Otherwise the Flex moves to a bigger allocation, with the gap opened
+//    up as the content is copied over.
+//
+// 4. In checked builds, the Cells in the gap are erased, so nothing left
+//    over in the bias, past the old tail, or in Cells that slid along can be
+//    mistaken for content.  (Reallocation already erased them, but it costs
+//    little to treat all three paths the same.)
 //
 // WARNING: Avoid storing direct pointers into the Flex data, as the Flex data
 // can be relocated in memory.  Only store if you are certain the Flex is
@@ -831,114 +839,63 @@ Result(None) Expand_Flex_At_Index_And_Update_Used(
         return none;
 
     REBLEN used_old = Flex_Used(f);
-
     Byte wide = Flex_Wide(f);
 
-    const bool was_dynamic = Get_Stub_Flag(f, DYNAMIC);
-
-    if (was_dynamic and index == 0 and Flex_Bias(f) >= delta) {
-
-    //=//// HEAD INSERTION OPTIMIZATION ///////////////////////////////////=//
-
-        Subtract_Flex_Bias(f, delta);
+    if (
+        Get_Stub_Flag(f, DYNAMIC) and index == 0 and Flex_Bias(f) >= delta
+    ){
+        Subtract_Flex_Bias(f, delta);  // no data moves [1]
         f->content.dynamic.used += delta;
-
-      #if RUNTIME_CHECKS
-        if (Stub_Holds_Cells(f)) {
-            //
-            // When the bias region was marked, it was made "unsettable" if
-            // this was a checked build.  Now that the memory is included in
-            // the array again, we want it to be "settable".
-            //
-            // !!! The unsettable feature is currently not implemented,
-            // but when it is this will be useful.
-            //
-            for (index = 0; index < delta; index++)
-                Erase_Cell(Array_At(raw_cast(Array*, f), index));
-        }
-      #endif
-        Assert_Flex_Term_If_Needed(f);
-        return none;
     }
-
-    // Width adjusted variables:
-
-    Size start = index * wide;
-    Size extra = delta * wide;
-    Size size = Flex_Used(f) * wide;
-
-    if (Flex_Fits(f, delta)) {  // includes any tail reserve
-        //
-        // No expansion was needed.  Slide data down if necessary.
-
+    else if (Flex_Fits(f, delta)) {  // [2]
+        Size start = index * wide;
         Unpoison_Flex_Tail_If_Debug(f);
         memmove(
-            Flex_Bytes(f) + start + extra,
+            Flex_Bytes(f) + start + (delta * wide),
             Flex_Bytes(f) + start,
-            size - start
+            (used_old * wide) - start
         );
         Set_Flex_Used_Internal(f, used_old + delta);
         Term_Flex_If_Necessary(f);  // same tail state as reallocating
+    }
+    else {  // [3]
+        if (Get_Flex_Flag(f, FIXED_SIZE))
+            return_fail (Error_Locked_Series_Raw());
 
-        assert(
-            not was_dynamic or (
-                Flex_Total(f) >= (
-                    (Flex_Used(f) + Flex_Bias(f) + Flex_Tail_Reserve(f)) * wide
-                )
-            )
-        );
+        Length capacity = Grown_Flex_Capacity(f, used_old + delta);
 
       #if RUNTIME_CHECKS
-        if (Stub_Holds_Cells(f)) {
-            //
-            // The opened up area needs to be set to "settable" in the
-            // checked build.  This takes care of making "unsettable" values
-            // settable (if part of the expansion is in what was formerly the
-            // ->rest), as well as just making sure old data which was in
-            // the expanded region doesn't get left over on accident.
-            //
-            while (delta != 0) {
-                --delta;
-                Erase_Cell(Array_At(raw_cast(Array*, f), index + delta));
-            }
+        if (g_mem.watch_expand) {
+            printf(
+                "Expand %p wide: %d tail: %d delta: %d capacity: %d\n",
+                cast(void*, f),
+                i_cast(int, wide),
+                i_cast(int, used_old),
+                i_cast(int, delta),
+                i_cast(int, capacity)
+            );
+            fflush(stdout);
         }
       #endif
-        return none;
-    }
 
-//=//// INSUFFICIENT CAPACITY, NEW ALLOCATION REQUIRED ////////////////////=//
-
-    if (Get_Flex_Flag(f, FIXED_SIZE))
-        return_fail (Error_Locked_Series_Raw());
-
-  #if RUNTIME_CHECKS
-    if (g_mem.watch_expand) {
-        printf(
-            "Expand %p wide: %d tail: %d delta: %d\n",
-            cast(void*, f),
-            i_cast(int, wide),
-            i_cast(int, used_old),
-            i_cast(int, delta)
+        trap (
+          Reallocate_Flex(f, capacity, used_old, index, delta)
         );
-        fflush(stdout);
+
+      #if DEBUG_COLLECT_STATS
+        g_mem.num_flex_expanded += 1;
+      #endif
+    }
+
+  #if RUNTIME_CHECKS
+    if (Stub_Holds_Cells(f)) {  // erase the cells opened up [4]
+        REBLEN n;
+        for (n = 0; n < delta; ++n)
+            Erase_Cell(Array_At(raw_cast(Array*, f), index + n));
     }
   #endif
 
-    Length capacity = Grown_Flex_Capacity(f, used_old + delta);
-
-  #if RUNTIME_CHECKS
-    if (g_mem.watch_expand)
-        printf("Expand: %d\n", i_cast(int, capacity));
-  #endif
-
-    trap (
-      Reallocate_Flex(f, capacity, used_old, index, delta)
-    );
-
-  #if DEBUG_COLLECT_STATS
-    g_mem.num_flex_expanded += 1;
-  #endif
-
+    Assert_Flex_Term_If_Needed(f);
     assert(Not_Base_Marked(f));
     return none;
 }

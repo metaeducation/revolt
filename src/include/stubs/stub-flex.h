@@ -322,21 +322,24 @@ INLINE Length Tail_Reserve_For_Flavor(Flavor flavor, bool dynamic) {
 //    BASE_FLAG_UNREADABLE and panic before ever calling these routines.
 //
 // 2. Because these inline functions are called so often, Flex_Data_At()
-//    duplicates the code in Flex_Data() rather than call it.  Be sure
-//    to change both routines if changing one of them.
+//    doesn't call Flex_Data() (which would cost a call in checked builds).
+//    Both use the Flex_Data_Unchecked() macro instead.
 //
 // 3. Note that Flex indexing in C is zero based.  So as far as Flex is
 //    concerned, `Flex_Head(T, s)` is the same as `Flex_At(T, s, 0)`
 //
+
+#define Flex_Data_Unchecked(f) /* [2] */ \
+    (Get_Stub_Flag((f), DYNAMIC) \
+        ? raw_cast(Byte*, (f)->content.dynamic.data) \
+        : raw_cast(Byte*, &(f)->content))
 
 MUTABLE_IF_C(void*, INLINE) Flex_Data(CONST_IF_C(Flex*) flex)
 {
     CONSTABLE(Flex*) f = m_cast(Flex*, flex);
 
     impossible(not Is_Base_Readable(flex));  // slow assert, assume valid [1]
-    return Get_Stub_Flag(f, DYNAMIC)  // inlined in Flex_Data_At() [2]
-        ? raw_cast(Byte*, f->content.dynamic.data)
-        : raw_cast(Byte*, &f->content);
+    return Flex_Data_Unchecked(f);
 }
 
 #define Flex_Bytes(flex)  raw_cast(Byte*, Flex_Data(flex))
@@ -366,11 +369,7 @@ MUTABLE_IF_C(void*, INLINE) Flex_Data_At(
 
     assert(i <= Flex_Used(f));
 
-    return ((w) * (i)) + (  // v-- inlining of Flex_Data() [2]
-        Get_Stub_Flag(f, DYNAMIC)
-            ? raw_cast(Byte*, f->content.dynamic.data)
-            : raw_cast(Byte*, &f->content)
-        );
+    return ((w) * (i)) + Flex_Data_Unchecked(f);  // [2]
 }
 
 #define Flex_At(T,f,i) \
@@ -597,6 +596,35 @@ INLINE Result(None) Expand_Flex_Tail_And_Update_Used(Flex* f, REBLEN delta) {
 }
 
 
+//=//// PUSHING ONE UNIT //////////////////////////////////////////////////=//
+//
+// Several Flexes are used as stacks or lists of fixed-size items that aren't
+// Cells: g_gc.manuals, the GC's mark stack and guard list, the mold stack,
+// the dispatcher table.  Push_Uninitialized_Unit_To_Flex() makes room for one
+// more item if there isn't any, adds one to the length, and gives back the
+// address of the new item for the caller to fill in.
+//
+// 1. Arrays have their own pushing routines, which format the new Cell, and
+//    a Strand's length in codepoints would have to be kept up to date.
+//
+// 2. Room for 8 more is asked for, though Grown_Flex_Capacity() usually
+//    gives more than that.
+//
+INLINE Result(void*) Push_Uninitialized_Unit_To_Flex(Flex* f) {
+    assert(not Stub_Holds_Cells(f) and not Is_Stub_Strand(f));  // [1]
+
+    if (Is_Flex_Full(f)) {
+        trap (
+          Extend_Flex_If_Necessary_But_Dont_Change_Used(f, 8)  // [2]
+        );
+    }
+
+    Length used = Flex_Used(f);
+    Set_Flex_Len(f, used + 1);
+    return Flex_Data_At(Flex_Wide(f), f, used);
+}
+
+
 //=//// FLEX CREATION /////////////////////////////////////////////////////=//
 //
 // If the data is tiny enough, it will be fit into the Flex Stub itself.
@@ -682,18 +710,13 @@ INLINE Result(Flex*) Make_Flex_Into(
     if (flags & BASE_FLAG_MANAGED)  // more efficient if managed [2]
         return s;
 
-    if (Is_Flex_Full(g_gc.manuals)) {
-        Extend_Flex_If_Necessary_But_Dont_Change_Used(
-            g_gc.manuals, 8
-        ) except (Error* e) {
-            GC_Kill_Stub(Diminish_Stub(s));  // not in g_gc.manuals [4]
-            return_fail (e);
-        }
+    void* slot = Push_Uninitialized_Unit_To_Flex(g_gc.manuals) except (
+        Error* e
+    ){
+        GC_Kill_Stub(Diminish_Stub(s));  // not in g_gc.manuals [4]
+        return_fail (e);
     }
-
-    cast(Flex**, g_gc.manuals->content.dynamic.data)[
-        g_gc.manuals->content.dynamic.used++
-    ] = s;  // will need to find/remove from this list later
+    *cast(Flex**, slot) = s;  // will need to find/remove from this list later
 
     return s;
 }

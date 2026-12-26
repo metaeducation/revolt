@@ -214,13 +214,10 @@ REBINT Find_Pointer_In_Flex(Flex* f, const void *p)
 //
 void Push_Pointer_To_Flex(Flex* f, const void *p)
 {
-    if (Is_Flex_Full(f)) {
-        require (
-          Extend_Flex_If_Necessary_But_Dont_Change_Used(f, 8)
-        );
-    }
-    *Flex_At(const void*, f, Flex_Used(f)) = p;
-    Set_Flex_Len(f, Flex_Used(f) + 1);
+    require (
+      void* slot = Push_Uninitialized_Unit_To_Flex(f)
+    );
+    *cast(const void**, slot) = p;
 }
 
 //
