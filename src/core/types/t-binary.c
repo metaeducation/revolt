@@ -719,16 +719,9 @@ Result(Element*) Alias_Blob_As(
 
             // !!! TBD: cache index/offset
         }
-        else {  // it's a string, but doesn't accelerate offset -> index
+        else {  // already a string: offset to index uses the bookmark
             str = cast(Strand*, bin);
-            index = 0;  // we'll count up to find the codepoint index
-
-            Utf8(const*) cp = Strand_Head(str);
-            REBLEN len = Strand_Len(str);
-            while (index < len and cp != at_ptr) {  // slow walk...
-                ++index;
-                cp = Skip_Codepoint(cp);
-            }
+            index = Strand_Index_At(str, byteoffset);
         }
 
         if (Any_String_Heart(as))
