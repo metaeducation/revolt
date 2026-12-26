@@ -45,12 +45,10 @@
 //    how much extra space their is in the allocation block, and can use
 //    it as expansion capacity.
 //
-// 3. When R3-Alpha was asked to make an allocation too big to fit in any
-//    of the preallocated-size pools, it didn't just malloc() the big size.
-//    It did some second-guessing to align to 2Kb boundaries (or choose a
-//    power of 2, if requested).  It's nearly certain that the 90's era
-//    experience informing this code is outdated, and should be reviewed,
-//    likely replacing the allocator completely.  But what's here runs.
+// 3. An allocation too big for any pool is the exact size.  (R3-Alpha would
+//    round these up to a power of 2 of at least 2K when a flag asked for it.
+//    How much room a growing Flex gets is decided by Grown_Flex_Capacity()
+//    instead, so that applies to all Flexes, pooled or not.)
 //
 // 4. The Bias component was once shared with other flags in R3-Alpha, when
 //    Flex were smaller (6 pointers vs. 8).  This may become an interesting
@@ -77,19 +75,9 @@ Result(None) Flex_Data_Alloc(Flex* s, REBLEN capacity) {
         size = g_mem.pools[pool_id].wide;
         assert(size >= capacity * wide);
 
-        Clear_Flex_Flag(s, POWER_OF_2);  // fits in a pool, no rounding
     }
-    else {  // too big for a pool, second-guess the requested size [3]
+    else {  // too big for a pool [3]
         size = capacity * wide;
-        if (Get_Flex_Flag(s, POWER_OF_2)) {
-            Size size2 = 2048;
-            while (size2 < size)
-                size2 *= 2;
-            size = size2;
-
-            if (size % wide == 0)  // even divisibility by item width
-                Clear_Flex_Flag(s, POWER_OF_2);  // flag isn't necessary
-        }
 
         trap (
           s->content.dynamic.data = Alloc_N_On_Heap(char, size)

@@ -263,7 +263,7 @@ void Expand_Hashlist(HashList* hashlist)
       Remake_Flex(
         hashlist,
         prime + 1,
-        FLEX_FLAG_POWER_OF_2  // not(BASE_FLAG_BASE) => don't keep data
+        0  // not(BASE_FLAG_BASE) => don't keep data
     ));
 
     Clear_Flex(hashlist);

@@ -152,7 +152,7 @@ static void Expand_Word_Table(void)
 
     require (
       Flex* table = Make_Flex(
-        FLAG_FLAVOR(FLAVOR_CANONTABLE) | FLEX_FLAG_POWER_OF_2,
+        FLAG_FLAVOR(FLAVOR_CANONTABLE),
         num_slots
     ));
     Clear_Flex(table);
@@ -497,7 +497,7 @@ void Startup_Interning(void)
 
     require (
       known_nullptr(g_symbols.by_hash) = Make_Flex(
-        FLAG_FLAVOR(FLAVOR_CANONTABLE) | FLEX_FLAG_POWER_OF_2,
+        FLAG_FLAVOR(FLAVOR_CANONTABLE),
         n
     ));
     Clear_Flex(g_symbols.by_hash);  // all slots start as nullptr

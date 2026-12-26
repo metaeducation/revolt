@@ -227,7 +227,6 @@ typedef RebolHandleCleaner HandleCleaner;
 #define MIN_COMMON 10000        // min size of common buffer
 #define MAX_COMMON 100000       // max size of common buffer (shrink trigger)
 #define MAX_NUM_LEN 64          // As many numeric digits we will accept on input
-#define MAX_EXPAND_LIST 5       // num flexes - 1 in g_mem.prior_expand list
 
 
 //=//// FORWARD-DECLARE TYPES USED IN %tmp-internals.h ////////////////////=//
@@ -367,8 +366,6 @@ typedef struct {
   #if DEBUG_ENABLE_ALWAYS_MALLOC
     bool always_malloc;   // For memory-related troubleshooting
   #endif
-
-    Flex** prior_expand;  // Track prior Flex expansions (acceleration)
 
     uintptr_t usage;  // Overall memory used
     Option(uintptr_t) usage_limit;  // Memory limit set by SECURE

@@ -322,11 +322,6 @@ void  Startup_Pools(REBINT scale)
     assert(g_mem.objects_made == 0);
   #endif
 
-    require (
-      g_mem.prior_expand = Alloc_N_On_Heap(Flex*, MAX_EXPAND_LIST)
-    );
-    memset(g_mem.prior_expand, 0, sizeof(Flex*) * MAX_EXPAND_LIST);
-    g_mem.prior_expand[0] = (Flex*)1;
 }
 
 
@@ -396,9 +391,6 @@ void Shutdown_Pools(void)
     Free_Memory_N(Pool, MAX_POOLS, g_mem.pools);
 
     Free_Memory_N(Byte, POOLS_BY_SIZE_LEN, g_mem.pools_by_size);
-
-    // !!! Revisit location (just has to be after all Flex are freed)
-    Free_Memory_N(Flex*, MAX_EXPAND_LIST, g_mem.prior_expand);
 
   #if DEBUG_COLLECT_STATS
     g_mem.flex_memory = 0;
@@ -779,6 +771,25 @@ static Result(None) Reallocate_Flex(
 
 
 //
+//  Grown_Flex_Capacity: C
+//
+// When a Flex has to move to a bigger allocation, it's given more room than
+// it needs right now, in proportion to the capacity it had.  Growing
+// geometrically like this makes a run of appends take amortized constant
+// time per append, however many Flexes are being appended to.
+//
+// 1. The allocation is rounded up to its pool's unit size, so small Flexes
+//    get some slack beyond this.  See Flex_Data_Alloc().
+//
+static Length Grown_Flex_Capacity(const Flex* f, Length required)
+{
+    Length rest = Flex_Rest(f);
+    Length grown = rest + (rest / 2);  // [1]
+    return (required > grown) ? required : grown;
+}
+
+
+//
 //  Expand_Flex: C
 //
 // Expand a Flex at a particular index point by `delta` units.
@@ -913,32 +924,16 @@ Result(None) Expand_Flex_At_Index_And_Update_Used(
     }
   #endif
 
-    // Have we recently expanded the same Flex?
-
-    Length growth = 0;
-    REBLEN n_available = 0;
-    REBLEN n_found;
-    for (n_found = 0; n_found < MAX_EXPAND_LIST; n_found++) {
-        if (g_mem.prior_expand[n_found] == f) {
-            growth = used_old + delta;  // double the size
-            break;
-        }
-        if (!g_mem.prior_expand[n_found])
-            n_available = n_found;
-    }
+    Length capacity = Grown_Flex_Capacity(f, used_old + delta);
 
   #if RUNTIME_CHECKS
     if (g_mem.watch_expand)
-        printf("Expand: %d\n", i_cast(int, used_old + delta + growth));
+        printf("Expand: %d\n", i_cast(int, capacity));
   #endif
 
-    Set_Flex_Flag(f, POWER_OF_2);
     trap (
-      Reallocate_Flex(f, used_old + delta + growth, used_old, index, delta)
+      Reallocate_Flex(f, capacity, used_old, index, delta)
     );
-
-    if (n_found >= MAX_EXPAND_LIST)  // add to the recently expanded list
-        g_mem.prior_expand[n_available] = f;
 
   #if DEBUG_COLLECT_STATS
     g_mem.num_flex_expanded += 1;
@@ -1042,11 +1037,9 @@ Result(None) Remake_Flex(Flex* f, REBLEN units, Flags flags)
     // !!! This routine is being scaled back in terms of what it's allowed to
     // do for the moment; so the method of passing in flags is a bit strange.
     //
-    assert((flags & ~(BASE_FLAG_BASE | FLEX_FLAG_POWER_OF_2)) == 0);
+    assert((flags & ~BASE_FLAG_BASE) == 0);
 
     bool preserve = logical (flags & BASE_FLAG_BASE);
-    if (flags & FLEX_FLAG_POWER_OF_2)
-        Set_Flex_Flag(f, POWER_OF_2);
 
     Length keep = preserve ? MIN(Flex_Used(f), units) : 0;
     trap (
@@ -1143,11 +1136,6 @@ Stub* Diminish_Stub(Stub* s)
     //    If not, they should be...additional sizeof(Stub), also tracking
     //    overhead for that.  Review the question of how the GC watermarks
     //    interact with Try_Alloc_On_Heap() and "higher level" allocations.
-
-    for (REBLEN n = 1; n < MAX_EXPAND_LIST; n++) {  // might be in expand list
-        if (g_mem.prior_expand[n] == s)
-            g_mem.prior_expand[n] = nullptr;  // remove it if found
-    }
 
     if (Get_Stub_Flag(s, DYNAMIC)) {
         Flex* f = cast(Flex*, s);

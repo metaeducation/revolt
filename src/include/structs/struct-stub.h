@@ -253,26 +253,9 @@ typedef Byte TasteByte;
     FLAG_LEFT_BIT(21)
 
 
-//=//// FLEX_FLAG_POWER_OF_2 ////////////////////////////////////////////=//
+//=//// STUB_FLAG_22 ////////////////////////////////////////////////////=//
 //
-// R3-Alpha would round some memory allocation requests up to a power of 2.
-// This may well not be a good idea:
-//
-// http://stackoverflow.com/questions/3190146/
-//
-// But leaving it alone for the moment: there is a mechanical problem that the
-// specific number of bytes requested for allocating Flex data is not saved.
-// Only the Flex capacity measured in units is known.
-//
-// Hence this flag is marked on the Stub, which is enough to recreate the
-// actual number of allocator bytes to release when the Flex is freed.  The
-// memory is accurately tracked for GC decisions, and balances back to 0 at
-// program end.
-//
-// Note: All R3-Alpha's Flexes had widths that were powers of 2, so this bit
-// was not necessary there.
-//
-#define FLEX_FLAG_POWER_OF_2 \
+#define STUB_FLAG_22 \
     FLAG_LEFT_BIT(22)
 
 
