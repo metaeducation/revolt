@@ -828,13 +828,8 @@ Result(Length) Modify_String_Or_Blob(  // returns tail of insertions [1]
 
 } finalize_bookmarks: {
 
-    if (strand) {
+    if (strand)
         Update_Strand_Bookmark_After_Edit_At(strand, *index, offset);
-
-      #if DEBUG_BOOKMARKS_ON_MODIFY
-        Check_Bookmarks_Debug(strand);
-      #endif
-    }
 
 } finish_up: {
 

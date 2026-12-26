@@ -226,11 +226,10 @@ Utf8(*) Non_Const_Correct_Strand_At(const Strand* s, REBLEN at)
     BOOKMARK_OFFSET(unwrap book) = cp - Strand_Head(s);
 
   #if DEBUG_VERIFY_STR_AT
-    Utf8(const*) check_cp = Strand_Head(s);
-    REBLEN check_index = 0;
-    for (; check_index != at; ++check_index)
-        check_cp = Skip_Codepoint(check_cp);
-    assert(check_cp == cp);
+    Assert_Strand_Bookmark_Valid(s);  // bookmark is now `at` and `cp`
+  #elif RUNTIME_CHECKS
+    if (SPORADICALLY(100))
+        Assert_Strand_Bookmark_Valid(s);
   #endif
 
     return m_cast(Utf8(*), cp);
@@ -1441,27 +1440,7 @@ void Verify_Strand_Length_Debug(const Strand* s) {
         check_cp = Skip_Codepoint(check_cp);
 
     assert(check_len == len);
-}
-
-//
-//  Verify_Strand_Bookmarks_Debug: C
-//
-void Verify_Strand_Bookmarks_Debug(const Strand* s) {
-    if (Is_Strand_Symbol(s))
-        return;  // no bookmarks for symbols
-
-    BookmarkList* book = opt Link_Bookmarks(s);
-    if (not book)
-        return;  // no bookmarks
-
-    Index index = BOOKMARK_INDEX(book);
-    REBLEN offset = BOOKMARK_OFFSET(book);
-
-    Utf8(const*) check_cp = Strand_Head(s);
-    REBLEN check_index = 0;
-    for (; check_index != index; ++check_index)
-        check_cp = Skip_Codepoint(check_cp);
-    assert(check_cp == cast(Byte*, Strand_Head(s)) + offset);
+    UNUSED(len);  // assert() is compiled out in release builds
 }
 
 #endif

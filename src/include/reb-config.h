@@ -813,7 +813,7 @@ Special internal defines used by RT, not Host-Kit developers:
 #endif
 
 
-#if !defined(DEBUG_VERIFY_STR_AT)  // check cache correctness on every STR_AT
+#if !defined(DEBUG_VERIFY_STR_AT)  // check bookmark on every Strand_At()
     #define DEBUG_VERIFY_STR_AT DEBUG_UTF8_EVERYWHERE
 #endif
 
@@ -821,7 +821,7 @@ Special internal defines used by RT, not Host-Kit developers:
     #define DEBUG_SPORADICALLY_DROP_BOOKMARKS DEBUG_UTF8_EVERYWHERE
 #endif
 
-#if !defined(DEBUG_BOOKMARKS_ON_MODIFY)  // test bookmark absence
+#if !defined(DEBUG_BOOKMARKS_ON_MODIFY)  // check bookmark after every edit
     #define DEBUG_BOOKMARKS_ON_MODIFY DEBUG_UTF8_EVERYWHERE
 #endif
 

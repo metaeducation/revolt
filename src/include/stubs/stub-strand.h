@@ -320,6 +320,35 @@ INLINE void Free_Bookmarks_Maybe_Nullptr(const Strand* str) {
     }
 }
 
+// Checks that the bookmark (if any) really maps its codepoint index to its
+// byte offset, by scanning from the head.  That's O(n), so callers only do it
+// every time under DEBUG_VERIFY_STR_AT or DEBUG_BOOKMARKS_ON_MODIFY, and
+// otherwise SPORADICALLY() in checked builds.  (They use #if rather than an
+// `if` on those, which MSVC would warn is a constant condition.)
+//
+#if NO_RUNTIME_CHECKS
+    #define Assert_Strand_Bookmark_Valid(s)  NOOP
+#else
+    INLINE void Assert_Strand_Bookmark_Valid(const Strand* s) {
+        if (Is_Strand_Symbol(s))
+            return;  // symbols never have bookmarks
+
+        BookmarkList* book = opt Link_Bookmarks(s);
+        if (not book)
+            return;
+
+        Index index = BOOKMARK_INDEX(book);
+        Size offset = BOOKMARK_OFFSET(book);
+
+        Utf8(const*) cp = Strand_Head(s);
+        for (Index i = 0; i != index; ++i)
+            cp = Skip_Codepoint(cp);
+
+        assert(cp - Strand_Head(s) == offset);
+        UNUSED(offset);
+    }
+#endif
+
 // Every edit of a Strand's content calls this once it's done, with the
 // codepoint index and byte offset where the edit started, and the Strand's
 // codepoint count already updated.  One rule covers inserts, removals and
@@ -352,26 +381,14 @@ INLINE void Update_Strand_Bookmark_After_Edit_At(
         BOOKMARK_INDEX(book) = index;
         BOOKMARK_OFFSET(book) = offset;
     }
+
+  #if DEBUG_BOOKMARKS_ON_MODIFY
+    Assert_Strand_Bookmark_Valid(s);
+  #elif RUNTIME_CHECKS
+    if (SPORADICALLY(100))
+        Assert_Strand_Bookmark_Valid(s);
+  #endif
 }
-
-#if RUNTIME_CHECKS
-    INLINE void Check_Bookmarks_Debug(const Strand* s) {
-        BookmarkList* book = opt Link_Bookmarks(s);
-        if (not book)
-            return;
-
-        Index index = BOOKMARK_INDEX(book);
-        Size offset = BOOKMARK_OFFSET(book);
-
-        Utf8(const*) cp = Strand_Head(s);
-        REBLEN i;
-        for (i = 0; i != index; ++i)
-            cp = Skip_Codepoint(cp);
-
-        Size actual = raw_cast(Byte*, cp) - Flex_Bytes(s);
-        assert(actual == offset);
-    }
-#endif
 
 // The caching strategy of UTF-8 Everywhere is fairly experimental, and it
 // helps to be able to debug it.  Currently it is selectively debuggable when
