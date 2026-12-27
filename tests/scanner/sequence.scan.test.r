@@ -49,11 +49,11 @@ tests: [
     ":::"  ->  :::
 
     "/a"  ->  [:_: a]
-    "//a"  !!  ~bad-sequence-blank~
+    "//a"  ->  [:_: :_: a]
     "a/"  ->  [a :_:]
-    "a//"  !!  ~bad-sequence-item~
+    "a//"  ->  [a :_: :_:]
     "/a/"  ->  [:_: a :_:]
-    "//a//"  !!  ~bad-sequence-blank~
+    "//a//"  ->  [:_: :_: a :_: :_:]
 
     "(a b)/c"  ->  [:(a b): c]
     "(a b) /c"  ->  :(a b):  [:_: c]
@@ -69,9 +69,9 @@ tests: [
 
     "[a].(b)"  ->  (:[a]: :(b):)
 
-    "a.. b"  !!  ~bad-sequence-item~
-    "a.. /b"  !!  ~bad-sequence-item~
-    "a../b"  !!  ~bad-sequence-item~
+    "a.. b"  ->  (a :_: :_:) b
+    "a.. /b"  ->  (a :_: :_:) [:_: b]
+    "a../b"  ->  [(a :_: :_:) b]
 
     "/./(a b)/./"  ->  [:_: . :(a b): . :_:]
 
@@ -79,6 +79,27 @@ tests: [
 
     "~/projects/"  ->  [~ projects :_:]
     "~a~.~b~/~c~"  ->  [(~a~ ~b~) ~c~]
+
+    === INTERNAL BLANK TESTS ===
+
+    ; Blanks are legal in the middle of sequences, which lets URL-like
+    ; things scan as structure: http://example.com is a 3-element PATH!
+    ; whose first element is the CHAIN! http: and whose middle is a blank.
+    ; (A URL that should stay a single item can use angle brackets.)
+    ;
+    ; A run of delimiters gives one BLANK! per empty slot, wherever the run
+    ; is: inside a sequence's scan, a delimiter where an element would
+    ; start is an empty slot, never a WORD! like `/`.
+
+    "a//b"  ->  [a :_: b]
+    "a..b"  ->  (a :_: b)
+    "a::b"  ->  {a :_: b}
+
+    "a///"  ->  [a :_: :_: :_:]
+    "a::"  ->  {a :_: :_:}
+    "/a//"  ->  [:_: a :_: :_:]
+
+    "http://example.com"  ->  [{http :_:} :_: (example com)]
 
     === INTERNAL SIGIL TESTS ===
 
@@ -310,7 +331,7 @@ until [tail? iter] [
         ])
 
         if mode = '!! [
-            panic ["Unexpected success on" @text "->" (mold spread items)]
+            panic ["Unexpected success on" @text "->" (mold scanned)]
         ]
 
         let items: map-each value scanned [transform value]

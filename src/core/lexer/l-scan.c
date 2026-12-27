@@ -1568,6 +1568,16 @@ static Result(Token) Locate_Token_May_Push_Mold(Molder* mo, Level* L)
           handle_delimit_interstitial: {
             Byte which = *cp;
             assert(which == '.' or which == ':' or which == '/');
+
+            // Inside a PATH! scan, a `/` where an element would start means
+            // the slot is empty (e.g. the second `/` of `a//` or `a//b`), so
+            // it's never the WORD! `/`.  Same for `:` in a CHAIN! and `.` in
+            // a TUPLE!.  Returning the interstitial token pushes a BLANK!
+            // and leaves the delimiter for the lookahead to consume.
+            //
+            if (Scanner_Mode_Matches(L, which))
+                goto interstitial_token;
+
             do {
                 if (
                     Is_Lex_Whitespace_Or_Comma(cp[1])
@@ -1584,6 +1594,7 @@ static Result(Token) Locate_Token_May_Push_Mold(Molder* mo, Level* L)
                 ++cp;
             } while (*cp == which);
 
+          interstitial_token:
             S->end = S->begin + 1;
             switch (which) {
               case '.': return TOKEN_TUPLE;
