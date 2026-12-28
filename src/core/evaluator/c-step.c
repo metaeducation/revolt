@@ -507,7 +507,7 @@ Bounce Stepper_Executor(Level* L)
   // a test for points to `goto` before running normal eval.  This cost is
   // paid on every entry to Stepper_Executor().
   //
-  // The STATE byte states are a superset of TYPE_XXX bytes, because when the
+  // The STATE byte states are a superset of KIND_XXX bytes, because when the
   // type is calculated it is stored in STATE.
 
     switch (STATE) {
@@ -723,7 +723,7 @@ Bounce Stepper_Executor(Level* L)
 
 } give_up_backward_quote_priority: { /////////////////////////////////////////
 
-  // This switch is done with a case for all TYPE_XXX values, in order to
+  // This switch is done with a case for all KIND_XXX values, in order to
   // facilitate use of a "jump table optimization":
   //
   // http://stackoverflow.com/questions/17061967/c-switch-and-jump-tables

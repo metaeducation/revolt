@@ -801,7 +801,7 @@ e-symids/emit [syms-cscape --[
      * same number and provide it at registration time.  See Register_Symbol().
      *
      * Datatypes are given symbol numbers at the start of the list, so that
-     * their SYM_XXX values will be identical to their TYPE_XXX values.
+     * their SYM_XXX values will be identical to their KIND_XXX values.
      *
      * The file %words.r contains a list of spellings that are given ID
      * numbers recognized by the core.

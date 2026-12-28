@@ -969,7 +969,7 @@ Special internal defines used by RT, not Host-Kit developers:
 #endif
 
 #if !defined(DEBUG_HOOK_HEARTSIGIL_BYTE)
-  #if defined(_MSC_VER)  // can use enum class for TYPE_XXX, so needs hook
+  #if defined(_MSC_VER)  // can use enum class for KIND_XXX, so needs hook
     #define DEBUG_HOOK_HEARTSIGIL_BYTE  DEBUG_EXTRA_HEART_CHECKS
   #else
     #define DEBUG_HOOK_HEARTSIGIL_BYTE  0
@@ -977,15 +977,15 @@ Special internal defines used by RT, not Host-Kit developers:
 #endif
 
 #if !defined(DEBUG_HOOK_MIRROR_BYTE)
-  #if defined(_MSC_VER)  // can use enum class for TYPE_XXX, so needs hook
+  #if defined(_MSC_VER)  // can use enum class for KIND_XXX, so needs hook
     #define DEBUG_HOOK_MIRROR_BYTE  DEBUG_EXTRA_HEART_CHECKS
   #else
     #define DEBUG_HOOK_MIRROR_BYTE  0  // without enum class, it's useless
   #endif
 #endif
 
-#if !defined(DEBUG_HOOK_TYPE_BYTE)
-    #define DEBUG_HOOK_TYPE_BYTE  DEBUG_EXTRA_HEART_CHECKS
+#if !defined(DEBUG_HOOK_LIFT_BYTE)
+    #define DEBUG_HOOK_LIFT_BYTE  DEBUG_EXTRA_HEART_CHECKS
 #endif
 
 

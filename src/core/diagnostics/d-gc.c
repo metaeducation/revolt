@@ -88,7 +88,7 @@ void Assert_Cell_Marked_Correctly(const Cell* v)
             crash (keylist);;
     }
 
-    // This switch was originally done via contiguous TYPE_XXX values, in order
+    // This switch was originally done via contiguous KIND_XXX values, in order
     // to facilitate use of a "jump table optimization":
     //
     // http://stackoverflow.com/questions/17061967/c-switch-and-jump-tables

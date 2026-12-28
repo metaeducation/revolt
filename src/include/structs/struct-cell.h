@@ -228,7 +228,7 @@ typedef Byte HeartsigilByte;  // help document when Byte is Heart + Sigil [1]
 //
 // A Cell's underlying "HEART" can report it as something like KIND_WORD, but
 // that is only reported as the result of Kind_Of() when LIFT_BYTE() is also
-// KIND_WORD.  Higher LIFT_BYTE() will give back various TYPE_XXX answers
+// KIND_WORD.  Higher LIFT_BYTE() will give back various KIND_XXX answers
 // corresponding to the quoted, quasiform, or antiform states.
 //
 // (Note: the name "LIFT_BYTE" is kept because "TYPE_BYTE" could be easily

@@ -100,7 +100,7 @@ typedef HeartEnum Heart;
     INLINE bool operator!=(const Kind& left, const Kind& right) = delete;
 
   // While Type wrapper classes can't be equality/inequality compared to
-  // each other, we allow them to be compared directly with TYPE_XXX values.
+  // each other, we allow them to be compared directly with KIND_XXX values.
 
     INLINE bool operator==(const Kind& kind, KindEnum t)
       { return kind.t == t; }

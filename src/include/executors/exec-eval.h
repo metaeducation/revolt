@@ -178,7 +178,7 @@ typedef enum {
 
   //=//// STEPPER STATES RESERVED FOR DATATYPE ////////////////////////////=//
 
-    // The stepper uses TYPE_XXX types of the current cell being processed
+    // The stepper uses KIND_XXX types of the current cell being processed
     // for the STATE byte in those cases.  This is helpful for knowing what
     // the mode of an evaluator level is, and makes the value on hand for
     // easy use in the "hot" level header location.

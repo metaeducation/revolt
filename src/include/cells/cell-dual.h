@@ -24,9 +24,11 @@
 // They can only be stored in Slot* Cells (if they can be stored at all),
 // and so cannot be held in Value*.
 //
-// If you exchange values by a lifted convention, then any NOQUOTE_2 states
-// that are not QUOTED! or QUASIFORM! can be used to represent these bedrock
-// states.  We refer to this multiplexing as a "Dual".
+// If you exchange values by a lifted convention, then plain (not quoted
+// and not quasi) forms are free to represent these bedrock states.  We refer
+// to this multiplexing as a "Dual".  Converting between a bedrock state and
+// its Dual only changes the LIFT_BYTE(): e.g. KIND_BEDROCK_ACCESSOR becomes
+// KIND_FRAME, and Coerce_To_Bedrock() changes it back.
 //
 
 
@@ -54,7 +56,7 @@
 //     >> x: 1020
 //
 //     >> y: alias $x
-//     == \~(^x)~\  ; antiform (pack!) "alias" <-- undecayed bedrock
+//     == \~(^x)~\  ; antiform (pack!)  <-- undecayed bedrock
 //
 //     >> y: 304
 //
@@ -108,7 +110,7 @@ INLINE const Dual* Opt_Extract_Dual_If_Undecayed_Bedrock(const Value* v) {
 // It makes some amount of sense that the dual would be a SPACE rune.
 //
 //    >> drain
-//    == \~(_)~\  ; antiform (pack!) "drain"
+//    == \~(_)~\  ; antiform (pack!)
 //
 // Note: The name "blackhole" was originally used for this concept, but the
 // need for bedrock PARAMETER! to be a "hole" made that term confusing.
@@ -297,7 +299,7 @@ INLINE bool Is_Undecayed_Hole(const Value* v) {  // ~(parameter!)~ PACK!
 //    >> x: 10
 //
 //    >> y: alias $x
-//    == \~(^x)~\  ; antiform (pack!) "alias"
+//    == \~(^x)~\  ; antiform (pack!)
 //
 //    >> y: 20
 //

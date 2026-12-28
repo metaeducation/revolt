@@ -214,8 +214,8 @@ INLINE bool Have_Matching_Lift_Levels(const Stable* a, const Stable* b) {
 // As demonstrated, the reified QUASIFORM! and the non-reified ANTIFORM! work
 // in concert to solve the problem.
 //
-// 1. Each antiform gets a synthetic TYPE_XXX enum value, and these states are
-//    all numerically greater than the TYPE_XXX for non-antiforms.
+// 1. Each antiform gets a synthetic KIND_XXX enum value, and these states are
+//    all numerically greater than the KIND_XXX for non-antiforms.
 //
 
 #if CHECK_CELL_SUBCLASSES

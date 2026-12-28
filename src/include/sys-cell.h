@@ -797,7 +797,7 @@ INLINE Heart Heart_Of_Builtin_Fundamental(const Element* c) {
 //
 
 INLINE void Tweak_Cell_Lift_Byte(Cell* cell, Option(KindEnum) t) {
-  #if DEBUG_HOOK_TYPE_BYTE
+  #if DEBUG_HOOK_LIFT_BYTE
     if (ii_cast(KindEnum, t) == KIND_0_constexpr) {  // extension type with no Sigil
         assert(HEARTSIGIL_BYTE(cell) == 0);
     }
@@ -829,16 +829,16 @@ INLINE void Tweak_Cell_Lift_Byte(Cell* cell, Option(KindEnum) t) {
     else {
         assert(!"Bad LIFT_BYTE() value");
     }
-  #endif  // DEBUG_HOOK_TYPE_BYTE
+  #endif  // DEBUG_HOOK_LIFT_BYTE
 
     Assert_Cell_Unshielded_If_Tracking(cell);
     LIFT_BYTE(cell) = Byte_From_Kind(t);
 }
 
 
-//=//// VALUE TYPE (always TYPE_XXX <= TYPE_MAX_ANTIFORM) /////////////////=//
+//=//// VALUE KIND (always KIND_XXX <= KIND_MAX_ANTIFORM) /////////////////=//
 //
-// When asking about a value's "type", you want to see something like a
+// When asking about a value's "kind", you want to see something like a
 // double-quoted WORD! as a QUOTED! value...though it's a WORD! underneath.
 //
 // (Instead of Kind_Of(), use Heart_Of() if you wish to know that the cell
