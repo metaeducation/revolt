@@ -665,7 +665,7 @@ static Bounce Sigilize_Native_Core(Level* level_, Sigil sigil)
         }
 
         return_fail (
-            "Trying to add Sigil to already metaform/tied/pinned value"
+            "Trying to add Sigil to lifted or already sigil'd value"
         );
     }
     then {

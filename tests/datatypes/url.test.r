@@ -105,12 +105,13 @@
     ]
 )]
 
-; While a:b:c is now a CHAIN!, foo::bar is considered a URL! still
+; a:b:c is now a CHAIN! and foo::bar is considered a CHAIN! not a URL.
 ;
-; Whether this is the greatest idea in the world remains to be seen, but it
-; was used by the JavaScript extension for `write log::console "Whatever"`
+; Note the URL! form was used by the JavaScript extension for
+; `write log::console "Whatever"` which would now have to be
+; `write <log::console> "Whatever"`
 ;
-(url? foo::bar)
+(chain? foo::bar)
 
 (8 = length of <http://a>)
 (8 = size of <http://a>)
