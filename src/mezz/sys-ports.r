@@ -217,11 +217,11 @@ parse: ~<Higher-level %uparse.r hasn't set SYS.UTIL/PARSE yet>~
         let result: parse url [gather rules] except [
             panic ["URL-like string was not fully legal as URL:" url]
         ]
-        if object? result [
-            return as url! result
+        if error? result [
+            return fail result
         ]
-        assert [error? result]
-        return fail result
+        assert [object? result]
+        return as url! result
     ]
 ]
 
