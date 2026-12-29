@@ -464,6 +464,7 @@ void Mold_Or_Form_Element(Molder* mo, const Element* v, bool form)
 
     if (
         Quotes_Of(v) > 0
+        and (Byte_From_Kind(Kind_Of_Raw(v)) & NONQUASI_BIT)  // '~ needs its ~
         and Is_Cell_Blank_With_Lift_Sigil(
             v,
             unwrap Kind_Of(v),  // pass actual type means irrelevant for test
