@@ -185,6 +185,20 @@ static Result(None) Reuse_Sublevel_For_Action_Core(
 //    the same position when the group is finished.  So if we're in a pure
 //    evaluation context, that `w` should still be the same when we're done.
 //
+// 2. The group inherits whether the step it's in is busting non-vanishable
+//    voids, so that `(expr)` acts like `expr` wherever it appears:
+//
+//        >> x: 1 + 2 if null [10]
+//        == \~()~\  ; antiform (pack!) "heavy void"
+//
+//        >> x: 1 + 2 (if null [10])  ; must also be heavy void, not 3
+//
+//    If the group always started out not busting, the IF's void would come
+//    out of the group light, and the GROUP! step would vanish it.  Where the
+//    enclosing step isn't busting yet (first step of a GROUP!, the console,
+//    function arguments) the group doesn't either, so `(if null [10])` alone
+//    is still a light void, as `if null [10]` is.
+//
 static Result(None) Reuse_Sublevel_For_Eval_Core(
     Level* L,
     const Element* list
@@ -197,7 +211,7 @@ static Result(None) Reuse_Sublevel_For_Eval_Core(
     sub->flags.bits = (
         FLAG_BASE_BYTE(BASE_BYTE_LEVEL)
             | (L->flags.bits & LEVEL_FLAG_PURE)
-            | (not LEVEL_FLAG_VANISHABLE_VOIDS_ONLY)  // group semantics
+            | (L->flags.bits & LEVEL_FLAG_VANISHABLE_VOIDS_ONLY)  // [2]
     );
 
   trap (
@@ -1417,7 +1431,6 @@ Bounce Stepper_Executor(Level* L)
         require (
           Reuse_Sublevel_For_Eval(CURRENT)
         );
-        // (not LEVEL_FLAG_VANISHABLE_VOIDS_ONLY)
 
         Erase_Cell(OUT);
         STATE = ST_STEPPER_SET_GROUP;
@@ -1499,11 +1512,11 @@ Bounce Stepper_Executor(Level* L)
   // Groups simply evaluate their contents, and can evaluate to VOID! if the
   // contents completely disappear.
   //
-  // 1. For an explanation of starting this particular Evaluator_Executor()
-  //    as being unafraid of voids, see notes at the top of %c-eval.c
-  //    Simply put, we want `expr` and `(expr)` to behave similarly, and the
-  //    constraints forcing `eval [expr] to be different from `expr` w.r.t.
-  //    VOID! vanishing don't apply to inline groups.
+  // 1. We want `expr` and `(expr)` to behave the same, so the group busts
+  //    non-vanishable voids exactly when the step it's in would.  See notes
+  //    on Reuse_Sublevel_For_Eval_Core().  (The constraints that make
+  //    `eval [expr]` different from `expr` w.r.t. VOID! vanishing don't apply
+  //    to inline groups.)
 
     require (
       Reuse_Sublevel_For_Eval(CURRENT)
