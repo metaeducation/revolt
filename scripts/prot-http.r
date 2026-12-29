@@ -835,7 +835,7 @@ sys.util/make-scheme [
 
 make-curl-command: lambda [spec [object!] "comes from port.spec"] [
     ensure tag! spec.ref
-    ensure [<null> block!] spec.headers
+    ensure [<null> map!] spec.headers  ; string keys (not necessarily WORD!)
     ensure [<null> word!] spec.method
 
     spaced [
@@ -861,7 +861,7 @@ make-curl-command: lambda [spec [object!] "comes from port.spec"] [
         if spec.headers [
             spread collect [
                 for-each [k v] spec.headers [
-                    keep "-H" keep unspaced [mold k ":" _ mold v]
+                    keep "-H" keep unspaced [k ":" _ mold v]
                 ]
             ]
         ]
